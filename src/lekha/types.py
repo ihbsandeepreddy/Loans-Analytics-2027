@@ -8,7 +8,8 @@ column is typed the same way in every report:
 A25 type   DuckDB type                 Parsing rules applied by :func:`cast_sql`
 =========  ==========================  =====================================================
 Amount     DECIMAL(18,2)               Strip spaces, commas, ``Rs``/``INR``/``₹`` prefixes and
-                                       ``Cr``/``Dr`` suffixes; ``(1,000)`` means -1000. Never float.
+                                       ``Dr`` suffixes. ``(1,000)`` and ``1,000 Cr`` mean -1000.
+                                       Never float.
 Text       VARCHAR                     Trimmed, Unicode NFC.
 Date       DATE                        Per-column format detected at intake (see
                                        :func:`detect_date_format`); ISO dates and Excel serials
@@ -180,15 +181,17 @@ def cast_sql(
         )
     if dt is DataType.AMOUNT:
         s0 = f"upper(regexp_replace({v}, '\\s+', '', 'g'))"
-        s1 = f"regexp_replace({s0}, '^\\((.*)\\)$', '\\1')"
-        s2 = f"regexp_replace({s1}, '(CR|DR)\\.?$', '')"
+        s1 = f"regexp_replace({s0}, '(CR|DR)\\.?$', '')"  # credit/debit marker
+        s2 = f"regexp_replace({s1}, '^\\((.*)\\)$', '\\1')"  # accounting brackets
         s3 = f"regexp_replace({s2}, '^(RS\\.?|INR|₹)', '')"
         num = f"replace({s3}, ',', '')"
         val = (
             f"COALESCE(TRY_CAST({num} AS DECIMAL(18,2)), "
             f"TRY_CAST(TRY_CAST({num} AS DOUBLE) AS DECIMAL(18,2)))"
         )
-        return f"(CASE WHEN {s0} LIKE '(%)' THEN -({val}) ELSE {val} END)"
+        # A Cr suffix or brackets mark a credit: always negative, never double-negated.
+        credit = f"(regexp_matches({s0}, 'CR\\.?$') OR {s1} LIKE '(%)')"
+        return f"(CASE WHEN {credit} THEN -abs({val}) ELSE {val} END)"
     if dt is DataType.RATE:
         num = f"replace(replace(regexp_replace({v}, '\\s+', '', 'g'), '%', ''), ',', '')"
         return f"TRY_CAST({num} AS DECIMAL(9,4))"

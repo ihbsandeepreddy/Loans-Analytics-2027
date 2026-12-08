@@ -54,7 +54,7 @@ non-alphanumeric run -> one space (`"Loan A/c No."` -> `"loan a c no"`).
 
 | A25 type | Silver type | Accepted raw forms |
 |---|---|---|
-| Amount | `DECIMAL(18,2)` | `1,00,000.50`, `(500)` = -500, `-500`, `₹ 5,000`, `Rs. 75`, `INR 10`, `1,500 Cr`, `1500Dr`, `1.5E+07` |
+| Amount | `DECIMAL(18,2)` | `1,00,000.50`, `(500)` = -500, `-500`, `₹ 5,000`, `Rs. 75`, `INR 10`, `1,500 Cr` = -1500, `1500Dr` = 1500, `1.5E+07` |
 | Rate | `DECIMAL(9,4)` | `12.5`, `12.5%`. Stored as percent. A warning is logged if most values are under 1 |
 | Integer | `INTEGER` (`BIGINT` for `*_count`) | `12`, `1,200`, `12.0`. `12.5` is rejected |
 | Date | `DATE` (`TIMESTAMP` for `*_timestamp`) | One format detected per column (day-first wins ties); same field order with other separators; ISO; Excel serials. Years outside 1900-2100 rejected |
@@ -63,7 +63,8 @@ non-alphanumeric run -> one space (`"Loan A/c No."` -> `"loan a c no"`).
 | Text | `VARCHAR` | Trimmed, Unicode NFC |
 
 Blank, `-`, `--`, `NA`, `N/A`, `N.A.`, `NULL`, `NONE`, `NIL`, `#N/A` mean missing for every
-type. `Cr`/`Dr` suffixes are stripped without changing the sign (open question below).
+type. A `Cr` suffix or brackets mark a credit and give a negative amount (`-500 Cr`,
+`(500) Cr` and `(500)` are all -500); a `Dr` suffix is a debit and keeps the sign.
 
 **PII columns** (`pan`, `mobile_no`, `customer_name`, `address`, `email`, `birth_date`,
 `bank_account_no`, `father_name`, `device_id`) are `VARCHAR` tokens in Silver:
@@ -185,7 +186,6 @@ Write them to `engagement.results_dir(run_id)/exceptions.parquet` and `check_run
 
 ## Open questions
 
-1. `Cr`/`Dr` suffixes: stripped with no sign change. GL/TB checks may need `Cr` as negative.
-2. `birth_date` is tokenised, so age-based checks need age derived before tokenisation (a
+1. `birth_date` is tokenised, so age-based checks need age derived before tokenisation (a
    Gold-stage decision).
-3. A25 cites `DC-xx`, A20 uses `DCI-xx`.
+2. A25 cites `DC-xx`, A20 uses `DCI-xx`.
