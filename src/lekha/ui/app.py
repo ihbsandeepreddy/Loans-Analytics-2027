@@ -434,11 +434,19 @@ def mapping() -> None:
         for m in rec.mapping
     ]
     df = pd.DataFrame(rows)
-    only = st.toggle("Show only headers to review", value=True)
-    view = df[~df._method.isin(["exact", "confirmed", "ignored"])] if only else df
-    if view.empty:
-        st.success("Every header of this report is mapped. Turn off the toggle to change one.")
-        return
+    done = df._method.isin(["exact", "confirmed", "ignored"])
+    n_review = int((~done).sum())
+    mapped = {m.standard for m in rec.mapping if m.method in ("exact", "confirmed") and m.standard}
+    not_in_file = [c.name for c in spec.columns if c.name not in mapped]
+    c = st.columns(4)
+    c[0].metric("Headers in the file", len(df))
+    c[1].metric("Mapped to A25", len(mapped))
+    c[2].metric("To review", n_review)
+    c[3].metric("A25 columns not in the file", len(not_in_file))
+    if n_review == 0:
+        st.success("Every header of this report is mapped. You can still change any of them below.")
+    only = st.toggle("Show only headers to review", value=n_review > 0, key=f"only_{slug}")
+    view = df[~done] if only else df
     edited = st.data_editor(
         view[["client header", "status", "use as"]],
         hide_index=True,
@@ -451,6 +459,9 @@ def mapping() -> None:
     )
     if rec.missing_required:
         st.warning(f"Required columns not found: {', '.join(rec.missing_required)}")
+    if not_in_file:
+        with st.expander(f"A25 columns of {spec.name} not in this file ({len(not_in_file)})"):
+            st.write(", ".join(not_in_file))
     if st.button("Save mapping and rebuild", type="primary"):
         updates: dict[str, str | None] = {}
         for i, row in edited.iterrows():

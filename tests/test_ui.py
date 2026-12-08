@@ -211,3 +211,20 @@ def test_ui_workflow_end_to_end(tmp_path, monkeypatch):
     next(b for b in at.button if b.label.startswith("Export working papers")).click().run()
     assert not at.exception, [x.value for x in at.exception]
     assert [p.suffix for p in workflow.list_exports(e)] == [".xlsx"]
+
+
+def test_mapping_page_shows_columns_when_all_matched(book, monkeypatch):
+    """Exact matches only: the page still lists every loaded column (toggle starts off)."""
+    from streamlit.testing.v1 import AppTest
+
+    e, _ = book
+    monkeypatch.setenv("LEKHA_ENGAGEMENT", str(e.root))
+    monkeypatch.setenv("LEKHA_UI_PAGE", "mapping")
+    at = AppTest.from_file(str(APP), default_timeout=60)
+    at.run()
+    assert not at.exception, [x.value for x in at.exception]
+    metrics = {m.label: m.value for m in at.metric}
+    assert int(metrics["Mapped to A25"]) > 0 and metrics["To review"] == "0"
+    assert at.toggle[0].value is False
+    headers = at.dataframe[0].value["client header"].tolist()
+    assert "Loan Account No" in headers
