@@ -1,0 +1,3017 @@
+[
+ {
+  "sheet": "A20",
+  "ref": "DCI-00",
+  "group": "1. Data Completeness & Integrity",
+  "name": "Data Reliability",
+  "columns": [
+   "record_count",
+   "control_total_amount",
+   "query_parameters"
+  ],
+  "data_source": "All reports, System screens, GL/TB",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A20",
+  "ref": "DCI-01",
+  "group": "1. Data Completeness & Integrity",
+  "name": "Control Totals",
+  "columns": [
+   "lan",
+   "disbursed_amount",
+   "outstanding_principal"
+  ],
+  "data_source": "All reports, GL/TB",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A20",
+  "ref": "DCI-02",
+  "group": "1. Data Completeness & Integrity",
+  "name": "Blank Fields",
+  "columns": [
+   "lan",
+   "customer_id",
+   "sanction_date",
+   "disbursement_date",
+   "roi_pct",
+   "tenure_months",
+   "emi_amount",
+   "first_emi_date",
+   "product_code",
+   "branch_code"
+  ],
+  "data_source": "Loan Master",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A20",
+  "ref": "DCI-03",
+  "group": "1. Data Completeness & Integrity",
+  "name": "Duplicate LANs",
+  "columns": [
+   "lan",
+   "disbursed_amount",
+   "disbursement_date"
+  ],
+  "data_source": "Disbursement Report, EAD, Interest File",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A20",
+  "ref": "DCI-04",
+  "group": "1. Data Completeness & Integrity",
+  "name": "Duplicate Assets",
+  "columns": [
+   "asset_id",
+   "customer_id",
+   "disbursed_amount",
+   "disbursement_date"
+  ],
+  "data_source": "Loan Master",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A20",
+  "ref": "DCI-05",
+  "group": "1. Data Completeness & Integrity",
+  "name": "Sequence Gaps",
+  "columns": [
+   "lan"
+  ],
+  "data_source": "Disbursement Report",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A20",
+  "ref": "DCI-06",
+  "group": "1. Data Completeness & Integrity",
+  "name": "Format Validity",
+  "columns": [
+   "lan",
+   "pan",
+   "mobile_no",
+   "pin_code",
+   "all date fields"
+  ],
+  "data_source": "Loan Master, Customer Master",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A20",
+  "ref": "DCI-07",
+  "group": "1. Data Completeness & Integrity",
+  "name": "Zero/Negative Values",
+  "columns": [
+   "disbursed_amount",
+   "roi_pct",
+   "tenure_months",
+   "emi_amount",
+   "outstanding_principal"
+  ],
+  "data_source": "Loan Master, EAD",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A20",
+  "ref": "DCI-08",
+  "group": "1. Data Completeness & Integrity",
+  "name": "Master Mapping",
+  "columns": [
+   "product_code",
+   "branch_code",
+   "scheme_code",
+   "gl_code"
+  ],
+  "data_source": "Loan Master, Product Master",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A20",
+  "ref": "DCI-09",
+  "group": "1. Data Completeness & Integrity",
+  "name": "Period Cut-off",
+  "columns": [
+   "disbursement_date",
+   "as_on_date"
+  ],
+  "data_source": "All reports",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A20",
+  "ref": "DCI-10",
+  "group": "1. Data Completeness & Integrity",
+  "name": "Repayment Schedule",
+  "columns": [
+   "lan",
+   "instalment_no",
+   "principal_due",
+   "interest_due",
+   "emi_amount",
+   "disbursed_amount",
+   "tenure_months"
+  ],
+  "data_source": "Repayment Schedule, Loan Master",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A20",
+  "ref": "DCI-11",
+  "group": "1. Data Completeness & Integrity",
+  "name": "Post-disbursal Changes",
+  "columns": [
+   "lan",
+   "field_changed",
+   "old_value",
+   "new_value",
+   "maker_id",
+   "change_date"
+  ],
+  "data_source": "Audit Trail / Change Log",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A20",
+  "ref": "DCI-12",
+  "group": "1. Data Completeness & Integrity",
+  "name": "KYC Completeness",
+  "columns": [
+   "kyc_date",
+   "disbursement_date",
+   "pan",
+   "ckyc_no",
+   "risk_category",
+   "last_kyc_update_date"
+  ],
+  "data_source": "Customer Master, Loan Master",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A20",
+  "ref": "CR-01",
+  "group": "2. Cross-Report Completeness",
+  "name": "Disbursement to EAD",
+  "columns": [
+   "lan",
+   "disbursement_date",
+   "outstanding_principal"
+  ],
+  "data_source": "Disbursement Report, EAD",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A20",
+  "ref": "CR-02",
+  "group": "2. Cross-Report Completeness",
+  "name": "EAD to Disbursement",
+  "columns": [
+   "lan",
+   "disbursement_date"
+  ],
+  "data_source": "EAD, Disbursement Report, Loan Master",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A20",
+  "ref": "CR-03",
+  "group": "2. Cross-Report Completeness",
+  "name": "Master vs EAD",
+  "columns": [
+   "lan",
+   "loan_status"
+  ],
+  "data_source": "Loan Master, EAD, Closed Loan List",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A20",
+  "ref": "CR-04",
+  "group": "2. Cross-Report Completeness",
+  "name": "Closed vs EAD",
+  "columns": [
+   "lan",
+   "closure_date",
+   "outstanding_principal"
+  ],
+  "data_source": "Closed Loan List, EAD",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A20",
+  "ref": "CR-05",
+  "group": "2. Cross-Report Completeness",
+  "name": "EAD to Interest",
+  "columns": [
+   "lan",
+   "outstanding_principal",
+   "interest_income"
+  ],
+  "data_source": "EAD, Interest File",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A20",
+  "ref": "CR-06",
+  "group": "2. Cross-Report Completeness",
+  "name": "Collections to Master",
+  "columns": [
+   "lan",
+   "receipt_amount"
+  ],
+  "data_source": "Collection Report, Loan Master",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A20",
+  "ref": "CR-07",
+  "group": "2. Cross-Report Completeness",
+  "name": "NPA Report Tie-out",
+  "columns": [
+   "lan",
+   "dpd",
+   "npa_flag",
+   "outstanding_principal"
+  ],
+  "data_source": "NPA Report, EAD",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A20",
+  "ref": "CR-08",
+  "group": "2. Cross-Report Completeness",
+  "name": "Field Consistency",
+  "columns": [
+   "lan",
+   "customer_id",
+   "product_code",
+   "roi_pct",
+   "tenure_months",
+   "sanction_amount",
+   "disbursement_date"
+  ],
+  "data_source": "All reports",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A20",
+  "ref": "CR-09",
+  "group": "2. Cross-Report Completeness",
+  "name": "Write-off Match",
+  "columns": [
+   "lan",
+   "write_off_date",
+   "outstanding_principal"
+  ],
+  "data_source": "Write-off Register, EAD",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A20",
+  "ref": "CR-10",
+  "group": "2. Cross-Report Completeness",
+  "name": "Assigned Loans",
+  "columns": [
+   "lan",
+   "assignment_flag",
+   "outstanding_principal"
+  ],
+  "data_source": "EAD, Assignment Register",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A20",
+  "ref": "CR-11",
+  "group": "2. Cross-Report Completeness",
+  "name": "CIC Reporting",
+  "columns": [
+   "lan",
+   "outstanding_principal",
+   "dpd",
+   "asset_class",
+   "closure_date"
+  ],
+  "data_source": "CIC Submission File, EAD, Closed Loan List",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A20",
+  "ref": "CR-12",
+  "group": "2. Cross-Report Completeness",
+  "name": "Loan Reappeared After Dropping Out",
+  "columns": [
+   "lan",
+   "as_on_date",
+   "loan_status"
+  ],
+  "data_source": "EAD (multiple periods), Closed Loan List",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A20",
+  "ref": "CR-13",
+  "group": "2. Cross-Report Completeness",
+  "name": "Static Fields Changed Between Tapes",
+  "columns": [
+   "lan",
+   "customer_id",
+   "product_code",
+   "sanction_amount",
+   "disbursement_date",
+   "tenure_months",
+   "roi_pct"
+  ],
+  "data_source": "EAD (previous and current), Audit Trail / Change Log",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A20",
+  "ref": "DL-01",
+  "group": "3. Date Logic",
+  "name": "Sanction vs Disbursement",
+  "columns": [
+   "sanction_date",
+   "disbursement_date"
+  ],
+  "data_source": "Loan Master",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A20",
+  "ref": "DL-02",
+  "group": "3. Date Logic",
+  "name": "Application vs Sanction",
+  "columns": [
+   "application_date",
+   "sanction_date"
+  ],
+  "data_source": "Loan Master",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A20",
+  "ref": "DL-03",
+  "group": "3. Date Logic",
+  "name": "First EMI Gap",
+  "columns": [
+   "first_emi_date",
+   "disbursement_date"
+  ],
+  "data_source": "Loan Master",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A20",
+  "ref": "DL-04",
+  "group": "3. Date Logic",
+  "name": "Interest Start Date",
+  "columns": [
+   "interest_start_date",
+   "disbursement_date",
+   "roi_pct",
+   "disbursed_amount"
+  ],
+  "data_source": "Loan Master, Interest File",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A20",
+  "ref": "DL-05",
+  "group": "3. Date Logic",
+  "name": "Maturity Recompute",
+  "columns": [
+   "first_emi_date",
+   "tenure_months",
+   "maturity_date"
+  ],
+  "data_source": "Loan Master",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A20",
+  "ref": "DL-06",
+  "group": "3. Date Logic",
+  "name": "Impossible Dates",
+  "columns": [
+   "disbursement_date",
+   "sanction_date",
+   "as_on_date"
+  ],
+  "data_source": "Loan Master",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A20",
+  "ref": "DL-07",
+  "group": "3. Date Logic",
+  "name": "Closure Date",
+  "columns": [
+   "closure_date",
+   "disbursement_date",
+   "loan_status"
+  ],
+  "data_source": "Loan Master, Closed Loan List",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A20",
+  "ref": "DL-08",
+  "group": "3. Date Logic",
+  "name": "EMI Due Day",
+  "columns": [
+   "lan",
+   "due_date"
+  ],
+  "data_source": "Repayment Schedule",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A20",
+  "ref": "DL-09",
+  "group": "3. Date Logic",
+  "name": "Receipt Dates",
+  "columns": [
+   "receipt_date",
+   "disbursement_date",
+   "closure_date"
+  ],
+  "data_source": "Collection Report, Loan Master",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A20",
+  "ref": "DL-10",
+  "group": "3. Date Logic",
+  "name": "NPA Date",
+  "columns": [
+   "npa_date",
+   "first_emi_date",
+   "dpd"
+  ],
+  "data_source": "NPA Report",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A20",
+  "ref": "DL-11",
+  "group": "3. Date Logic",
+  "name": "Event Sequence",
+  "columns": [
+   "disbursement_date",
+   "npa_date",
+   "repossession_date",
+   "write_off_date"
+  ],
+  "data_source": "NPA Report, Write-off Register",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A20",
+  "ref": "DL-12",
+  "group": "3. Date Logic",
+  "name": "Borrower Age",
+  "columns": [
+   "birth_date",
+   "disbursement_date",
+   "maturity_date"
+  ],
+  "data_source": "Customer Master, Loan Master",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A20",
+  "ref": "DL-13",
+  "group": "3. Date Logic",
+  "name": "Holiday Disbursements",
+  "columns": [
+   "disbursement_date",
+   "bank_debit_date"
+  ],
+  "data_source": "Disbursement Report, Bank Statement",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A20",
+  "ref": "DL-14",
+  "group": "3. Date Logic",
+  "name": "Maturity Before Disbursal / Sanction",
+  "columns": [
+   "maturity_date",
+   "disbursement_date",
+   "sanction_date"
+  ],
+  "data_source": "Loan Master",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A20",
+  "ref": "DL-15",
+  "group": "3. Date Logic",
+  "name": "Matured but Still On-Book",
+  "columns": [
+   "lan",
+   "maturity_date",
+   "outstanding_principal",
+   "dpd",
+   "as_on_date"
+  ],
+  "data_source": "EAD (previous and current), Loan Master",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A20",
+  "ref": "DL-16",
+  "group": "3. Date Logic",
+  "name": "MOB vs Disbursal Date",
+  "columns": [
+   "lan",
+   "disbursement_date",
+   "mob",
+   "as_on_date"
+  ],
+  "data_source": "EAD, Loan Master",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A20",
+  "ref": "DL-17",
+  "group": "3. Date Logic",
+  "name": "MOB Movement Between Tapes",
+  "columns": [
+   "lan",
+   "mob",
+   "as_on_date"
+  ],
+  "data_source": "EAD (previous and current)",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A20",
+  "ref": "DL-18",
+  "group": "3. Date Logic",
+  "name": "NPA Date Changed",
+  "columns": [
+   "lan",
+   "npa_date",
+   "npa_flag",
+   "as_on_date"
+  ],
+  "data_source": "NPA Report (previous and current)",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A20",
+  "ref": "AC-01",
+  "group": "4. Amount & Terms Consistency",
+  "name": "Sanction vs Disbursed",
+  "columns": [
+   "sanction_amount",
+   "disbursed_amount",
+   "processing_fee",
+   "other_charges",
+   "insurance_amount",
+   "advance_emi_deducted",
+   "subvention_amount"
+  ],
+  "data_source": "Loan Master, Disbursement Report",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A20",
+  "ref": "AC-02",
+  "group": "4. Amount & Terms Consistency",
+  "name": "Tranche Totals",
+  "columns": [
+   "lan",
+   "tranche_amount",
+   "tranche_date",
+   "sanction_amount"
+  ],
+  "data_source": "Disbursement Report",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A20",
+  "ref": "AC-03",
+  "group": "4. Amount & Terms Consistency",
+  "name": "Gross Carrying Amount",
+  "columns": [
+   "lan",
+   "disbursed_amount",
+   "opening_principal"
+  ],
+  "data_source": "Disbursement Report, EAD",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A20",
+  "ref": "AC-04",
+  "group": "4. Amount & Terms Consistency",
+  "name": "LTV Check",
+  "columns": [
+   "disbursed_amount",
+   "asset_cost"
+  ],
+  "data_source": "Loan Master",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A20",
+  "ref": "AC-05",
+  "group": "4. Amount & Terms Consistency",
+  "name": "EMI Recompute",
+  "columns": [
+   "disbursed_amount",
+   "roi_pct",
+   "tenure_months",
+   "emi_amount"
+  ],
+  "data_source": "Loan Master",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A20",
+  "ref": "AC-06",
+  "group": "4. Amount & Terms Consistency",
+  "name": "ROI Consistency",
+  "columns": [
+   "roi_pct",
+   "product_code"
+  ],
+  "data_source": "Loan Master, Interest File, Rate Grid",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A20",
+  "ref": "AC-07",
+  "group": "4. Amount & Terms Consistency",
+  "name": "Tenure Recompute",
+  "columns": [
+   "tenure_months",
+   "first_emi_date",
+   "maturity_date",
+   "product_code"
+  ],
+  "data_source": "Loan Master",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A20",
+  "ref": "AC-08",
+  "group": "4. Amount & Terms Consistency",
+  "name": "Upfront Fees",
+  "columns": [
+   "processing_fee",
+   "sanction_amount",
+   "gl_balance"
+  ],
+  "data_source": "Loan Master, GL/TB",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A20",
+  "ref": "AC-09",
+  "group": "4. Amount & Terms Consistency",
+  "name": "Outstanding vs Disbursed",
+  "columns": [
+   "outstanding_principal",
+   "disbursed_amount"
+  ],
+  "data_source": "EAD, Loan Master",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A20",
+  "ref": "AC-10",
+  "group": "4. Amount & Terms Consistency",
+  "name": "Amount Outliers",
+  "columns": [
+   "disbursed_amount",
+   "sanction_amount",
+   "approval_level"
+  ],
+  "data_source": "Loan Master",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A20",
+  "ref": "AC-11",
+  "group": "4. Amount & Terms Consistency",
+  "name": "Authority Matrix",
+  "columns": [
+   "sanction_amount",
+   "sanction_approver_id",
+   "max_sanction_amount"
+  ],
+  "data_source": "Loan Master",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A20",
+  "ref": "AC-12",
+  "group": "4. Amount & Terms Consistency",
+  "name": "Rate Resets",
+  "columns": [
+   "benchmark_pct",
+   "spread_pct",
+   "roi_before_pct",
+   "roi_after_pct",
+   "reset_date",
+   "emi_amount",
+   "tenure_months"
+  ],
+  "data_source": "Loan Master, Rate Reset Log",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A20",
+  "ref": "AC-13",
+  "group": "4. Amount & Terms Consistency",
+  "name": "APR Recompute",
+  "columns": [
+   "disbursed_amount",
+   "emi_amount",
+   "tenure_months",
+   "processing_fee",
+   "other_charges",
+   "kfs_apr_pct"
+  ],
+  "data_source": "Loan Master, KFS, Collection Report",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A20",
+  "ref": "AC-14",
+  "group": "4. Amount & Terms Consistency",
+  "name": "IRR / EIR Outliers",
+  "columns": [
+   "lan",
+   "eir_pct",
+   "roi_pct",
+   "product_code"
+  ],
+  "data_source": "EAD, EIR Schedule, Loan Master",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A20",
+  "ref": "AC-15",
+  "group": "4. Amount & Terms Consistency",
+  "name": "Collateral Consistency",
+  "columns": [
+   "lan",
+   "product_code",
+   "collateral_id",
+   "collateral_value",
+   "disbursed_amount"
+  ],
+  "data_source": "Loan Master, Collateral Register",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A20",
+  "ref": "AC-16",
+  "group": "4. Amount & Terms Consistency",
+  "name": "Covered + Uncovered vs GBV",
+  "columns": [
+   "lan",
+   "covered_amount",
+   "uncovered_amount",
+   "gross_book_value"
+  ],
+  "data_source": "EAD",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A20",
+  "ref": "RR-01",
+  "group": "5. Roll-forward & Reconciliation",
+  "name": "Principal Rollforward",
+  "columns": [
+   "opening_principal",
+   "disbursed_amount",
+   "principal_allocated",
+   "write_off_amount",
+   "ead_amount"
+  ],
+  "data_source": "EAD (previous and current), Collection Report",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A20",
+  "ref": "RR-02",
+  "group": "5. Roll-forward & Reconciliation",
+  "name": "Disbursement Reconciliation",
+  "columns": [
+   "disbursed_amount",
+   "ead_amount"
+  ],
+  "data_source": "Disbursement Report, EAD",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A20",
+  "ref": "RR-03",
+  "group": "5. Roll-forward & Reconciliation",
+  "name": "Collections vs Outstanding",
+  "columns": [
+   "principal_allocated",
+   "outstanding_principal"
+  ],
+  "data_source": "Collection Report, EAD",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A20",
+  "ref": "RR-04",
+  "group": "5. Roll-forward & Reconciliation",
+  "name": "Month-on-Month Principal",
+  "columns": [
+   "outstanding_principal"
+  ],
+  "data_source": "EAD",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A20",
+  "ref": "RR-05",
+  "group": "5. Roll-forward & Reconciliation",
+  "name": "EAD to Trial Balance",
+  "columns": [
+   "outstanding_principal",
+   "accrued_interest",
+   "provision_amount"
+  ],
+  "data_source": "EAD, GL/TB",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A20",
+  "ref": "RR-06",
+  "group": "5. Roll-forward & Reconciliation",
+  "name": "Interest Receivable Rollforward",
+  "columns": [
+   "opening_accrued_interest",
+   "interest_accrued",
+   "interest_collected",
+   "interest_reversed"
+  ],
+  "data_source": "EAD, Interest File, GL/TB",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A20",
+  "ref": "RR-07",
+  "group": "5. Roll-forward & Reconciliation",
+  "name": "Accrued Interest",
+  "columns": [
+   "outstanding_principal",
+   "roi_pct",
+   "due_date",
+   "accrued_not_due_interest"
+  ],
+  "data_source": "EAD",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A20",
+  "ref": "RR-08",
+  "group": "5. Roll-forward & Reconciliation",
+  "name": "Interest to GL",
+  "columns": [
+   "interest_income",
+   "gl_balance"
+  ],
+  "data_source": "Interest File, GL/TB",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A20",
+  "ref": "RR-09",
+  "group": "5. Roll-forward & Reconciliation",
+  "name": "Disbursement to Bank",
+  "columns": [
+   "lan",
+   "disbursed_amount",
+   "disbursement_date",
+   "utr_no"
+  ],
+  "data_source": "Disbursement Report, Bank Statement",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A20",
+  "ref": "RR-10",
+  "group": "5. Roll-forward & Reconciliation",
+  "name": "Penny-drop Check",
+  "columns": [
+   "lan",
+   "bank_account_no",
+   "penny_drop_status"
+  ],
+  "data_source": "Disbursement Report, Penny-check Report",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A20",
+  "ref": "RR-11",
+  "group": "5. Roll-forward & Reconciliation",
+  "name": "Collections to Bank",
+  "columns": [
+   "receipt_amount",
+   "receipt_mode",
+   "credit_amount",
+   "suspense_amount"
+  ],
+  "data_source": "Collection Report, Bank Statement",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A20",
+  "ref": "RR-12",
+  "group": "5. Roll-forward & Reconciliation",
+  "name": "Third-party Payables",
+  "columns": [
+   "insurance_amount",
+   "dealer_payable_amount",
+   "gst_amount",
+   "remittance_date"
+  ],
+  "data_source": "Collection Report, GL/TB, Insurer / Dealer Statements",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A20",
+  "ref": "RR-13",
+  "group": "5. Roll-forward & Reconciliation",
+  "name": "EAD Rose While Future POS Fell",
+  "columns": [
+   "lan",
+   "ead_amount",
+   "future_pos",
+   "accrued_interest"
+  ],
+  "data_source": "EAD (previous and current)",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A20",
+  "ref": "RR-14",
+  "group": "5. Roll-forward & Reconciliation",
+  "name": "Write-off Amount vs Previous POS",
+  "columns": [
+   "lan",
+   "write_off_amount",
+   "outstanding_principal",
+   "ead_amount"
+  ],
+  "data_source": "Write-off Register, EAD (previous)",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A20",
+  "ref": "II-01",
+  "group": "6. Interest Income",
+  "name": "Interest Recompute",
+  "columns": [
+   "opening_principal",
+   "roi_pct",
+   "accrual_days",
+   "interest_income"
+  ],
+  "data_source": "EAD, Interest File",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A20",
+  "ref": "II-02",
+  "group": "6. Interest Income",
+  "name": "Interest Start Bank",
+  "columns": [
+   "bank_debit_date",
+   "interest_start_date",
+   "roi_pct",
+   "disbursed_amount"
+  ],
+  "data_source": "Bank Statement, Loan Master",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A20",
+  "ref": "II-03",
+  "group": "6. Interest Income",
+  "name": "Closed Loan Interest",
+  "columns": [
+   "closure_date",
+   "interest_income"
+  ],
+  "data_source": "Closed Loan List, Interest File",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A20",
+  "ref": "II-04",
+  "group": "6. Interest Income",
+  "name": "Foreclosure Interest",
+  "columns": [
+   "closure_date",
+   "outstanding_principal",
+   "roi_pct",
+   "foreclosure_charge_amount"
+  ],
+  "data_source": "Closed Loan List, Collection Report",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A20",
+  "ref": "II-05",
+  "group": "6. Interest Income",
+  "name": "Repossession Interest",
+  "columns": [
+   "repossession_date",
+   "interest_income",
+   "sale_proceeds_amount"
+  ],
+  "data_source": "Repossession Register, Interest File",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A20",
+  "ref": "II-06",
+  "group": "6. Interest Income",
+  "name": "Post-maturity Interest",
+  "columns": [
+   "maturity_date",
+   "interest_income",
+   "outstanding_principal"
+  ],
+  "data_source": "Loan Master, Interest File",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A20",
+  "ref": "II-07",
+  "group": "6. Interest Income",
+  "name": "Zero Interest",
+  "columns": [
+   "outstanding_principal",
+   "interest_income",
+   "loan_status"
+  ],
+  "data_source": "EAD, Interest File",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A20",
+  "ref": "II-08",
+  "group": "6. Interest Income",
+  "name": "Advance EMI",
+  "columns": [
+   "advance_receipt_amount",
+   "receipt_date",
+   "due_date",
+   "interest_reversed"
+  ],
+  "data_source": "Collection Report, Interest File",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A20",
+  "ref": "II-09",
+  "group": "6. Interest Income",
+  "name": "Receipt Appropriation",
+  "columns": [
+   "receipt_amount",
+   "principal_allocated",
+   "interest_allocated",
+   "charges_allocated"
+  ],
+  "data_source": "Collection Report",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A20",
+  "ref": "II-10",
+  "group": "6. Interest Income",
+  "name": "Effective Yield",
+  "columns": [
+   "interest_income",
+   "ead_amount",
+   "product_code"
+  ],
+  "data_source": "Interest File, EAD",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A20",
+  "ref": "II-11",
+  "group": "6. Interest Income",
+  "name": "Subvention Receivable",
+  "columns": [
+   "subvention_pct",
+   "disbursed_amount",
+   "subvention_amount"
+  ],
+  "data_source": "Loan Master, GL/TB",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A20",
+  "ref": "II-12",
+  "group": "6. Interest Income",
+  "name": "Income GL Mapping",
+  "columns": [
+   "product_code",
+   "gl_code",
+   "interest_income"
+  ],
+  "data_source": "Interest File, GL/TB",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A20",
+  "ref": "II-13",
+  "group": "6. Interest Income",
+  "name": "Penal Charges",
+  "columns": [
+   "penal_charge_amount",
+   "overdue_amount",
+   "roi_pct"
+  ],
+  "data_source": "Interest File, Collection Report",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A20",
+  "ref": "II-14",
+  "group": "6. Interest Income",
+  "name": "Bounce Charges",
+  "columns": [
+   "bounce_count",
+   "dpd",
+   "bounce_charge_rate",
+   "charges_allocated"
+  ],
+  "data_source": "Collection Report, GL/TB",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A20",
+  "ref": "II-15",
+  "group": "6. Interest Income",
+  "name": "Interest Accrued with No IRR",
+  "columns": [
+   "lan",
+   "roi_pct",
+   "irr_pct",
+   "interest_income"
+  ],
+  "data_source": "Interest File, Loan Master",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A20",
+  "ref": "NP-01",
+  "group": "7. NPA & Staging",
+  "name": "DPD Rebuild",
+  "columns": [
+   "due_date",
+   "receipt_date",
+   "receipt_amount",
+   "dpd"
+  ],
+  "data_source": "Repayment Schedule, Collection Report, NPA Report",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A20",
+  "ref": "NP-02",
+  "group": "7. NPA & Staging",
+  "name": "Stage Mapping",
+  "columns": [
+   "dpd",
+   "stage",
+   "npa_flag"
+  ],
+  "data_source": "NPA Report, EAD",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A20",
+  "ref": "NP-03",
+  "group": "7. NPA & Staging",
+  "name": "Upgrade Testing",
+  "columns": [
+   "npa_flag",
+   "overdue_amount",
+   "receipt_amount"
+  ],
+  "data_source": "NPA Report, Collection Report",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A20",
+  "ref": "NP-04",
+  "group": "7. NPA & Staging",
+  "name": "NPA Rollforward",
+  "columns": [
+   "outstanding_principal",
+   "npa_date",
+   "upgrade_date",
+   "recovery_amount",
+   "write_off_amount"
+  ],
+  "data_source": "NPA Report (previous and current), Closed Loan List",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A20",
+  "ref": "NP-05",
+  "group": "7. NPA & Staging",
+  "name": "Borrower-level NPA",
+  "columns": [
+   "customer_id",
+   "pan",
+   "npa_flag"
+  ],
+  "data_source": "NPA Report, Customer Master",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A20",
+  "ref": "NP-06",
+  "group": "7. NPA & Staging",
+  "name": "NPA Income Reversal",
+  "columns": [
+   "npa_date",
+   "interest_income",
+   "interest_reversed"
+  ],
+  "data_source": "NPA Report, Interest File",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A20",
+  "ref": "NP-07",
+  "group": "7. NPA & Staging",
+  "name": "NPA Appropriation",
+  "columns": [
+   "npa_flag",
+   "receipt_amount",
+   "principal_allocated",
+   "interest_allocated",
+   "charges_allocated"
+  ],
+  "data_source": "Collection Report, NPA Report",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A20",
+  "ref": "NP-08",
+  "group": "7. NPA & Staging",
+  "name": "Write-off Review",
+  "columns": [
+   "write_off_date",
+   "write_off_amount",
+   "recovery_amount"
+  ],
+  "data_source": "Write-off Register, EAD",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A20",
+  "ref": "NP-09",
+  "group": "7. NPA & Staging",
+  "name": "Restructured Loans",
+  "columns": [
+   "restructure_flag",
+   "original_tenure_months",
+   "original_roi_pct",
+   "original_emi_amount",
+   "tenure_months",
+   "roi_pct",
+   "emi_amount",
+   "dpd"
+  ],
+  "data_source": "Loan Master, NPA Report",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A20",
+  "ref": "NP-10",
+  "group": "7. NPA & Staging",
+  "name": "Evergreening Test",
+  "columns": [
+   "customer_id",
+   "disbursement_date",
+   "closure_date",
+   "dpd"
+  ],
+  "data_source": "Loan Master, Closed Loan List, NPA Report",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A20",
+  "ref": "NP-11",
+  "group": "7. NPA & Staging",
+  "name": "Stage Migration",
+  "columns": [
+   "stage",
+   "outstanding_principal"
+  ],
+  "data_source": "EAD",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A20",
+  "ref": "NP-12",
+  "group": "7. NPA & Staging",
+  "name": "Provision Coverage",
+  "columns": [
+   "stage",
+   "ead_amount",
+   "provision_amount",
+   "pd_pct",
+   "lgd_pct"
+  ],
+  "data_source": "EAD, ECL Model",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A20",
+  "ref": "NP-13",
+  "group": "7. NPA & Staging",
+  "name": "Overdue Ageing",
+  "columns": [
+   "overdue_principal",
+   "overdue_interest",
+   "dpd"
+  ],
+  "data_source": "Repayment Schedule, NPA Report, EAD",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A20",
+  "ref": "NP-14",
+  "group": "7. NPA & Staging",
+  "name": "NPA by Primary KYC",
+  "columns": [
+   "customer_id",
+   "pan",
+   "ckyc_no",
+   "npa_flag",
+   "dpd",
+   "outstanding_principal"
+  ],
+  "data_source": "Loan Master, Customer Master, NPA Report",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A20",
+  "ref": "NP-15",
+  "group": "7. NPA & Staging",
+  "name": "NPA by Co-borrower",
+  "columns": [
+   "customer_id",
+   "Co-borrower ID",
+   "lan",
+   "npa_flag",
+   "dpd",
+   "outstanding_principal"
+  ],
+  "data_source": "Loan Master, Customer Master, NPA Report",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A20",
+  "ref": "NP-16",
+  "group": "7. NPA & Staging",
+  "name": "NPA by Linked Identifiers",
+  "columns": [
+   "customer_id",
+   "bank_account_no",
+   "mobile_no",
+   "address",
+   "email",
+   "npa_flag"
+  ],
+  "data_source": "Customer Master, Loan Master, NPA Report",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A20",
+  "ref": "NP-17",
+  "group": "7. NPA & Staging",
+  "name": "Upgraded but still NPA",
+  "columns": [
+   "lan",
+   "stage",
+   "npa_flag",
+   "upgrade_date",
+   "dpd"
+  ],
+  "data_source": "NPA Report, EAD",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A20",
+  "ref": "NP-18",
+  "group": "7. NPA & Staging",
+  "name": "Provision more than EAD",
+  "columns": [
+   "lan",
+   "ead_amount",
+   "provision_amount",
+   "stage"
+  ],
+  "data_source": "EAD, ECL Model",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A20",
+  "ref": "NP-19",
+  "group": "7. NPA & Staging",
+  "name": "Stage 3 with no provision",
+  "columns": [
+   "lan",
+   "stage",
+   "npa_flag",
+   "provision_amount",
+   "lgd_pct"
+  ],
+  "data_source": "EAD, ECL Model",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A20",
+  "ref": "NP-20",
+  "group": "7. NPA & Staging",
+  "name": "DPD Jump Beyond Days Elapsed",
+  "columns": [
+   "lan",
+   "dpd",
+   "as_on_date"
+  ],
+  "data_source": "EAD / NPA Report (previous and current)",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A20",
+  "ref": "NP-21",
+  "group": "7. NPA & Staging",
+  "name": "Sharp DPD Improvement",
+  "columns": [
+   "lan",
+   "dpd",
+   "receipt_amount",
+   "receipt_date",
+   "as_on_date"
+  ],
+  "data_source": "EAD / NPA Report (previous and current), Collection Report",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A20",
+  "ref": "NP-22",
+  "group": "7. NPA & Staging",
+  "name": "Provision Fell While DPD / Stage Worsened",
+  "columns": [
+   "lan",
+   "dpd",
+   "stage",
+   "provision_amount"
+  ],
+  "data_source": "EAD (previous and current), ECL Model",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A20",
+  "ref": "NP-23",
+  "group": "7. NPA & Staging",
+  "name": "Stale Provision",
+  "columns": [
+   "lan",
+   "ead_amount",
+   "provision_amount"
+  ],
+  "data_source": "EAD (previous and current), ECL Model",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A20",
+  "ref": "NP-24",
+  "group": "7. NPA & Staging",
+  "name": "Stage 3 Coverage Fell",
+  "columns": [
+   "stage",
+   "ead_amount",
+   "provision_amount",
+   "product_code"
+  ],
+  "data_source": "EAD (previous and current), ECL Model",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A20",
+  "ref": "CL-01",
+  "group": "8. Collections & Closure",
+  "name": "Receipt Mapping",
+  "columns": [
+   "receipt_no",
+   "lan",
+   "receipt_amount"
+  ],
+  "data_source": "Collection Report",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A20",
+  "ref": "CL-02",
+  "group": "8. Collections & Closure",
+  "name": "Duplicate Receipts",
+  "columns": [
+   "lan",
+   "receipt_date",
+   "receipt_amount",
+   "utr_no"
+  ],
+  "data_source": "Collection Report",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A20",
+  "ref": "CL-03",
+  "group": "8. Collections & Closure",
+  "name": "Cash Limit Test",
+  "columns": [
+   "customer_id",
+   "receipt_date",
+   "receipt_mode",
+   "receipt_amount"
+  ],
+  "data_source": "Collection Report",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A20",
+  "ref": "CL-04",
+  "group": "8. Collections & Closure",
+  "name": "Bounced Receipts",
+  "columns": [
+   "receipt_amount",
+   "reversal_date",
+   "receipt_date"
+  ],
+  "data_source": "Collection Report",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A20",
+  "ref": "CL-05",
+  "group": "8. Collections & Closure",
+  "name": "Closed Loan Balances",
+  "columns": [
+   "closure_date",
+   "outstanding_at_closure",
+   "receipt_amount"
+  ],
+  "data_source": "Closed Loan List, Collection Report",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A20",
+  "ref": "CL-06",
+  "group": "8. Collections & Closure",
+  "name": "NOC Timing",
+  "columns": [
+   "noc_date",
+   "receipt_date",
+   "closure_date"
+  ],
+  "data_source": "Closed Loan List",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A20",
+  "ref": "CL-07",
+  "group": "8. Collections & Closure",
+  "name": "Settlements/Waivers",
+  "columns": [
+   "settlement_amount",
+   "outstanding_principal",
+   "waiver_amount",
+   "approval_ref"
+  ],
+  "data_source": "Closed Loan List, Collection Report",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A20",
+  "ref": "CL-08",
+  "group": "8. Collections & Closure",
+  "name": "Prepayments",
+  "columns": [
+   "part_payment_amount",
+   "emi_amount",
+   "tenure_months",
+   "prepayment_charge_amount"
+  ],
+  "data_source": "Collection Report, Loan Master",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A20",
+  "ref": "CL-09",
+  "group": "8. Collections & Closure",
+  "name": "Advance Receipts",
+  "columns": [
+   "advance_receipt_amount",
+   "advance_adjusted_date",
+   "outstanding_principal"
+  ],
+  "data_source": "Collection Report, EAD",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A20",
+  "ref": "CL-10",
+  "group": "8. Collections & Closure",
+  "name": "Credit Balances",
+  "columns": [
+   "outstanding_principal",
+   "receipt_amount"
+  ],
+  "data_source": "EAD, Collection Report",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A20",
+  "ref": "BR-01",
+  "group": "9. Disbursement & Borrower Red Flags",
+  "name": "Beneficiary Match",
+  "columns": [
+   "bank_account_no",
+   "beneficiary_name",
+   "customer_name",
+   "dealer_account_no"
+  ],
+  "data_source": "Disbursement Report, Bank Statement",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A20",
+  "ref": "BR-02",
+  "group": "9. Disbursement & Borrower Red Flags",
+  "name": "Shared Identifiers",
+  "columns": [
+   "bank_account_no",
+   "mobile_no",
+   "address",
+   "pan",
+   "email"
+  ],
+  "data_source": "Customer Master",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A20",
+  "ref": "BR-03",
+  "group": "9. Disbursement & Borrower Red Flags",
+  "name": "Related Parties",
+  "columns": [
+   "customer_name",
+   "pan",
+   "party_name",
+   "relationship"
+  ],
+  "data_source": "Customer Master, HR / Related Party List",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A20",
+  "ref": "BR-04",
+  "group": "9. Disbursement & Borrower Red Flags",
+  "name": "Early Defaults",
+  "columns": [
+   "disbursement_date",
+   "dpd",
+   "branch_code",
+   "dealer_code"
+  ],
+  "data_source": "NPA Report, Loan Master",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A20",
+  "ref": "BR-05",
+  "group": "9. Disbursement & Borrower Red Flags",
+  "name": "Concentration Analysis",
+  "columns": [
+   "customer_id",
+   "branch_code",
+   "dealer_code",
+   "state",
+   "outstanding_principal"
+  ],
+  "data_source": "EAD",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A20",
+  "ref": "BR-06",
+  "group": "9. Disbursement & Borrower Red Flags",
+  "name": "Dealer/DSA Risk",
+  "columns": [
+   "dealer_code",
+   "disbursed_amount",
+   "npa_flag"
+  ],
+  "data_source": "Loan Master, NPA Report",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A20",
+  "ref": "BR-07",
+  "group": "9. Disbursement & Borrower Red Flags",
+  "name": "Quick Closures",
+  "columns": [
+   "disbursement_date",
+   "closure_date",
+   "disbursed_amount"
+  ],
+  "data_source": "Loan Master, Closed Loan List",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A20",
+  "ref": "BR-08",
+  "group": "9. Disbursement & Borrower Red Flags",
+  "name": "Credit Policy Compliance",
+  "columns": [
+   "bureau_score",
+   "monthly_income",
+   "foir_pct",
+   "emi_amount"
+  ],
+  "data_source": "Loan Master, Customer Master",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A20",
+  "ref": "BR-09",
+  "group": "9. Disbursement & Borrower Red Flags",
+  "name": "Manual Overrides",
+  "columns": [
+   "transaction_type",
+   "maker_id",
+   "sanction_approver_id",
+   "transaction_amount",
+   "entry_date"
+  ],
+  "data_source": "Audit Trail / Change Log",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A20",
+  "ref": "BR-10",
+  "group": "9. Disbursement & Borrower Red Flags",
+  "name": "Cash Disbursements",
+  "columns": [
+   "lan",
+   "disbursement_mode",
+   "disbursed_amount"
+  ],
+  "data_source": "Disbursement Report",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A20",
+  "ref": "BR-11",
+  "group": "9. Disbursement & Borrower Red Flags",
+  "name": "Quick Mortality",
+  "columns": [
+   "lan",
+   "disbursement_date",
+   "npa_date",
+   "branch_code",
+   "dealer_code",
+   "product_code"
+  ],
+  "data_source": "Loan Master, NPA Report",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A20",
+  "ref": "CT-01",
+  "group": "10. Cut-off & Trend",
+  "name": "Disbursement Cut-off",
+  "columns": [
+   "disbursement_date",
+   "booking_date",
+   "bank_debit_date"
+  ],
+  "data_source": "Disbursement Report, Bank Statement",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A20",
+  "ref": "CT-02",
+  "group": "10. Cut-off & Trend",
+  "name": "Interest Cut-off",
+  "columns": [
+   "due_date",
+   "accrued_interest",
+   "receipt_date"
+  ],
+  "data_source": "EAD, Interest File",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A20",
+  "ref": "CT-03",
+  "group": "10. Cut-off & Trend",
+  "name": "Collection Cut-off",
+  "columns": [
+   "receipt_date",
+   "clearing_date",
+   "receipt_amount"
+  ],
+  "data_source": "Collection Report, Bank Statement",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A20",
+  "ref": "CT-04",
+  "group": "10. Cut-off & Trend",
+  "name": "Closure Cut-off",
+  "columns": [
+   "closure_date",
+   "noc_date",
+   "receipt_date"
+  ],
+  "data_source": "Closed Loan List",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A20",
+  "ref": "CT-05",
+  "group": "10. Cut-off & Trend",
+  "name": "Trend Analysis",
+  "columns": [
+   "disbursed_amount",
+   "ead_amount",
+   "interest_income",
+   "NPA %",
+   "Collection Efficiency"
+  ],
+  "data_source": "All reports",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A20",
+  "ref": "CT-06",
+  "group": "10. Cut-off & Trend",
+  "name": "Benford Test",
+  "columns": [
+   "disbursed_amount",
+   "emi_amount"
+  ],
+  "data_source": "Loan Master",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A20",
+  "ref": "CT-07",
+  "group": "10. Cut-off & Trend",
+  "name": "Subsequent Events",
+  "columns": [
+   "entry_date",
+   "npa_flag",
+   "write_off_date",
+   "recovery_amount"
+  ],
+  "data_source": "NPA Report, Write-off Register, Collection Report",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A20",
+  "ref": "CT-08",
+  "group": "10. Cut-off & Trend",
+  "name": "Backdated Entries",
+  "columns": [
+   "entry_date",
+   "value_date",
+   "transaction_type",
+   "transaction_amount",
+   "maker_id"
+  ],
+  "data_source": "Transaction Log, GL Journals",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A21",
+  "ref": "PB-01",
+  "group": "1. Portfolio Behaviour",
+  "name": "Vintage Analysis",
+  "columns": [
+   "lan",
+   "product_code",
+   "disbursement_date",
+   "disbursed_amount",
+   "as_on_date",
+   "dpd",
+   "write_off_amount"
+  ],
+  "data_source": "EAD (monthly history), Loan Master, Write-off Register",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A21",
+  "ref": "PB-02",
+  "group": "1. Portfolio Behaviour",
+  "name": "Roll-rate Matrix",
+  "columns": [
+   "lan",
+   "as_on_date",
+   "dpd",
+   "outstanding_principal",
+   "write_off_amount",
+   "closure_date"
+  ],
+  "data_source": "EAD (monthly history), Write-off Register, Closed Loan List",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A21",
+  "ref": "PB-03",
+  "group": "1. Portfolio Behaviour",
+  "name": "Static Pool Loss",
+  "columns": [
+   "lan",
+   "disbursement_date",
+   "disbursed_amount",
+   "dpd",
+   "write_off_amount",
+   "recovery_amount",
+   "provision_amount",
+   "stage"
+  ],
+  "data_source": "EAD (monthly history), Write-off Register",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A21",
+  "ref": "PB-04",
+  "group": "1. Portfolio Behaviour",
+  "name": "Prepayment Speed",
+  "columns": [
+   "opening_principal",
+   "principal_due",
+   "part_payment_amount",
+   "closure_type",
+   "outstanding_principal",
+   "product_code"
+  ],
+  "data_source": "EAD, Repayment Schedule, Collection Report, Closed Loan List",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A21",
+  "ref": "PB-05",
+  "group": "1. Portfolio Behaviour",
+  "name": "Portfolio Drift",
+  "columns": [
+   "bureau_score",
+   "foir_pct",
+   "disbursed_amount",
+   "asset_cost",
+   "tenure_months",
+   "state",
+   "disbursement_date"
+  ],
+  "data_source": "Loan Master, Customer Master",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A21",
+  "ref": "PB-06",
+  "group": "1. Portfolio Behaviour",
+  "name": "Risk-band Monotonicity",
+  "columns": [
+   "bureau_score",
+   "foir_pct",
+   "asset_cost",
+   "disbursed_amount",
+   "dealer_code",
+   "product_code",
+   "dpd"
+  ],
+  "data_source": "Loan Master, NPA Report",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A21",
+  "ref": "EC-01",
+  "group": "2. ECL Model Validation",
+  "name": "ECL Recompute",
+  "columns": [
+   "lan",
+   "stage",
+   "product_code",
+   "ead_amount",
+   "pd_pct",
+   "lgd_pct",
+   "eir_pct",
+   "provision_amount"
+  ],
+  "data_source": "EAD, ECL Model, EIR Schedule",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A21",
+  "ref": "EC-02",
+  "group": "2. ECL Model Validation",
+  "name": "PD Back-test",
+  "columns": [
+   "lan",
+   "stage",
+   "pd_pct",
+   "dpd",
+   "write_off_date",
+   "product_code",
+   "as_on_date"
+  ],
+  "data_source": "EAD (monthly history), ECL Model, Write-off Register",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A21",
+  "ref": "EC-03",
+  "group": "2. ECL Model Validation",
+  "name": "LGD Back-test",
+  "columns": [
+   "lan",
+   "npa_date",
+   "ead_amount",
+   "receipt_amount",
+   "receipt_date",
+   "sale_proceeds_amount",
+   "settlement_amount",
+   "eir_pct",
+   "lgd_pct"
+  ],
+  "data_source": "NPA Report, Collection Report, Repossession Register, Closed Loan List, ECL Model",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A21",
+  "ref": "EC-04",
+  "group": "2. ECL Model Validation",
+  "name": "EAD Components",
+  "columns": [
+   "lan",
+   "outstanding_principal",
+   "accrued_interest",
+   "sanction_amount",
+   "tranche_amount",
+   "ead_amount"
+  ],
+  "data_source": "EAD, Disbursement Report, ECL Model",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A21",
+  "ref": "EC-05",
+  "group": "2. ECL Model Validation",
+  "name": "SICR Test",
+  "columns": [
+   "lan",
+   "customer_id",
+   "stage",
+   "restructure_flag",
+   "bureau_score",
+   "current_bureau_score",
+   "external_dpd"
+  ],
+  "data_source": "EAD, Loan Master, Bureau Refresh File",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A21",
+  "ref": "EC-06",
+  "group": "2. ECL Model Validation",
+  "name": "Cure & Probation",
+  "columns": [
+   "lan",
+   "as_on_date",
+   "stage",
+   "dpd",
+   "receipt_date"
+  ],
+  "data_source": "EAD (monthly history), Collection Report",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A21",
+  "ref": "EC-07",
+  "group": "2. ECL Model Validation",
+  "name": "Forward-looking Overlays",
+  "columns": [
+   "scenario_name",
+   "scenario_weight_pct",
+   "pd_pct",
+   "lgd_pct",
+   "ead_amount",
+   "overlay_amount"
+  ],
+  "data_source": "ECL Model, Overlay Register",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A21",
+  "ref": "EC-08",
+  "group": "2. ECL Model Validation",
+  "name": "ECL Segmentation",
+  "columns": [
+   "product_code",
+   "stage",
+   "pd_pct",
+   "dpd",
+   "write_off_date"
+  ],
+  "data_source": "EAD (monthly history), ECL Model",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A21",
+  "ref": "EC-09",
+  "group": "2. ECL Model Validation",
+  "name": "ECL Sensitivity",
+  "columns": [
+   "pd_pct",
+   "lgd_pct",
+   "ead_amount",
+   "scenario_weight_pct",
+   "stage"
+  ],
+  "data_source": "ECL Model, EAD",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A21",
+  "ref": "EC-10",
+  "group": "2. ECL Model Validation",
+  "name": "Write-off vs Provision",
+  "columns": [
+   "lan",
+   "write_off_date",
+   "write_off_amount",
+   "provision_amount",
+   "as_on_date"
+  ],
+  "data_source": "Write-off Register, EAD (previous quarter)",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A21",
+  "ref": "EI-01",
+  "group": "3. EIR & Ind AS 109 Income",
+  "name": "EIR Recompute",
+  "columns": [
+   "lan",
+   "disbursed_amount",
+   "processing_fee",
+   "dsa_commission_amount",
+   "subvention_amount",
+   "emi_amount",
+   "due_date",
+   "eir_pct"
+  ],
+  "data_source": "Loan Master, Repayment Schedule, EIR Schedule",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A21",
+  "ref": "EI-02",
+  "group": "3. EIR & Ind AS 109 Income",
+  "name": "EIR Amortisation",
+  "columns": [
+   "lan",
+   "unamortised_fee_amount",
+   "processing_fee",
+   "dsa_commission_amount",
+   "eir_amortisation_amount",
+   "closure_date",
+   "gl_balance"
+  ],
+  "data_source": "EIR Schedule, GL/TB",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A21",
+  "ref": "EI-03",
+  "group": "3. EIR & Ind AS 109 Income",
+  "name": "Closure Release",
+  "columns": [
+   "lan",
+   "closure_date",
+   "write_off_date",
+   "unamortised_fee_amount",
+   "eir_amortisation_amount"
+  ],
+  "data_source": "EIR Schedule, Closed Loan List, Write-off Register",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A21",
+  "ref": "EI-04",
+  "group": "3. EIR & Ind AS 109 Income",
+  "name": "Revised Cash Flows",
+  "columns": [
+   "lan",
+   "reset_date",
+   "roi_after_pct",
+   "part_payment_amount",
+   "eir_pct",
+   "unamortised_fee_amount"
+  ],
+  "data_source": "Rate Reset Log, Collection Report, EIR Schedule",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A21",
+  "ref": "EI-05",
+  "group": "3. EIR & Ind AS 109 Income",
+  "name": "Modification Gain/Loss",
+  "columns": [
+   "lan",
+   "restructure_date",
+   "original_emi_amount",
+   "emi_amount",
+   "tenure_months",
+   "eir_pct",
+   "outstanding_principal"
+  ],
+  "data_source": "Loan Master, Repayment Schedule, EIR Schedule",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A21",
+  "ref": "EI-06",
+  "group": "3. EIR & Ind AS 109 Income",
+  "name": "Stage 3 Interest",
+  "columns": [
+   "lan",
+   "stage",
+   "eir_pct",
+   "outstanding_principal",
+   "accrued_interest",
+   "provision_amount",
+   "interest_income"
+  ],
+  "data_source": "EAD, Interest File, EIR Schedule",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A21",
+  "ref": "EI-07",
+  "group": "3. EIR & Ind AS 109 Income",
+  "name": "Costs & Subvention",
+  "columns": [
+   "dsa_commission_amount",
+   "subvention_amount",
+   "dealer_payable_amount",
+   "gl_balance",
+   "lan"
+  ],
+  "data_source": "GL/TB, EIR Schedule",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A21",
+  "ref": "DT-01",
+  "group": "4. Transfers & Derecognition",
+  "name": "Derecognition Test",
+  "columns": [
+   "pool_id",
+   "lan",
+   "assignment_type",
+   "retained_pct",
+   "credit_enhancement_amount",
+   "outstanding_principal"
+  ],
+  "data_source": "Assignment Register, Pool Agreements",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A21",
+  "ref": "DT-02",
+  "group": "4. Transfers & Derecognition",
+  "name": "Excess Interest Spread",
+  "columns": [
+   "pool_id",
+   "outstanding_principal",
+   "roi_pct",
+   "investor_yield_pct",
+   "servicing_fee_pct",
+   "eis_receivable_amount"
+  ],
+  "data_source": "Assignment Register, EAD, GL/TB",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A21",
+  "ref": "DT-03",
+  "group": "4. Transfers & Derecognition",
+  "name": "Pool Remittance",
+  "columns": [
+   "pool_id",
+   "lan",
+   "receipt_amount",
+   "investor_share_pct",
+   "remittance_date",
+   "transaction_amount"
+  ],
+  "data_source": "Collection Report, Assignment Register, Bank Statement",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A21",
+  "ref": "DT-04",
+  "group": "4. Transfers & Derecognition",
+  "name": "Holding Period & MRR",
+  "columns": [
+   "lan",
+   "disbursement_date",
+   "assignment_date",
+   "tenure_months",
+   "retained_pct"
+  ],
+  "data_source": "Assignment Register, Loan Master",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A21",
+  "ref": "DT-05",
+  "group": "4. Transfers & Derecognition",
+  "name": "Stressed Loan Sales",
+  "columns": [
+   "lan",
+   "assignment_date",
+   "sale_proceeds_amount",
+   "outstanding_principal",
+   "provision_amount",
+   "sr_value_amount",
+   "customer_id"
+  ],
+  "data_source": "Assignment Register, EAD, Loan Master",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A21",
+  "ref": "DT-06",
+  "group": "4. Transfers & Derecognition",
+  "name": "Co-lending Shares",
+  "columns": [
+   "lan",
+   "disbursed_amount",
+   "receipt_amount",
+   "interest_income",
+   "partner_share_pct",
+   "npa_date"
+  ],
+  "data_source": "Assignment Register, Collection Report, NPA Report",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A21",
+  "ref": "SA-01",
+  "group": "5. Substantive Analytical Models",
+  "name": "Interest Income Proof",
+  "columns": [
+   "as_on_date",
+   "outstanding_principal",
+   "roi_pct",
+   "product_code",
+   "branch_code",
+   "eir_amortisation_amount",
+   "interest_income"
+  ],
+  "data_source": "EAD (monthly history), EIR Schedule, Interest File",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A21",
+  "ref": "SA-02",
+  "group": "5. Substantive Analytical Models",
+  "name": "Fee Income Proof",
+  "columns": [
+   "disbursed_amount",
+   "processing_fee_pct",
+   "eir_amortisation_amount",
+   "gl_balance"
+  ],
+  "data_source": "Loan Master, Product Master / Rate Grid, EIR Schedule, GL/TB",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A21",
+  "ref": "SA-03",
+  "group": "5. Substantive Analytical Models",
+  "name": "Impairment Charge Proof",
+  "columns": [
+   "lan",
+   "stage",
+   "provision_amount",
+   "write_off_amount",
+   "recovery_amount",
+   "disbursement_date",
+   "as_on_date"
+  ],
+  "data_source": "EAD (previous and current), Write-off Register, GL/TB",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A21",
+  "ref": "SA-04",
+  "group": "5. Substantive Analytical Models",
+  "name": "Collections Expectation",
+  "columns": [
+   "due_date",
+   "emi_amount",
+   "dpd",
+   "receipt_amount",
+   "credit_amount"
+  ],
+  "data_source": "Repayment Schedule, EAD, Collection Report, Bank Statement",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A21",
+  "ref": "FN-01",
+  "group": "6. Fraud Networks & Anomalies",
+  "name": "Link Analysis",
+  "columns": [
+   "customer_id",
+   "mobile_no",
+   "email",
+   "address",
+   "bank_account_no",
+   "device_id",
+   "employer_name",
+   "guarantor_id",
+   "outstanding_principal",
+   "dpd"
+  ],
+  "data_source": "Customer Master, Application Data, EAD",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A21",
+  "ref": "FN-02",
+  "group": "6. Fraud Networks & Anomalies",
+  "name": "Fuzzy De-duplication",
+  "columns": [
+   "customer_id",
+   "customer_name",
+   "birth_date",
+   "father_name",
+   "address",
+   "pan"
+  ],
+  "data_source": "Customer Master",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A21",
+  "ref": "FN-03",
+  "group": "6. Fraud Networks & Anomalies",
+  "name": "Beneficiary Name Match",
+  "columns": [
+   "lan",
+   "beneficiary_name",
+   "customer_name",
+   "dealer_code",
+   "bank_account_no"
+  ],
+  "data_source": "Disbursement Report, Customer Master, HR Master",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A21",
+  "ref": "FN-04",
+  "group": "6. Fraud Networks & Anomalies",
+  "name": "Ghost-loan Score",
+  "columns": [
+   "lan",
+   "receipt_amount",
+   "disbursement_date",
+   "mobile_no",
+   "bank_account_no",
+   "beneficiary_name",
+   "dpd"
+  ],
+  "data_source": "Collection Report, Disbursement Report, Customer Master",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A21",
+  "ref": "FN-05",
+  "group": "6. Fraud Networks & Anomalies",
+  "name": "Loan Recycling",
+  "columns": [
+   "lan",
+   "receipt_date",
+   "receipt_amount",
+   "utr_no",
+   "disbursement_date",
+   "disbursed_amount",
+   "bank_account_no",
+   "dpd"
+  ],
+  "data_source": "Collection Report, Disbursement Report, Bank Statement",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A21",
+  "ref": "FN-06",
+  "group": "6. Fraud Networks & Anomalies",
+  "name": "Multivariate Outliers",
+  "columns": [
+   "disbursed_amount",
+   "monthly_income",
+   "asset_cost",
+   "tenure_months",
+   "roi_pct",
+   "dealer_code",
+   "pin_code"
+  ],
+  "data_source": "Loan Master, Customer Master, Event Log",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A21",
+  "ref": "FN-07",
+  "group": "6. Fraud Networks & Anomalies",
+  "name": "Location Anomalies",
+  "columns": [
+   "pin_code",
+   "branch_pin_code",
+   "address",
+   "state",
+   "branch_code"
+  ],
+  "data_source": "Customer Master, Branch Master",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A21",
+  "ref": "FN-08",
+  "group": "6. Fraud Networks & Anomalies",
+  "name": "Application Velocity",
+  "columns": [
+   "application_id",
+   "application_date",
+   "mobile_no",
+   "device_id",
+   "email",
+   "address",
+   "dealer_code"
+  ],
+  "data_source": "Application Data",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A21",
+  "ref": "FN-09",
+  "group": "6. Fraud Networks & Anomalies",
+  "name": "Dealer Fraud Indicators",
+  "columns": [
+   "invoice_no",
+   "invoice_date",
+   "asset_cost",
+   "disbursement_date",
+   "dealer_code",
+   "cancelled_flag",
+   "dpd"
+  ],
+  "data_source": "Loan Master, Dealer Price List",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A21",
+  "ref": "FN-10",
+  "group": "6. Fraud Networks & Anomalies",
+  "name": "Agent Leakage",
+  "columns": [
+   "agent_id",
+   "receipt_no",
+   "receipt_date",
+   "deposit_date",
+   "receipt_mode",
+   "receipt_amount",
+   "reversal_date",
+   "dpd"
+  ],
+  "data_source": "Agent Collection Register, Collection Report, Bank Statement",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A21",
+  "ref": "IP-01",
+  "group": "7. Insider & Process Analytics",
+  "name": "Process Mining",
+  "columns": [
+   "lan",
+   "event_name",
+   "event_timestamp",
+   "maker_id"
+  ],
+  "data_source": "Event Log",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A21",
+  "ref": "IP-02",
+  "group": "7. Insider & Process Analytics",
+  "name": "Officer Analysis",
+  "columns": [
+   "sanction_approver_id",
+   "sanction_amount",
+   "max_sanction_amount",
+   "approval_timestamp",
+   "deviation_flag",
+   "dpd"
+  ],
+  "data_source": "Loan Master, Authority Matrix, Event Log, NPA Report",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A21",
+  "ref": "IP-03",
+  "group": "7. Insider & Process Analytics",
+  "name": "Segregation of Duties",
+  "columns": [
+   "maker_id",
+   "checker_id",
+   "event_name",
+   "lan",
+   "exit_date",
+   "user_status"
+  ],
+  "data_source": "Event Log, Audit Trail / Change Log, HR Master",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A21",
+  "ref": "IP-04",
+  "group": "7. Insider & Process Analytics",
+  "name": "Time-of-entry Analysis",
+  "columns": [
+   "entry_date",
+   "event_timestamp",
+   "maker_id",
+   "transaction_type",
+   "transaction_amount",
+   "holiday_date"
+  ],
+  "data_source": "GL Journals / Transaction Log, Holiday Calendar",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A21",
+  "ref": "IP-05",
+  "group": "7. Insider & Process Analytics",
+  "name": "Employee-linked Loans",
+  "columns": [
+   "mobile_no",
+   "address",
+   "bank_account_no",
+   "customer_id",
+   "beneficiary_name"
+  ],
+  "data_source": "HR Master, Customer Master, Disbursement Report",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A21",
+  "ref": "RE-01",
+  "group": "8. Collections & Recovery Effectiveness",
+  "name": "Bucket Resolution",
+  "columns": [
+   "lan",
+   "as_on_date",
+   "dpd",
+   "branch_code",
+   "agent_id",
+   "reversal_date"
+  ],
+  "data_source": "EAD (monthly history), Collection Report",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A21",
+  "ref": "RE-02",
+  "group": "8. Collections & Recovery Effectiveness",
+  "name": "Repossession to Sale",
+  "columns": [
+   "lan",
+   "repossession_date",
+   "sale_date",
+   "sale_proceeds_amount",
+   "valuation_amount",
+   "outstanding_principal"
+  ],
+  "data_source": "Repossession Register",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A21",
+  "ref": "RE-03",
+  "group": "8. Collections & Recovery Effectiveness",
+  "name": "Settlement Haircuts",
+  "columns": [
+   "lan",
+   "settlement_amount",
+   "waiver_amount",
+   "outstanding_at_closure",
+   "approval_ref",
+   "branch_code",
+   "dpd"
+  ],
+  "data_source": "Closed Loan List",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A21",
+  "ref": "RE-04",
+  "group": "8. Collections & Recovery Effectiveness",
+  "name": "NACH Bounce Analysis",
+  "columns": [
+   "lan",
+   "presentation_date",
+   "nach_bank",
+   "receipt_status",
+   "product_code",
+   "dpd"
+  ],
+  "data_source": "NACH Presentation Report, Collection Report",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A21",
+  "ref": "RE-05",
+  "group": "8. Collections & Recovery Effectiveness",
+  "name": "Legal Recovery Limitation",
+  "columns": [
+   "lan",
+   "npa_date",
+   "legal_status",
+   "last_acknowledgement_date",
+   "recovery_amount"
+  ],
+  "data_source": "Legal Tracker, NPA Report",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A21",
+  "ref": "RG-01",
+  "group": "9. Regulatory Analytics",
+  "name": "SMA Classification",
+  "columns": [
+   "customer_id",
+   "dpd",
+   "outstanding_principal",
+   "reported_dpd",
+   "sma_status"
+  ],
+  "data_source": "EAD, CIC Submission File, CRILC Return",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A21",
+  "ref": "RG-02",
+  "group": "9. Regulatory Analytics",
+  "name": "Structural Liquidity",
+  "columns": [
+   "due_date",
+   "principal_due",
+   "interest_due",
+   "npa_flag",
+   "outstanding_principal",
+   "as_on_date"
+  ],
+  "data_source": "Repayment Schedule, NPA Report, Regulatory Returns",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A21",
+  "ref": "RG-03",
+  "group": "9. Regulatory Analytics",
+  "name": "Rate Sensitivity",
+  "columns": [
+   "lan",
+   "rate_type",
+   "next_reset_date",
+   "maturity_date",
+   "outstanding_principal"
+  ],
+  "data_source": "Loan Master, Rate Reset Log, Regulatory Returns",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A21",
+  "ref": "RG-04",
+  "group": "9. Regulatory Analytics",
+  "name": "Group Exposure",
+  "columns": [
+   "customer_id",
+   "group_id",
+   "pan",
+   "guarantor_id",
+   "outstanding_principal"
+  ],
+  "data_source": "Customer Master, EAD",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A21",
+  "ref": "RG-05",
+  "group": "9. Regulatory Analytics",
+  "name": "Returns Reconciliation",
+  "columns": [
+   "return_line_item",
+   "return_value",
+   "outstanding_principal",
+   "npa_flag",
+   "provision_amount",
+   "product_code"
+  ],
+  "data_source": "Regulatory Returns, EAD, NPA Report",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A21",
+  "ref": "RG-06",
+  "group": "9. Regulatory Analytics",
+  "name": "Pricing Fairness",
+  "columns": [
+   "roi_pct",
+   "bureau_score",
+   "asset_cost",
+   "disbursed_amount",
+   "tenure_months",
+   "risk_grade",
+   "product_code"
+  ],
+  "data_source": "Loan Master, Product Master / Rate Grid",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A21",
+  "ref": "RG-07",
+  "group": "9. Regulatory Analytics",
+  "name": "MFI Limits",
+  "columns": [
+   "customer_id",
+   "household_income",
+   "total_obligation_amount",
+   "emi_amount",
+   "outstanding_principal"
+  ],
+  "data_source": "Customer Master, Bureau Refresh File, EAD",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A21",
+  "ref": "RG-08",
+  "group": "9. Regulatory Analytics",
+  "name": "Digital Lending DLG",
+  "columns": [
+   "lan",
+   "dlg_amount",
+   "outstanding_principal",
+   "dpd",
+   "npa_flag"
+  ],
+  "data_source": "DLG Register, EAD, NPA Report",
+  "priority": "Optional"
+ },
+ {
+  "sheet": "A21",
+  "ref": "DS-01",
+  "group": "10. Disclosures & Risk-based Sampling",
+  "name": "Credit Risk Tables",
+  "columns": [
+   "lan",
+   "stage",
+   "outstanding_principal",
+   "provision_amount",
+   "disbursement_date",
+   "write_off_amount",
+   "as_on_date"
+  ],
+  "data_source": "EAD (previous and current), Write-off Register",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A21",
+  "ref": "DS-02",
+  "group": "10. Disclosures & Risk-based Sampling",
+  "name": "Maturity Analysis",
+  "columns": [
+   "due_date",
+   "principal_due",
+   "outstanding_principal",
+   "as_on_date"
+  ],
+  "data_source": "Repayment Schedule, EAD",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A21",
+  "ref": "DS-03",
+  "group": "10. Disclosures & Risk-based Sampling",
+  "name": "Schedule III Classification",
+  "columns": [
+   "lan",
+   "security_type",
+   "borrower_type",
+   "outstanding_principal",
+   "provision_amount"
+  ],
+  "data_source": "Loan Master, EAD",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A21",
+  "ref": "DS-04",
+  "group": "10. Disclosures & Risk-based Sampling",
+  "name": "RBI Disclosures",
+  "columns": [
+   "customer_id",
+   "product_code",
+   "outstanding_principal",
+   "npa_flag",
+   "restructure_flag",
+   "provision_amount"
+  ],
+  "data_source": "EAD, NPA Report, Loan Master",
+  "priority": "Core"
+ },
+ {
+  "sheet": "A21",
+  "ref": "DS-05",
+  "group": "10. Disclosures & Risk-based Sampling",
+  "name": "Risk-based Sampling",
+  "columns": [
+   "lan",
+   "exception_ref",
+   "exception_weight",
+   "outstanding_principal"
+  ],
+  "data_source": "Exception log from all analytics, EAD",
+  "priority": "Core"
+ }
+]

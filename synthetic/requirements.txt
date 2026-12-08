@@ -1,0 +1,7 @@
+# Runtime
+numpy>=1.26
+pandas>=2.2
+openpyxl>=3.1
+pyarrow>=15   # optional: truth tables are written as Parquet when present, CSV otherwise
+# Tests
+pytest>=8
