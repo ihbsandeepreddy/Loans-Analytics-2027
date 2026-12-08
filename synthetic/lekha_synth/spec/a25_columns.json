@@ -1,0 +1,9914 @@
+[
+ {
+  "report": "Data Extraction Log",
+  "column": "report_name",
+  "type": "Text",
+  "description": "Name of the system report extracted.",
+  "aliases": [
+   "Report",
+   "Report Title"
+  ],
+  "required": "Key",
+  "scope": "Basic",
+  "refs": [
+   "DC-00"
+  ]
+ },
+ {
+  "report": "Data Extraction Log",
+  "column": "as_on_date",
+  "type": "Date",
+  "description": "Reporting date of the snapshot.",
+  "aliases": [
+   "Report Date",
+   "As On Date",
+   "Month End",
+   "Period End"
+  ],
+  "required": "Key",
+  "scope": "Both",
+  "refs": [
+   "DC-09",
+   "DL-06",
+   "PB-01",
+   "PB-02",
+   "EC-02",
+   "EC-06",
+   "EC-10",
+   "SA-01",
+   "SA-03",
+   "RE-01",
+   "RG-02",
+   "DS-01",
+   "DS-02"
+  ]
+ },
+ {
+  "report": "Data Extraction Log",
+  "column": "run_date",
+  "type": "Date",
+  "description": "Date and time the report was generated.",
+  "aliases": [
+   "Generated On",
+   "Extraction Date",
+   "Run Dt"
+  ],
+  "required": "Y",
+  "scope": "Basic",
+  "refs": [
+   "DC-00",
+   "DC-09"
+  ]
+ },
+ {
+  "report": "Data Extraction Log",
+  "column": "query_parameters",
+  "type": "Text",
+  "description": "Filters / query / parameters used to extract the report.",
+  "aliases": [
+   "Report Parameters",
+   "Filter",
+   "Query"
+  ],
+  "required": "Y",
+  "scope": "Basic",
+  "refs": [
+   "DC-00"
+  ]
+ },
+ {
+  "report": "Data Extraction Log",
+  "column": "record_count",
+  "type": "Integer",
+  "description": "Record count printed by the system for the report.",
+  "aliases": [
+   "Total Records",
+   "Row Count"
+  ],
+  "required": "Y",
+  "scope": "Basic",
+  "refs": [
+   "DC-00",
+   "DC-01"
+  ]
+ },
+ {
+  "report": "Data Extraction Log",
+  "column": "control_total_amount",
+  "type": "Amount",
+  "description": "Control total printed by the system for the report.",
+  "aliases": [
+   "Report Total",
+   "Grand Total"
+  ],
+  "required": "Y",
+  "scope": "Basic",
+  "refs": [
+   "DC-00",
+   "DC-01"
+  ]
+ },
+ {
+  "report": "Data Extraction Log",
+  "column": "extracted_by",
+  "type": "Text",
+  "description": "Person who extracted / witnessed the extraction.",
+  "aliases": [
+   "Extracted By",
+   "Witnessed By"
+  ],
+  "required": "N",
+  "scope": "Basic",
+  "refs": [
+   "DC-00"
+  ]
+ },
+ {
+  "report": "Loan Master",
+  "column": "lan",
+  "type": "Text",
+  "description": "Unique loan account number. Primary key linking all reports.",
+  "aliases": [
+   "Loan Account No",
+   "Loan No",
+   "Account No",
+   "Agreement No",
+   "Contract No",
+   "Loan ID",
+   "LAN"
+  ],
+  "required": "Key",
+  "scope": "Both",
+  "refs": [
+   "DC-01",
+   "DC-02",
+   "DC-03",
+   "DC-05",
+   "DC-06",
+   "DC-10",
+   "DC-11",
+   "CR-01",
+   "CR-02",
+   "CR-03",
+   "CR-04",
+   "CR-05",
+   "CR-06",
+   "CR-07",
+   "CR-08",
+   "CR-09",
+   "CR-10",
+   "CR-11",
+   "DL-08",
+   "AC-02",
+   "AC-03",
+   "RR-09",
+   "RR-10",
+   "CL-01",
+   "CL-02",
+   "BR-10",
+   "PB-01",
+   "PB-02",
+   "PB-03",
+   "EC-01",
+   "EC-02",
+   "EC-03",
+   "EC-04",
+   "EC-05",
+   "EC-06",
+   "EC-10",
+   "EI-01",
+   "EI-02",
+   "EI-03",
+   "EI-04",
+   "EI-05",
+   "EI-06",
+   "EI-07",
+   "DT-01",
+   "DT-03",
+   "DT-04",
+   "DT-05",
+   "DT-06",
+   "SA-03",
+   "FN-03",
+   "FN-04",
+   "FN-05",
+   "IP-01",
+   "IP-03",
+   "RE-01",
+   "RE-02",
+   "RE-03",
+   "RE-04",
+   "RE-05",
+   "RG-03",
+   "RG-08",
+   "DS-01",
+   "DS-03",
+   "DS-05"
+  ]
+ },
+ {
+  "report": "Loan Master",
+  "column": "customer_id",
+  "type": "Text",
+  "description": "Unique customer / borrower ID.",
+  "aliases": [
+   "Cust ID",
+   "CIF",
+   "UCIC",
+   "Customer No",
+   "Borrower ID"
+  ],
+  "required": "Y",
+  "scope": "Both",
+  "refs": [
+   "DC-02",
+   "DC-04",
+   "CR-08",
+   "NP-05",
+   "NP-10",
+   "CL-03",
+   "BR-05",
+   "EC-05",
+   "DT-05",
+   "FN-01",
+   "FN-02",
+   "IP-05",
+   "RG-01",
+   "RG-04",
+   "RG-07",
+   "DS-04"
+  ]
+ },
+ {
+  "report": "Loan Master",
+  "column": "product_code",
+  "type": "Code",
+  "description": "Product code (e.g. TWL, PL, MSME).",
+  "aliases": [
+   "Product",
+   "Product Type",
+   "Scheme Type"
+  ],
+  "required": "Y",
+  "scope": "Both",
+  "refs": [
+   "DC-02",
+   "DC-08",
+   "CR-08",
+   "AC-06",
+   "AC-07",
+   "II-10",
+   "II-12",
+   "PB-01",
+   "PB-04",
+   "PB-06",
+   "EC-01",
+   "EC-02",
+   "EC-08",
+   "SA-01",
+   "RE-04",
+   "RG-05",
+   "RG-06",
+   "DS-04"
+  ]
+ },
+ {
+  "report": "Loan Master",
+  "column": "branch_code",
+  "type": "Code",
+  "description": "Branch code.",
+  "aliases": [
+   "Branch",
+   "Branch ID",
+   "Branch Name"
+  ],
+  "required": "Y",
+  "scope": "Both",
+  "refs": [
+   "DC-02",
+   "DC-08",
+   "BR-04",
+   "BR-05",
+   "SA-01",
+   "FN-07",
+   "RE-01",
+   "RE-03"
+  ]
+ },
+ {
+  "report": "Loan Master",
+  "column": "sanction_date",
+  "type": "Date",
+  "description": "Date of sanction.",
+  "aliases": [
+   "Sanction Dt",
+   "Approval Date"
+  ],
+  "required": "Y",
+  "scope": "Basic",
+  "refs": [
+   "DC-02",
+   "DL-01",
+   "DL-02",
+   "DL-06"
+  ]
+ },
+ {
+  "report": "Loan Master",
+  "column": "sanction_amount",
+  "type": "Amount",
+  "description": "Sanctioned loan amount.",
+  "aliases": [
+   "Sanction Amt",
+   "Approved Amount",
+   "Loan Amount Sanctioned"
+  ],
+  "required": "Y",
+  "scope": "Both",
+  "refs": [
+   "CR-08",
+   "AC-01",
+   "AC-02",
+   "AC-08",
+   "AC-10",
+   "AC-11",
+   "EC-04",
+   "IP-02"
+  ]
+ },
+ {
+  "report": "Loan Master",
+  "column": "disbursement_date",
+  "type": "Date",
+  "description": "Date of disbursement as per system.",
+  "aliases": [
+   "Disb Date",
+   "Disbursement Dt",
+   "Loan Start Date",
+   "Disbursal Date"
+  ],
+  "required": "Y",
+  "scope": "Both",
+  "refs": [
+   "DC-02",
+   "DC-03",
+   "DC-04",
+   "DC-09",
+   "DC-12",
+   "CR-01",
+   "CR-02",
+   "CR-08",
+   "DL-01",
+   "DL-03",
+   "DL-04",
+   "DL-06",
+   "DL-07",
+   "DL-09",
+   "DL-11",
+   "DL-12",
+   "DL-13",
+   "RR-09",
+   "NP-10",
+   "BR-04",
+   "BR-07",
+   "CT-01",
+   "PB-01",
+   "PB-03",
+   "PB-05",
+   "DT-04",
+   "SA-03",
+   "FN-04",
+   "FN-05",
+   "FN-09",
+   "DS-01"
+  ]
+ },
+ {
+  "report": "Loan Master",
+  "column": "disbursed_amount",
+  "type": "Amount",
+  "description": "Gross principal disbursed (before deductions).",
+  "aliases": [
+   "Disbursed Amt",
+   "Loan Amount",
+   "Principal Disbursed"
+  ],
+  "required": "Y",
+  "scope": "Both",
+  "refs": [
+   "DC-01",
+   "DC-03",
+   "DC-04",
+   "DC-07",
+   "DC-10",
+   "DL-04",
+   "AC-01",
+   "AC-03",
+   "AC-04",
+   "AC-05",
+   "AC-09",
+   "AC-10",
+   "AC-13",
+   "RR-01",
+   "RR-02",
+   "RR-09",
+   "II-02",
+   "II-11",
+   "BR-06",
+   "BR-07",
+   "BR-10",
+   "CT-05",
+   "CT-06",
+   "PB-01",
+   "PB-03",
+   "PB-05",
+   "PB-06",
+   "EI-01",
+   "DT-06",
+   "SA-02",
+   "FN-05",
+   "FN-06",
+   "RG-06"
+  ]
+ },
+ {
+  "report": "Loan Master",
+  "column": "roi_pct",
+  "type": "Rate",
+  "description": "Contractual interest rate, % per annum.",
+  "aliases": [
+   "ROI",
+   "Interest Rate",
+   "Rate of Interest",
+   "Int Rate"
+  ],
+  "required": "Y",
+  "scope": "Both",
+  "refs": [
+   "DC-02",
+   "DC-07",
+   "CR-08",
+   "DL-04",
+   "AC-05",
+   "AC-06",
+   "RR-07",
+   "II-01",
+   "II-02",
+   "II-04",
+   "II-13",
+   "NP-09",
+   "DT-02",
+   "SA-01",
+   "FN-06",
+   "RG-06"
+  ]
+ },
+ {
+  "report": "Loan Master",
+  "column": "tenure_months",
+  "type": "Integer",
+  "description": "Contractual tenure in months.",
+  "aliases": [
+   "Tenure",
+   "Term",
+   "No of Instalments"
+  ],
+  "required": "Y",
+  "scope": "Both",
+  "refs": [
+   "DC-02",
+   "DC-07",
+   "DC-10",
+   "CR-08",
+   "DL-05",
+   "AC-05",
+   "AC-07",
+   "AC-12",
+   "AC-13",
+   "NP-09",
+   "CL-08",
+   "PB-05",
+   "EI-05",
+   "DT-04",
+   "FN-06",
+   "RG-06"
+  ]
+ },
+ {
+  "report": "Loan Master",
+  "column": "emi_amount",
+  "type": "Amount",
+  "description": "Contractual EMI.",
+  "aliases": [
+   "EMI",
+   "Instalment Amount",
+   "Monthly Instalment"
+  ],
+  "required": "Y",
+  "scope": "Both",
+  "refs": [
+   "DC-02",
+   "DC-07",
+   "DC-10",
+   "AC-05",
+   "AC-12",
+   "AC-13",
+   "NP-09",
+   "CL-08",
+   "BR-08",
+   "CT-06",
+   "EI-01",
+   "EI-05",
+   "SA-04",
+   "RG-07"
+  ]
+ },
+ {
+  "report": "Loan Master",
+  "column": "first_emi_date",
+  "type": "Date",
+  "description": "Due date of first EMI.",
+  "aliases": [
+   "First EMI Dt",
+   "First Due Date",
+   "Repayment Start Date"
+  ],
+  "required": "Y",
+  "scope": "Basic",
+  "refs": [
+   "DC-02",
+   "DL-03",
+   "DL-05",
+   "DL-10",
+   "AC-07"
+  ]
+ },
+ {
+  "report": "Loan Master",
+  "column": "interest_start_date",
+  "type": "Date",
+  "description": "Date from which interest is charged in the system.",
+  "aliases": [
+   "Interest Start Dt",
+   "Int From Date"
+  ],
+  "required": "Y",
+  "scope": "Basic",
+  "refs": [
+   "DL-04",
+   "II-02"
+  ]
+ },
+ {
+  "report": "Loan Master",
+  "column": "maturity_date",
+  "type": "Date",
+  "description": "Contractual maturity date.",
+  "aliases": [
+   "Maturity Dt",
+   "Last EMI Date",
+   "End Date"
+  ],
+  "required": "Y",
+  "scope": "Both",
+  "refs": [
+   "DL-05",
+   "DL-12",
+   "AC-07",
+   "II-06",
+   "RG-03"
+  ]
+ },
+ {
+  "report": "Loan Master",
+  "column": "loan_status",
+  "type": "Code",
+  "description": "Status of loan (Active, Closed, NPA, Written-off).",
+  "aliases": [
+   "Status",
+   "Account Status",
+   "Loan State"
+  ],
+  "required": "Y",
+  "scope": "Basic",
+  "refs": [
+   "CR-03",
+   "DL-07",
+   "II-07"
+  ]
+ },
+ {
+  "report": "Loan Master",
+  "column": "scheme_code",
+  "type": "Code",
+  "description": "Scheme code within the product.",
+  "aliases": [
+   "Scheme",
+   "Scheme Name"
+  ],
+  "required": "N",
+  "scope": "Basic",
+  "refs": [
+   "DC-08"
+  ]
+ },
+ {
+  "report": "Loan Master",
+  "column": "application_date",
+  "type": "Date",
+  "description": "Date of loan application.",
+  "aliases": [
+   "Application Dt",
+   "Login Date"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "DL-02",
+   "FN-08"
+  ]
+ },
+ {
+  "report": "Loan Master",
+  "column": "rate_type",
+  "type": "Code",
+  "description": "Fixed or Floating.",
+  "aliases": [
+   "Interest Type",
+   "Rate Type"
+  ],
+  "required": "Y",
+  "scope": "Both",
+  "refs": [
+   "AC-12",
+   "CL-08",
+   "RG-03"
+  ]
+ },
+ {
+  "report": "Loan Master",
+  "column": "asset_id",
+  "type": "Text",
+  "description": "Chassis / engine / asset identification number.",
+  "aliases": [
+   "Chassis No",
+   "Engine No",
+   "Asset ID",
+   "Registration No"
+  ],
+  "required": "N",
+  "scope": "Basic",
+  "refs": [
+   "DC-04"
+  ]
+ },
+ {
+  "report": "Loan Master",
+  "column": "asset_cost",
+  "type": "Amount",
+  "description": "Cost / invoice value of financed asset.",
+  "aliases": [
+   "Asset Value",
+   "Invoice Value",
+   "Vehicle Cost"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "AC-04",
+   "PB-05",
+   "PB-06",
+   "FN-06",
+   "FN-09",
+   "RG-06"
+  ]
+ },
+ {
+  "report": "Loan Master",
+  "column": "processing_fee",
+  "type": "Amount",
+  "description": "Processing fee collected at disbursement.",
+  "aliases": [
+   "Proc Fee",
+   "PF",
+   "Processing Charges"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "AC-01",
+   "AC-08",
+   "AC-13",
+   "EI-01",
+   "EI-02"
+  ]
+ },
+ {
+  "report": "Loan Master",
+  "column": "insurance_amount",
+  "type": "Amount",
+  "description": "Insurance premium collected at disbursement.",
+  "aliases": [
+   "Insurance",
+   "Insurance Premium",
+   "Premium Collected",
+   "Premium"
+  ],
+  "required": "N",
+  "scope": "Basic",
+  "refs": [
+   "AC-01",
+   "RR-12"
+  ]
+ },
+ {
+  "report": "Loan Master",
+  "column": "other_charges",
+  "type": "Amount",
+  "description": "Other charges deducted at disbursement (documentation, stamp duty).",
+  "aliases": [
+   "Documentation Charges",
+   "Charges",
+   "Other Fees"
+  ],
+  "required": "N",
+  "scope": "Basic",
+  "refs": [
+   "AC-01",
+   "AC-13"
+  ]
+ },
+ {
+  "report": "Loan Master",
+  "column": "advance_emi_deducted",
+  "type": "Amount",
+  "description": "EMI(s) deducted upfront from the disbursement.",
+  "aliases": [
+   "Advance EMI",
+   "Advance Instalment",
+   "Upfront EMI"
+  ],
+  "required": "N",
+  "scope": "Basic",
+  "refs": [
+   "AC-01"
+  ]
+ },
+ {
+  "report": "Loan Master",
+  "column": "subvention_amount",
+  "type": "Amount",
+  "description": "Subvention receivable from dealer / OEM.",
+  "aliases": [
+   "Subvention",
+   "Subvention Amt"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "AC-01",
+   "EI-01",
+   "EI-07"
+  ]
+ },
+ {
+  "report": "Loan Master",
+  "column": "subvention_pct",
+  "type": "Rate",
+  "description": "Subvention scheme rate (%).",
+  "aliases": [
+   "Subvention %",
+   "Subvention Rate"
+  ],
+  "required": "N",
+  "scope": "Basic",
+  "refs": [
+   "II-11"
+  ]
+ },
+ {
+  "report": "Loan Master",
+  "column": "net_disbursed_amount",
+  "type": "Amount",
+  "description": "Net amount actually paid to beneficiary.",
+  "aliases": [
+   "Net Disb",
+   "Net Amount Paid"
+  ],
+  "required": "N",
+  "scope": "Basic",
+  "refs": [
+   "AC-01"
+  ]
+ },
+ {
+  "report": "Loan Master",
+  "column": "dealer_code",
+  "type": "Code",
+  "description": "Dealer / DSA / agent code.",
+  "aliases": [
+   "Dealer",
+   "DSA",
+   "Dealer ID",
+   "Channel Code",
+   "Agent Code"
+  ],
+  "required": "Y",
+  "scope": "Both",
+  "refs": [
+   "BR-04",
+   "BR-05",
+   "BR-06",
+   "PB-06",
+   "FN-03",
+   "FN-06",
+   "FN-08",
+   "FN-09"
+  ]
+ },
+ {
+  "report": "Loan Master",
+  "column": "sanction_approver_id",
+  "type": "Text",
+  "description": "User ID / name of the sanctioning authority.",
+  "aliases": [
+   "Approver",
+   "Sanctioned By",
+   "Sanction Authority"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "AC-11",
+   "BR-09",
+   "IP-02"
+  ]
+ },
+ {
+  "report": "Loan Master",
+  "column": "approval_level",
+  "type": "Code",
+  "description": "Approval level / authority tier of sanction.",
+  "aliases": [
+   "Authority Level",
+   "Approval Tier",
+   "Sanction Level"
+  ],
+  "required": "N",
+  "scope": "Basic",
+  "refs": [
+   "AC-10"
+  ]
+ },
+ {
+  "report": "Loan Master",
+  "column": "restructure_flag",
+  "type": "Flag",
+  "description": "Y if restructured / moratorium loan.",
+  "aliases": [
+   "Restructured",
+   "Moratorium Flag"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "NP-09",
+   "EC-05",
+   "DS-04"
+  ]
+ },
+ {
+  "report": "Loan Master",
+  "column": "assignment_flag",
+  "type": "Flag",
+  "description": "Y if the loan is assigned, securitised or co-lent.",
+  "aliases": [
+   "Assignment Flag",
+   "Co-lending Flag",
+   "DA Flag",
+   "PTC Flag"
+  ],
+  "required": "N",
+  "scope": "Basic",
+  "refs": [
+   "CR-10"
+  ]
+ },
+ {
+  "report": "Loan Master",
+  "column": "bureau_score",
+  "type": "Integer",
+  "description": "Credit bureau score at sanction.",
+  "aliases": [
+   "CIBIL Score",
+   "Credit Score"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "BR-08",
+   "PB-05",
+   "PB-06",
+   "EC-05",
+   "RG-06"
+  ]
+ },
+ {
+  "report": "Loan Master",
+  "column": "monthly_income",
+  "type": "Amount",
+  "description": "Monthly income as assessed at sanction.",
+  "aliases": [
+   "Income",
+   "Net Income",
+   "Gross Income"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "BR-08",
+   "FN-06"
+  ]
+ },
+ {
+  "report": "Loan Master",
+  "column": "foir_pct",
+  "type": "Rate",
+  "description": "Fixed obligation to income ratio at sanction (%).",
+  "aliases": [
+   "FOIR %",
+   "Obligation Ratio"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "BR-08",
+   "PB-05",
+   "PB-06"
+  ]
+ },
+ {
+  "report": "Loan Master",
+  "column": "closure_date",
+  "type": "Date",
+  "description": "Date loan was closed.",
+  "aliases": [
+   "Closed Date",
+   "Closure Dt",
+   "Foreclosure Date"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "CR-04",
+   "CR-11",
+   "DL-07",
+   "DL-09",
+   "II-03",
+   "II-04",
+   "NP-10",
+   "CL-05",
+   "CL-06",
+   "BR-07",
+   "CT-04",
+   "PB-02",
+   "EI-02",
+   "EI-03"
+  ]
+ },
+ {
+  "report": "Loan Master",
+  "column": "booking_date",
+  "type": "Date",
+  "description": "Date the loan was booked in the system.",
+  "aliases": [
+   "Booking Dt",
+   "Loan Booking Date"
+  ],
+  "required": "N",
+  "scope": "Basic",
+  "refs": [
+   "CT-01"
+  ]
+ },
+ {
+  "report": "Loan Master",
+  "column": "loan_purpose",
+  "type": "Code",
+  "description": "Purpose: Business / Non-business.",
+  "aliases": [
+   "Purpose",
+   "End Use",
+   "Loan Purpose"
+  ],
+  "required": "Y",
+  "scope": "Basic",
+  "refs": [
+   "CL-08"
+  ]
+ },
+ {
+  "report": "Loan Master",
+  "column": "borrower_type",
+  "type": "Code",
+  "description": "Individual, MSE or Non-individual.",
+  "aliases": [
+   "Constitution",
+   "Borrower Category",
+   "Customer Type"
+  ],
+  "required": "Y",
+  "scope": "Both",
+  "refs": [
+   "CL-08",
+   "DS-03"
+  ]
+ },
+ {
+  "report": "Loan Master",
+  "column": "cancelled_flag",
+  "type": "Flag",
+  "description": "Y if the LAN was cancelled / rejected after being allotted.",
+  "aliases": [
+   "Cancelled",
+   "Rejected",
+   "Cancellation Flag"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "DC-05",
+   "FN-09"
+  ]
+ },
+ {
+  "report": "Loan Master",
+  "column": "restructure_date",
+  "type": "Date",
+  "description": "Date of restructuring / moratorium.",
+  "aliases": [
+   "Restructure Dt",
+   "Moratorium Date"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "NP-09",
+   "EI-05"
+  ]
+ },
+ {
+  "report": "Loan Master",
+  "column": "original_roi_pct",
+  "type": "Rate",
+  "description": "ROI before restructuring (% p.a.).",
+  "aliases": [
+   "Original ROI",
+   "Pre-restructure ROI"
+  ],
+  "required": "N",
+  "scope": "Basic",
+  "refs": [
+   "NP-09"
+  ]
+ },
+ {
+  "report": "Loan Master",
+  "column": "original_tenure_months",
+  "type": "Integer",
+  "description": "Tenure before restructuring.",
+  "aliases": [
+   "Original Tenure"
+  ],
+  "required": "N",
+  "scope": "Basic",
+  "refs": [
+   "NP-09"
+  ]
+ },
+ {
+  "report": "Loan Master",
+  "column": "original_emi_amount",
+  "type": "Amount",
+  "description": "EMI before restructuring.",
+  "aliases": [
+   "Original EMI"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "NP-09",
+   "EI-05"
+  ]
+ },
+ {
+  "report": "Loan Master",
+  "column": "dsa_commission_amount",
+  "type": "Amount",
+  "description": "DSA / dealer commission directly attributable to the loan.",
+  "aliases": [
+   "DSA Commission",
+   "Dealer Commission",
+   "Sourcing Cost",
+   "Payout"
+  ],
+  "required": "Y",
+  "scope": "Advanced",
+  "refs": [
+   "EI-01",
+   "EI-02",
+   "EI-07"
+  ]
+ },
+ {
+  "report": "Loan Master",
+  "column": "invoice_no",
+  "type": "Text",
+  "description": "Dealer invoice number for the financed asset.",
+  "aliases": [
+   "Invoice No",
+   "Bill No",
+   "Invoice Number"
+  ],
+  "required": "N",
+  "scope": "Advanced",
+  "refs": [
+   "FN-09"
+  ]
+ },
+ {
+  "report": "Loan Master",
+  "column": "invoice_date",
+  "type": "Date",
+  "description": "Dealer invoice date.",
+  "aliases": [
+   "Invoice Date",
+   "Bill Date"
+  ],
+  "required": "N",
+  "scope": "Advanced",
+  "refs": [
+   "FN-09"
+  ]
+ },
+ {
+  "report": "Loan Master",
+  "column": "security_type",
+  "type": "Code",
+  "description": "Secured / Unsecured.",
+  "aliases": [
+   "Secured Flag",
+   "Security Type",
+   "Collateral Type"
+  ],
+  "required": "Y",
+  "scope": "Advanced",
+  "refs": [
+   "DS-03"
+  ]
+ },
+ {
+  "report": "Loan Master",
+  "column": "deviation_flag",
+  "type": "Flag",
+  "description": "Y if sanctioned with a credit-policy deviation.",
+  "aliases": [
+   "Deviation",
+   "Policy Deviation",
+   "Exception Flag"
+  ],
+  "required": "Y",
+  "scope": "Advanced",
+  "refs": [
+   "IP-02"
+  ]
+ },
+ {
+  "report": "Loan Master",
+  "column": "risk_grade",
+  "type": "Code",
+  "description": "Internal risk grade used for pricing.",
+  "aliases": [
+   "Risk Grade",
+   "Internal Rating",
+   "Risk Band"
+  ],
+  "required": "Y",
+  "scope": "Advanced",
+  "refs": [
+   "RG-06"
+  ]
+ },
+ {
+  "report": "Loan Master",
+  "column": "next_reset_date",
+  "type": "Date",
+  "description": "Next repricing date for floating-rate loans.",
+  "aliases": [
+   "Next Reset",
+   "Repricing Date",
+   "Next Repricing Date"
+  ],
+  "required": "N",
+  "scope": "Advanced",
+  "refs": [
+   "RG-03"
+  ]
+ },
+ {
+  "report": "Customer Master",
+  "column": "customer_id",
+  "type": "Text",
+  "description": "Unique customer / borrower ID.",
+  "aliases": [
+   "Cust ID",
+   "CIF",
+   "UCIC",
+   "Customer No",
+   "Borrower ID"
+  ],
+  "required": "Key",
+  "scope": "Both",
+  "refs": [
+   "DC-02",
+   "DC-04",
+   "CR-08",
+   "NP-05",
+   "NP-10",
+   "CL-03",
+   "BR-05",
+   "EC-05",
+   "DT-05",
+   "FN-01",
+   "FN-02",
+   "IP-05",
+   "RG-01",
+   "RG-04",
+   "RG-07",
+   "DS-04"
+  ]
+ },
+ {
+  "report": "Customer Master",
+  "column": "customer_name",
+  "type": "Text",
+  "description": "Name of borrower.",
+  "aliases": [
+   "Borrower Name",
+   "Applicant Name",
+   "Name"
+  ],
+  "required": "Y",
+  "scope": "Both",
+  "refs": [
+   "BR-01",
+   "BR-03",
+   "FN-02",
+   "FN-03"
+  ]
+ },
+ {
+  "report": "Customer Master",
+  "column": "pan",
+  "type": "Text",
+  "description": "Permanent Account Number of borrower.",
+  "aliases": [
+   "PAN No",
+   "PAN Number"
+  ],
+  "required": "Y",
+  "scope": "Both",
+  "refs": [
+   "DC-06",
+   "DC-12",
+   "NP-05",
+   "BR-02",
+   "BR-03",
+   "FN-02",
+   "RG-04"
+  ]
+ },
+ {
+  "report": "Customer Master",
+  "column": "birth_date",
+  "type": "Date",
+  "description": "Date of birth of borrower.",
+  "aliases": [
+   "Date of Birth",
+   "Birth Date",
+   "DOB"
+  ],
+  "required": "Y",
+  "scope": "Both",
+  "refs": [
+   "DL-12",
+   "FN-02"
+  ]
+ },
+ {
+  "report": "Customer Master",
+  "column": "mobile_no",
+  "type": "Text",
+  "description": "Borrower mobile number.",
+  "aliases": [
+   "Mobile",
+   "Phone",
+   "Contact No"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "DC-06",
+   "BR-02",
+   "FN-01",
+   "FN-04",
+   "FN-08",
+   "IP-05"
+  ]
+ },
+ {
+  "report": "Customer Master",
+  "column": "email",
+  "type": "Text",
+  "description": "Borrower e-mail.",
+  "aliases": [
+   "Email ID",
+   "E-mail"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "BR-02",
+   "FN-01",
+   "FN-08"
+  ]
+ },
+ {
+  "report": "Customer Master",
+  "column": "address",
+  "type": "Text",
+  "description": "Residential / business address.",
+  "aliases": [
+   "Address Line",
+   "Current Address"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "BR-02",
+   "FN-01",
+   "FN-02",
+   "FN-07",
+   "FN-08",
+   "IP-05"
+  ]
+ },
+ {
+  "report": "Customer Master",
+  "column": "pin_code",
+  "type": "Text",
+  "description": "Postal PIN code.",
+  "aliases": [
+   "PIN",
+   "Pincode",
+   "Postal Code",
+   "Zip"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "DC-06",
+   "FN-06",
+   "FN-07"
+  ]
+ },
+ {
+  "report": "Customer Master",
+  "column": "state",
+  "type": "Text",
+  "description": "State of borrower or branch.",
+  "aliases": [
+   "State Name"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "BR-05",
+   "PB-05",
+   "FN-07"
+  ]
+ },
+ {
+  "report": "Customer Master",
+  "column": "bank_account_no",
+  "type": "Text",
+  "description": "Bank account number of customer or beneficiary.",
+  "aliases": [
+   "Bank A/c",
+   "Account Number",
+   "Beneficiary A/c"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "RR-10",
+   "BR-01",
+   "BR-02",
+   "FN-01",
+   "FN-03",
+   "FN-04",
+   "FN-05",
+   "IP-05"
+  ]
+ },
+ {
+  "report": "Customer Master",
+  "column": "kyc_date",
+  "type": "Date",
+  "description": "Date KYC was completed.",
+  "aliases": [
+   "KYC Completion Date",
+   "KYC Done Date"
+  ],
+  "required": "Y",
+  "scope": "Basic",
+  "refs": [
+   "DC-12"
+  ]
+ },
+ {
+  "report": "Customer Master",
+  "column": "ckyc_no",
+  "type": "Text",
+  "description": "Central KYC registry number.",
+  "aliases": [
+   "CKYC Number",
+   "CKYC ID"
+  ],
+  "required": "Y",
+  "scope": "Basic",
+  "refs": [
+   "DC-12"
+  ]
+ },
+ {
+  "report": "Customer Master",
+  "column": "risk_category",
+  "type": "Code",
+  "description": "KYC / AML risk category (Low, Medium, High).",
+  "aliases": [
+   "Customer Risk",
+   "Risk Rating",
+   "AML Risk"
+  ],
+  "required": "Y",
+  "scope": "Basic",
+  "refs": [
+   "DC-12"
+  ]
+ },
+ {
+  "report": "Customer Master",
+  "column": "last_kyc_update_date",
+  "type": "Date",
+  "description": "Date of last periodic KYC update.",
+  "aliases": [
+   "Last KYC Update",
+   "Re-KYC Date"
+  ],
+  "required": "Y",
+  "scope": "Basic",
+  "refs": [
+   "DC-12"
+  ]
+ },
+ {
+  "report": "Customer Master",
+  "column": "monthly_income",
+  "type": "Amount",
+  "description": "Monthly income as assessed at sanction.",
+  "aliases": [
+   "Income",
+   "Net Income",
+   "Gross Income"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "BR-08",
+   "FN-06"
+  ]
+ },
+ {
+  "report": "Customer Master",
+  "column": "bureau_score",
+  "type": "Integer",
+  "description": "Credit bureau score at sanction.",
+  "aliases": [
+   "CIBIL Score",
+   "Credit Score"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "BR-08",
+   "PB-05",
+   "PB-06",
+   "EC-05",
+   "RG-06"
+  ]
+ },
+ {
+  "report": "Customer Master",
+  "column": "father_name",
+  "type": "Text",
+  "description": "Father's / spouse's name.",
+  "aliases": [
+   "Father Name",
+   "Father's Name",
+   "Spouse Name"
+  ],
+  "required": "Y",
+  "scope": "Advanced",
+  "refs": [
+   "FN-02"
+  ]
+ },
+ {
+  "report": "Customer Master",
+  "column": "employer_name",
+  "type": "Text",
+  "description": "Employer of salaried borrower.",
+  "aliases": [
+   "Employer",
+   "Company Name",
+   "Organisation"
+  ],
+  "required": "Y",
+  "scope": "Advanced",
+  "refs": [
+   "FN-01"
+  ]
+ },
+ {
+  "report": "Customer Master",
+  "column": "guarantor_id",
+  "type": "Text",
+  "description": "Customer ID / PAN of guarantor or co-applicant.",
+  "aliases": [
+   "Guarantor",
+   "Co-applicant ID",
+   "Co-borrower ID"
+  ],
+  "required": "Y",
+  "scope": "Advanced",
+  "refs": [
+   "FN-01",
+   "RG-04"
+  ]
+ },
+ {
+  "report": "Customer Master",
+  "column": "group_id",
+  "type": "Code",
+  "description": "Borrower group identifier.",
+  "aliases": [
+   "Group ID",
+   "Group Code",
+   "Borrower Group"
+  ],
+  "required": "N",
+  "scope": "Advanced",
+  "refs": [
+   "RG-04"
+  ]
+ },
+ {
+  "report": "Customer Master",
+  "column": "household_income",
+  "type": "Amount",
+  "description": "Annual household income (MFI).",
+  "aliases": [
+   "Household Income",
+   "Annual Household Income",
+   "Family Income"
+  ],
+  "required": "N",
+  "scope": "Advanced",
+  "refs": [
+   "RG-07"
+  ]
+ },
+ {
+  "report": "Disbursement Report",
+  "column": "lan",
+  "type": "Text",
+  "description": "Unique loan account number. Primary key linking all reports.",
+  "aliases": [
+   "Loan Account No",
+   "Loan No",
+   "Account No",
+   "Agreement No",
+   "Contract No",
+   "Loan ID",
+   "LAN"
+  ],
+  "required": "Key",
+  "scope": "Both",
+  "refs": [
+   "DC-01",
+   "DC-02",
+   "DC-03",
+   "DC-05",
+   "DC-06",
+   "DC-10",
+   "DC-11",
+   "CR-01",
+   "CR-02",
+   "CR-03",
+   "CR-04",
+   "CR-05",
+   "CR-06",
+   "CR-07",
+   "CR-08",
+   "CR-09",
+   "CR-10",
+   "CR-11",
+   "DL-08",
+   "AC-02",
+   "AC-03",
+   "RR-09",
+   "RR-10",
+   "CL-01",
+   "CL-02",
+   "BR-10",
+   "PB-01",
+   "PB-02",
+   "PB-03",
+   "EC-01",
+   "EC-02",
+   "EC-03",
+   "EC-04",
+   "EC-05",
+   "EC-06",
+   "EC-10",
+   "EI-01",
+   "EI-02",
+   "EI-03",
+   "EI-04",
+   "EI-05",
+   "EI-06",
+   "EI-07",
+   "DT-01",
+   "DT-03",
+   "DT-04",
+   "DT-05",
+   "DT-06",
+   "SA-03",
+   "FN-03",
+   "FN-04",
+   "FN-05",
+   "IP-01",
+   "IP-03",
+   "RE-01",
+   "RE-02",
+   "RE-03",
+   "RE-04",
+   "RE-05",
+   "RG-03",
+   "RG-08",
+   "DS-01",
+   "DS-03",
+   "DS-05"
+  ]
+ },
+ {
+  "report": "Disbursement Report",
+  "column": "tranche_no",
+  "type": "Integer",
+  "description": "Tranche sequence number for staged disbursement.",
+  "aliases": [
+   "Tranche",
+   "Disb Seq"
+  ],
+  "required": "Key",
+  "scope": "Basic",
+  "refs": [
+   "AC-02"
+  ]
+ },
+ {
+  "report": "Disbursement Report",
+  "column": "disbursement_date",
+  "type": "Date",
+  "description": "Date of disbursement as per system.",
+  "aliases": [
+   "Disb Date",
+   "Disbursement Dt",
+   "Loan Start Date",
+   "Disbursal Date"
+  ],
+  "required": "Y",
+  "scope": "Both",
+  "refs": [
+   "DC-02",
+   "DC-03",
+   "DC-04",
+   "DC-09",
+   "DC-12",
+   "CR-01",
+   "CR-02",
+   "CR-08",
+   "DL-01",
+   "DL-03",
+   "DL-04",
+   "DL-06",
+   "DL-07",
+   "DL-09",
+   "DL-11",
+   "DL-12",
+   "DL-13",
+   "RR-09",
+   "NP-10",
+   "BR-04",
+   "BR-07",
+   "CT-01",
+   "PB-01",
+   "PB-03",
+   "PB-05",
+   "DT-04",
+   "SA-03",
+   "FN-04",
+   "FN-05",
+   "FN-09",
+   "DS-01"
+  ]
+ },
+ {
+  "report": "Disbursement Report",
+  "column": "disbursed_amount",
+  "type": "Amount",
+  "description": "Gross principal disbursed (before deductions).",
+  "aliases": [
+   "Disbursed Amt",
+   "Loan Amount",
+   "Principal Disbursed"
+  ],
+  "required": "Y",
+  "scope": "Both",
+  "refs": [
+   "DC-01",
+   "DC-03",
+   "DC-04",
+   "DC-07",
+   "DC-10",
+   "DL-04",
+   "AC-01",
+   "AC-03",
+   "AC-04",
+   "AC-05",
+   "AC-09",
+   "AC-10",
+   "AC-13",
+   "RR-01",
+   "RR-02",
+   "RR-09",
+   "II-02",
+   "II-11",
+   "BR-06",
+   "BR-07",
+   "BR-10",
+   "CT-05",
+   "CT-06",
+   "PB-01",
+   "PB-03",
+   "PB-05",
+   "PB-06",
+   "EI-01",
+   "DT-06",
+   "SA-02",
+   "FN-05",
+   "FN-06",
+   "RG-06"
+  ]
+ },
+ {
+  "report": "Disbursement Report",
+  "column": "bank_debit_date",
+  "type": "Date",
+  "description": "Date of bank debit for disbursement.",
+  "aliases": [
+   "Debit Date",
+   "Bank Date"
+  ],
+  "required": "Y",
+  "scope": "Basic",
+  "refs": [
+   "DL-13",
+   "II-02",
+   "CT-01"
+  ]
+ },
+ {
+  "report": "Disbursement Report",
+  "column": "utr_no",
+  "type": "Text",
+  "description": "Bank reference (UTR / cheque / transaction) number.",
+  "aliases": [
+   "UTR",
+   "Ref No",
+   "Transaction Ref",
+   "Cheque No",
+   "RRN"
+  ],
+  "required": "Y",
+  "scope": "Both",
+  "refs": [
+   "RR-09",
+   "CL-02",
+   "FN-05"
+  ]
+ },
+ {
+  "report": "Disbursement Report",
+  "column": "bank_account_no",
+  "type": "Text",
+  "description": "Bank account number of customer or beneficiary.",
+  "aliases": [
+   "Bank A/c",
+   "Account Number",
+   "Beneficiary A/c"
+  ],
+  "required": "Y",
+  "scope": "Both",
+  "refs": [
+   "RR-10",
+   "BR-01",
+   "BR-02",
+   "FN-01",
+   "FN-03",
+   "FN-04",
+   "FN-05",
+   "IP-05"
+  ]
+ },
+ {
+  "report": "Disbursement Report",
+  "column": "tranche_amount",
+  "type": "Amount",
+  "description": "Amount disbursed in the tranche.",
+  "aliases": [
+   "Tranche Amt",
+   "Partial Disb Amt"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "AC-02",
+   "EC-04"
+  ]
+ },
+ {
+  "report": "Disbursement Report",
+  "column": "tranche_date",
+  "type": "Date",
+  "description": "Date of the tranche disbursement.",
+  "aliases": [
+   "Tranche Dt"
+  ],
+  "required": "N",
+  "scope": "Basic",
+  "refs": [
+   "AC-02"
+  ]
+ },
+ {
+  "report": "Disbursement Report",
+  "column": "sanction_amount",
+  "type": "Amount",
+  "description": "Sanctioned loan amount.",
+  "aliases": [
+   "Sanction Amt",
+   "Approved Amount",
+   "Loan Amount Sanctioned"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "CR-08",
+   "AC-01",
+   "AC-02",
+   "AC-08",
+   "AC-10",
+   "AC-11",
+   "EC-04",
+   "IP-02"
+  ]
+ },
+ {
+  "report": "Disbursement Report",
+  "column": "net_disbursed_amount",
+  "type": "Amount",
+  "description": "Net amount actually paid to beneficiary.",
+  "aliases": [
+   "Net Disb",
+   "Net Amount Paid"
+  ],
+  "required": "N",
+  "scope": "Basic",
+  "refs": [
+   "AC-01"
+  ]
+ },
+ {
+  "report": "Disbursement Report",
+  "column": "disbursement_mode",
+  "type": "Code",
+  "description": "Mode of disbursement (NEFT, RTGS, cheque, cash).",
+  "aliases": [
+   "Disb Mode",
+   "Disbursement Mode",
+   "Payout Mode"
+  ],
+  "required": "Y",
+  "scope": "Basic",
+  "refs": [
+   "BR-10"
+  ]
+ },
+ {
+  "report": "Disbursement Report",
+  "column": "beneficiary_name",
+  "type": "Text",
+  "description": "Name of beneficiary account holder.",
+  "aliases": [
+   "Payee Name",
+   "Beneficiary"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "BR-01",
+   "FN-03",
+   "FN-04",
+   "IP-05"
+  ]
+ },
+ {
+  "report": "Disbursement Report",
+  "column": "dealer_code",
+  "type": "Code",
+  "description": "Dealer / DSA / agent code.",
+  "aliases": [
+   "Dealer",
+   "DSA",
+   "Dealer ID",
+   "Channel Code",
+   "Agent Code"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "BR-04",
+   "BR-05",
+   "BR-06",
+   "PB-06",
+   "FN-03",
+   "FN-06",
+   "FN-08",
+   "FN-09"
+  ]
+ },
+ {
+  "report": "Disbursement Report",
+  "column": "dealer_account_no",
+  "type": "Text",
+  "description": "Dealer bank account number.",
+  "aliases": [
+   "Dealer A/c",
+   "Dealer Bank Account"
+  ],
+  "required": "N",
+  "scope": "Basic",
+  "refs": [
+   "BR-01"
+  ]
+ },
+ {
+  "report": "Disbursement Report",
+  "column": "booking_date",
+  "type": "Date",
+  "description": "Date the loan was booked in the system.",
+  "aliases": [
+   "Booking Dt",
+   "Loan Booking Date"
+  ],
+  "required": "N",
+  "scope": "Basic",
+  "refs": [
+   "CT-01"
+  ]
+ },
+ {
+  "report": "Disbursement Report",
+  "column": "customer_id",
+  "type": "Text",
+  "description": "Unique customer / borrower ID.",
+  "aliases": [
+   "Cust ID",
+   "CIF",
+   "UCIC",
+   "Customer No",
+   "Borrower ID"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "DC-02",
+   "DC-04",
+   "CR-08",
+   "NP-05",
+   "NP-10",
+   "CL-03",
+   "BR-05",
+   "EC-05",
+   "DT-05",
+   "FN-01",
+   "FN-02",
+   "IP-05",
+   "RG-01",
+   "RG-04",
+   "RG-07",
+   "DS-04"
+  ]
+ },
+ {
+  "report": "Disbursement Report",
+  "column": "product_code",
+  "type": "Code",
+  "description": "Product code (e.g. TWL, PL, MSME).",
+  "aliases": [
+   "Product",
+   "Product Type",
+   "Scheme Type"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "DC-02",
+   "DC-08",
+   "CR-08",
+   "AC-06",
+   "AC-07",
+   "II-10",
+   "II-12",
+   "PB-01",
+   "PB-04",
+   "PB-06",
+   "EC-01",
+   "EC-02",
+   "EC-08",
+   "SA-01",
+   "RE-04",
+   "RG-05",
+   "RG-06",
+   "DS-04"
+  ]
+ },
+ {
+  "report": "Disbursement Report",
+  "column": "branch_code",
+  "type": "Code",
+  "description": "Branch code.",
+  "aliases": [
+   "Branch",
+   "Branch ID",
+   "Branch Name"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "DC-02",
+   "DC-08",
+   "BR-04",
+   "BR-05",
+   "SA-01",
+   "FN-07",
+   "RE-01",
+   "RE-03"
+  ]
+ },
+ {
+  "report": "Repayment Schedule",
+  "column": "lan",
+  "type": "Text",
+  "description": "Unique loan account number. Primary key linking all reports.",
+  "aliases": [
+   "Loan Account No",
+   "Loan No",
+   "Account No",
+   "Agreement No",
+   "Contract No",
+   "Loan ID",
+   "LAN"
+  ],
+  "required": "Key",
+  "scope": "Both",
+  "refs": [
+   "DC-01",
+   "DC-02",
+   "DC-03",
+   "DC-05",
+   "DC-06",
+   "DC-10",
+   "DC-11",
+   "CR-01",
+   "CR-02",
+   "CR-03",
+   "CR-04",
+   "CR-05",
+   "CR-06",
+   "CR-07",
+   "CR-08",
+   "CR-09",
+   "CR-10",
+   "CR-11",
+   "DL-08",
+   "AC-02",
+   "AC-03",
+   "RR-09",
+   "RR-10",
+   "CL-01",
+   "CL-02",
+   "BR-10",
+   "PB-01",
+   "PB-02",
+   "PB-03",
+   "EC-01",
+   "EC-02",
+   "EC-03",
+   "EC-04",
+   "EC-05",
+   "EC-06",
+   "EC-10",
+   "EI-01",
+   "EI-02",
+   "EI-03",
+   "EI-04",
+   "EI-05",
+   "EI-06",
+   "EI-07",
+   "DT-01",
+   "DT-03",
+   "DT-04",
+   "DT-05",
+   "DT-06",
+   "SA-03",
+   "FN-03",
+   "FN-04",
+   "FN-05",
+   "IP-01",
+   "IP-03",
+   "RE-01",
+   "RE-02",
+   "RE-03",
+   "RE-04",
+   "RE-05",
+   "RG-03",
+   "RG-08",
+   "DS-01",
+   "DS-03",
+   "DS-05"
+  ]
+ },
+ {
+  "report": "Repayment Schedule",
+  "column": "instalment_no",
+  "type": "Integer",
+  "description": "Instalment sequence number.",
+  "aliases": [
+   "Inst No",
+   "EMI No",
+   "Seq"
+  ],
+  "required": "Key",
+  "scope": "Basic",
+  "refs": [
+   "DC-10"
+  ]
+ },
+ {
+  "report": "Repayment Schedule",
+  "column": "due_date",
+  "type": "Date",
+  "description": "Due date of the instalment.",
+  "aliases": [
+   "EMI Due Date",
+   "Instalment Date",
+   "Due Dt"
+  ],
+  "required": "Y",
+  "scope": "Both",
+  "refs": [
+   "DL-08",
+   "RR-07",
+   "II-08",
+   "NP-01",
+   "CT-02",
+   "EI-01",
+   "SA-04",
+   "RG-02",
+   "DS-02"
+  ]
+ },
+ {
+  "report": "Repayment Schedule",
+  "column": "principal_due",
+  "type": "Amount",
+  "description": "Principal component of instalment.",
+  "aliases": [
+   "Principal Component",
+   "Principal Portion"
+  ],
+  "required": "Y",
+  "scope": "Both",
+  "refs": [
+   "DC-10",
+   "PB-04",
+   "RG-02",
+   "DS-02"
+  ]
+ },
+ {
+  "report": "Repayment Schedule",
+  "column": "interest_due",
+  "type": "Amount",
+  "description": "Interest component of instalment.",
+  "aliases": [
+   "Interest Component",
+   "Interest Portion"
+  ],
+  "required": "Y",
+  "scope": "Both",
+  "refs": [
+   "DC-10",
+   "RG-02"
+  ]
+ },
+ {
+  "report": "Repayment Schedule",
+  "column": "emi_amount",
+  "type": "Amount",
+  "description": "Contractual EMI.",
+  "aliases": [
+   "EMI",
+   "Instalment Amount",
+   "Monthly Instalment"
+  ],
+  "required": "Y",
+  "scope": "Both",
+  "refs": [
+   "DC-02",
+   "DC-07",
+   "DC-10",
+   "AC-05",
+   "AC-12",
+   "AC-13",
+   "NP-09",
+   "CL-08",
+   "BR-08",
+   "CT-06",
+   "EI-01",
+   "EI-05",
+   "SA-04",
+   "RG-07"
+  ]
+ },
+ {
+  "report": "EAD",
+  "column": "lan",
+  "type": "Text",
+  "description": "Unique loan account number. Primary key linking all reports.",
+  "aliases": [
+   "Loan Account No",
+   "Loan No",
+   "Account No",
+   "Agreement No",
+   "Contract No",
+   "Loan ID",
+   "LAN"
+  ],
+  "required": "Key",
+  "scope": "Both",
+  "refs": [
+   "DC-01",
+   "DC-02",
+   "DC-03",
+   "DC-05",
+   "DC-06",
+   "DC-10",
+   "DC-11",
+   "CR-01",
+   "CR-02",
+   "CR-03",
+   "CR-04",
+   "CR-05",
+   "CR-06",
+   "CR-07",
+   "CR-08",
+   "CR-09",
+   "CR-10",
+   "CR-11",
+   "DL-08",
+   "AC-02",
+   "AC-03",
+   "RR-09",
+   "RR-10",
+   "CL-01",
+   "CL-02",
+   "BR-10",
+   "PB-01",
+   "PB-02",
+   "PB-03",
+   "EC-01",
+   "EC-02",
+   "EC-03",
+   "EC-04",
+   "EC-05",
+   "EC-06",
+   "EC-10",
+   "EI-01",
+   "EI-02",
+   "EI-03",
+   "EI-04",
+   "EI-05",
+   "EI-06",
+   "EI-07",
+   "DT-01",
+   "DT-03",
+   "DT-04",
+   "DT-05",
+   "DT-06",
+   "SA-03",
+   "FN-03",
+   "FN-04",
+   "FN-05",
+   "IP-01",
+   "IP-03",
+   "RE-01",
+   "RE-02",
+   "RE-03",
+   "RE-04",
+   "RE-05",
+   "RG-03",
+   "RG-08",
+   "DS-01",
+   "DS-03",
+   "DS-05"
+  ]
+ },
+ {
+  "report": "EAD",
+  "column": "as_on_date",
+  "type": "Date",
+  "description": "Reporting date of the snapshot.",
+  "aliases": [
+   "Report Date",
+   "As On Date",
+   "Month End",
+   "Period End"
+  ],
+  "required": "Key",
+  "scope": "Both",
+  "refs": [
+   "DC-09",
+   "DL-06",
+   "PB-01",
+   "PB-02",
+   "EC-02",
+   "EC-06",
+   "EC-10",
+   "SA-01",
+   "SA-03",
+   "RE-01",
+   "RG-02",
+   "DS-01",
+   "DS-02"
+  ]
+ },
+ {
+  "report": "EAD",
+  "column": "outstanding_principal",
+  "type": "Amount",
+  "description": "Principal outstanding as at as_on_date.",
+  "aliases": [
+   "Outstanding",
+   "POS",
+   "Principal Outstanding",
+   "Closing Principal",
+   "Principal Balance"
+  ],
+  "required": "Y",
+  "scope": "Both",
+  "refs": [
+   "DC-01",
+   "DC-07",
+   "CR-01",
+   "CR-04",
+   "CR-05",
+   "CR-07",
+   "CR-09",
+   "CR-10",
+   "CR-11",
+   "AC-09",
+   "RR-01",
+   "RR-03",
+   "RR-04",
+   "RR-05",
+   "RR-07",
+   "II-04",
+   "II-06",
+   "II-07",
+   "NP-11",
+   "CL-07",
+   "CL-09",
+   "CL-10",
+   "BR-05",
+   "PB-02",
+   "PB-04",
+   "EC-04",
+   "EI-05",
+   "EI-06",
+   "DT-01",
+   "DT-02",
+   "DT-05",
+   "SA-01",
+   "FN-01",
+   "RE-02",
+   "RG-01",
+   "RG-02",
+   "RG-03",
+   "RG-04",
+   "RG-05",
+   "RG-07",
+   "RG-08",
+   "DS-01",
+   "DS-02",
+   "DS-03",
+   "DS-04",
+   "DS-05"
+  ]
+ },
+ {
+  "report": "EAD",
+  "column": "accrued_interest",
+  "type": "Amount",
+  "description": "Interest accrued and receivable at period end.",
+  "aliases": [
+   "Accrued Interest",
+   "Interest Receivable"
+  ],
+  "required": "Y",
+  "scope": "Both",
+  "refs": [
+   "RR-05",
+   "CT-02",
+   "EC-04",
+   "EI-06"
+  ]
+ },
+ {
+  "report": "EAD",
+  "column": "dpd",
+  "type": "Integer",
+  "description": "Days past due as per system.",
+  "aliases": [
+   "DPD",
+   "Days Overdue",
+   "Overdue Days"
+  ],
+  "required": "Y",
+  "scope": "Both",
+  "refs": [
+   "CR-07",
+   "CR-11",
+   "DL-10",
+   "II-14",
+   "NP-01",
+   "NP-02",
+   "NP-09",
+   "NP-10",
+   "NP-13",
+   "BR-04",
+   "PB-01",
+   "PB-02",
+   "PB-03",
+   "PB-06",
+   "EC-02",
+   "EC-06",
+   "EC-08",
+   "SA-04",
+   "FN-01",
+   "FN-04",
+   "FN-05",
+   "FN-09",
+   "FN-10",
+   "IP-02",
+   "RE-01",
+   "RE-03",
+   "RE-04",
+   "RG-01",
+   "RG-08"
+  ]
+ },
+ {
+  "report": "EAD",
+  "column": "stage",
+  "type": "Code",
+  "description": "Ind AS 109 stage (1, 2, 3).",
+  "aliases": [
+   "Stage",
+   "ECL Stage",
+   "Staging"
+  ],
+  "required": "Y",
+  "scope": "Both",
+  "refs": [
+   "NP-02",
+   "NP-11",
+   "NP-12",
+   "PB-03",
+   "EC-01",
+   "EC-02",
+   "EC-05",
+   "EC-06",
+   "EC-08",
+   "EC-09",
+   "EI-06",
+   "SA-03",
+   "DS-01"
+  ]
+ },
+ {
+  "report": "EAD",
+  "column": "provision_amount",
+  "type": "Amount",
+  "description": "Provision / ECL held on the loan.",
+  "aliases": [
+   "Provision",
+   "ECL",
+   "Impairment Allowance"
+  ],
+  "required": "Y",
+  "scope": "Both",
+  "refs": [
+   "RR-05",
+   "NP-12",
+   "PB-03",
+   "EC-01",
+   "EC-10",
+   "EI-06",
+   "DT-05",
+   "SA-03",
+   "RG-05",
+   "DS-01",
+   "DS-03",
+   "DS-04"
+  ]
+ },
+ {
+  "report": "EAD",
+  "column": "opening_principal",
+  "type": "Amount",
+  "description": "Principal outstanding at start of period.",
+  "aliases": [
+   "Opening Balance",
+   "Opening POS"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "AC-03",
+   "RR-01",
+   "II-01",
+   "PB-04"
+  ]
+ },
+ {
+  "report": "EAD",
+  "column": "ead_amount",
+  "type": "Amount",
+  "description": "Exposure at default (principal + accrued interest as per ECL).",
+  "aliases": [
+   "EAD",
+   "Exposure"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "II-10",
+   "NP-12",
+   "CT-05",
+   "EC-01",
+   "EC-03",
+   "EC-04",
+   "EC-07",
+   "EC-09"
+  ]
+ },
+ {
+  "report": "EAD",
+  "column": "accrued_not_due_interest",
+  "type": "Amount",
+  "description": "Interest accrued from last due date to period end, not yet due.",
+  "aliases": [
+   "Accrued-not-due",
+   "ANBD",
+   "Accrued Not Due"
+  ],
+  "required": "N",
+  "scope": "Basic",
+  "refs": [
+   "RR-07"
+  ]
+ },
+ {
+  "report": "EAD",
+  "column": "overdue_principal",
+  "type": "Amount",
+  "description": "Principal overdue as at as_on_date.",
+  "aliases": [
+   "Principal Overdue",
+   "Overdue POS"
+  ],
+  "required": "N",
+  "scope": "Basic",
+  "refs": [
+   "NP-13"
+  ]
+ },
+ {
+  "report": "EAD",
+  "column": "overdue_interest",
+  "type": "Amount",
+  "description": "Interest overdue as at as_on_date.",
+  "aliases": [
+   "Interest Overdue"
+  ],
+  "required": "N",
+  "scope": "Basic",
+  "refs": [
+   "NP-13"
+  ]
+ },
+ {
+  "report": "EAD",
+  "column": "overdue_amount",
+  "type": "Amount",
+  "description": "Total overdue (principal + interest + charges).",
+  "aliases": [
+   "Overdue Amt",
+   "Arrears",
+   "Total Overdue"
+  ],
+  "required": "N",
+  "scope": "Basic",
+  "refs": [
+   "II-13",
+   "NP-03"
+  ]
+ },
+ {
+  "report": "EAD",
+  "column": "roi_pct",
+  "type": "Rate",
+  "description": "Contractual interest rate, % per annum.",
+  "aliases": [
+   "ROI",
+   "Interest Rate",
+   "Rate of Interest",
+   "Int Rate"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "DC-02",
+   "DC-07",
+   "CR-08",
+   "DL-04",
+   "AC-05",
+   "AC-06",
+   "RR-07",
+   "II-01",
+   "II-02",
+   "II-04",
+   "II-13",
+   "NP-09",
+   "DT-02",
+   "SA-01",
+   "FN-06",
+   "RG-06"
+  ]
+ },
+ {
+  "report": "EAD",
+  "column": "product_code",
+  "type": "Code",
+  "description": "Product code (e.g. TWL, PL, MSME).",
+  "aliases": [
+   "Product",
+   "Product Type",
+   "Scheme Type"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "DC-02",
+   "DC-08",
+   "CR-08",
+   "AC-06",
+   "AC-07",
+   "II-10",
+   "II-12",
+   "PB-01",
+   "PB-04",
+   "PB-06",
+   "EC-01",
+   "EC-02",
+   "EC-08",
+   "SA-01",
+   "RE-04",
+   "RG-05",
+   "RG-06",
+   "DS-04"
+  ]
+ },
+ {
+  "report": "EAD",
+  "column": "branch_code",
+  "type": "Code",
+  "description": "Branch code.",
+  "aliases": [
+   "Branch",
+   "Branch ID",
+   "Branch Name"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "DC-02",
+   "DC-08",
+   "BR-04",
+   "BR-05",
+   "SA-01",
+   "FN-07",
+   "RE-01",
+   "RE-03"
+  ]
+ },
+ {
+  "report": "EAD",
+  "column": "customer_id",
+  "type": "Text",
+  "description": "Unique customer / borrower ID.",
+  "aliases": [
+   "Cust ID",
+   "CIF",
+   "UCIC",
+   "Customer No",
+   "Borrower ID"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "DC-02",
+   "DC-04",
+   "CR-08",
+   "NP-05",
+   "NP-10",
+   "CL-03",
+   "BR-05",
+   "EC-05",
+   "DT-05",
+   "FN-01",
+   "FN-02",
+   "IP-05",
+   "RG-01",
+   "RG-04",
+   "RG-07",
+   "DS-04"
+  ]
+ },
+ {
+  "report": "EAD",
+  "column": "npa_flag",
+  "type": "Flag",
+  "description": "Y if loan is classified NPA.",
+  "aliases": [
+   "NPA Status",
+   "NPA Tag",
+   "NPA Indicator"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "CR-07",
+   "NP-02",
+   "NP-03",
+   "NP-05",
+   "NP-07",
+   "BR-06",
+   "CT-07",
+   "RG-02",
+   "RG-05",
+   "RG-08",
+   "DS-04"
+  ]
+ },
+ {
+  "report": "EAD",
+  "column": "asset_class",
+  "type": "Code",
+  "description": "IRACP asset class (Standard, Substandard, Doubtful, Loss).",
+  "aliases": [
+   "Asset Classification",
+   "IRAC Class"
+  ],
+  "required": "N",
+  "scope": "Basic",
+  "refs": [
+   "CR-11"
+  ]
+ },
+ {
+  "report": "EAD",
+  "column": "disbursement_date",
+  "type": "Date",
+  "description": "Date of disbursement as per system.",
+  "aliases": [
+   "Disb Date",
+   "Disbursement Dt",
+   "Loan Start Date",
+   "Disbursal Date"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "DC-02",
+   "DC-03",
+   "DC-04",
+   "DC-09",
+   "DC-12",
+   "CR-01",
+   "CR-02",
+   "CR-08",
+   "DL-01",
+   "DL-03",
+   "DL-04",
+   "DL-06",
+   "DL-07",
+   "DL-09",
+   "DL-11",
+   "DL-12",
+   "DL-13",
+   "RR-09",
+   "NP-10",
+   "BR-04",
+   "BR-07",
+   "CT-01",
+   "PB-01",
+   "PB-03",
+   "PB-05",
+   "DT-04",
+   "SA-03",
+   "FN-04",
+   "FN-05",
+   "FN-09",
+   "DS-01"
+  ]
+ },
+ {
+  "report": "EAD",
+  "column": "disbursed_amount",
+  "type": "Amount",
+  "description": "Gross principal disbursed (before deductions).",
+  "aliases": [
+   "Disbursed Amt",
+   "Loan Amount",
+   "Principal Disbursed"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "DC-01",
+   "DC-03",
+   "DC-04",
+   "DC-07",
+   "DC-10",
+   "DL-04",
+   "AC-01",
+   "AC-03",
+   "AC-04",
+   "AC-05",
+   "AC-09",
+   "AC-10",
+   "AC-13",
+   "RR-01",
+   "RR-02",
+   "RR-09",
+   "II-02",
+   "II-11",
+   "BR-06",
+   "BR-07",
+   "BR-10",
+   "CT-05",
+   "CT-06",
+   "PB-01",
+   "PB-03",
+   "PB-05",
+   "PB-06",
+   "EI-01",
+   "DT-06",
+   "SA-02",
+   "FN-05",
+   "FN-06",
+   "RG-06"
+  ]
+ },
+ {
+  "report": "EAD",
+  "column": "assignment_flag",
+  "type": "Flag",
+  "description": "Y if the loan is assigned, securitised or co-lent.",
+  "aliases": [
+   "Assignment Flag",
+   "Co-lending Flag",
+   "DA Flag",
+   "PTC Flag"
+  ],
+  "required": "N",
+  "scope": "Basic",
+  "refs": [
+   "CR-10"
+  ]
+ },
+ {
+  "report": "EAD",
+  "column": "restructure_flag",
+  "type": "Flag",
+  "description": "Y if restructured / moratorium loan.",
+  "aliases": [
+   "Restructured",
+   "Moratorium Flag"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "NP-09",
+   "EC-05",
+   "DS-04"
+  ]
+ },
+ {
+  "report": "EAD",
+  "column": "loan_status",
+  "type": "Code",
+  "description": "Status of loan (Active, Closed, NPA, Written-off).",
+  "aliases": [
+   "Status",
+   "Account Status",
+   "Loan State"
+  ],
+  "required": "N",
+  "scope": "Basic",
+  "refs": [
+   "CR-03",
+   "DL-07",
+   "II-07"
+  ]
+ },
+ {
+  "report": "Interest File",
+  "column": "lan",
+  "type": "Text",
+  "description": "Unique loan account number. Primary key linking all reports.",
+  "aliases": [
+   "Loan Account No",
+   "Loan No",
+   "Account No",
+   "Agreement No",
+   "Contract No",
+   "Loan ID",
+   "LAN"
+  ],
+  "required": "Key",
+  "scope": "Both",
+  "refs": [
+   "DC-01",
+   "DC-02",
+   "DC-03",
+   "DC-05",
+   "DC-06",
+   "DC-10",
+   "DC-11",
+   "CR-01",
+   "CR-02",
+   "CR-03",
+   "CR-04",
+   "CR-05",
+   "CR-06",
+   "CR-07",
+   "CR-08",
+   "CR-09",
+   "CR-10",
+   "CR-11",
+   "DL-08",
+   "AC-02",
+   "AC-03",
+   "RR-09",
+   "RR-10",
+   "CL-01",
+   "CL-02",
+   "BR-10",
+   "PB-01",
+   "PB-02",
+   "PB-03",
+   "EC-01",
+   "EC-02",
+   "EC-03",
+   "EC-04",
+   "EC-05",
+   "EC-06",
+   "EC-10",
+   "EI-01",
+   "EI-02",
+   "EI-03",
+   "EI-04",
+   "EI-05",
+   "EI-06",
+   "EI-07",
+   "DT-01",
+   "DT-03",
+   "DT-04",
+   "DT-05",
+   "DT-06",
+   "SA-03",
+   "FN-03",
+   "FN-04",
+   "FN-05",
+   "IP-01",
+   "IP-03",
+   "RE-01",
+   "RE-02",
+   "RE-03",
+   "RE-04",
+   "RE-05",
+   "RG-03",
+   "RG-08",
+   "DS-01",
+   "DS-03",
+   "DS-05"
+  ]
+ },
+ {
+  "report": "Interest File",
+  "column": "as_on_date",
+  "type": "Date",
+  "description": "Reporting date of the snapshot.",
+  "aliases": [
+   "Report Date",
+   "As On Date",
+   "Month End",
+   "Period End"
+  ],
+  "required": "Key",
+  "scope": "Both",
+  "refs": [
+   "DC-09",
+   "DL-06",
+   "PB-01",
+   "PB-02",
+   "EC-02",
+   "EC-06",
+   "EC-10",
+   "SA-01",
+   "SA-03",
+   "RE-01",
+   "RG-02",
+   "DS-01",
+   "DS-02"
+  ]
+ },
+ {
+  "report": "Interest File",
+  "column": "interest_income",
+  "type": "Amount",
+  "description": "Interest income recognised for the period.",
+  "aliases": [
+   "Interest Amt",
+   "Interest Booked",
+   "Interest Income",
+   "Income Booked"
+  ],
+  "required": "Y",
+  "scope": "Both",
+  "refs": [
+   "CR-05",
+   "RR-08",
+   "II-01",
+   "II-03",
+   "II-05",
+   "II-06",
+   "II-07",
+   "II-10",
+   "II-12",
+   "NP-06",
+   "CT-05",
+   "EI-06",
+   "DT-06",
+   "SA-01"
+  ]
+ },
+ {
+  "report": "Interest File",
+  "column": "opening_principal",
+  "type": "Amount",
+  "description": "Principal outstanding at start of period.",
+  "aliases": [
+   "Opening Balance",
+   "Opening POS"
+  ],
+  "required": "Y",
+  "scope": "Both",
+  "refs": [
+   "AC-03",
+   "RR-01",
+   "II-01",
+   "PB-04"
+  ]
+ },
+ {
+  "report": "Interest File",
+  "column": "roi_pct",
+  "type": "Rate",
+  "description": "Contractual interest rate, % per annum.",
+  "aliases": [
+   "ROI",
+   "Interest Rate",
+   "Rate of Interest",
+   "Int Rate"
+  ],
+  "required": "Y",
+  "scope": "Both",
+  "refs": [
+   "DC-02",
+   "DC-07",
+   "CR-08",
+   "DL-04",
+   "AC-05",
+   "AC-06",
+   "RR-07",
+   "II-01",
+   "II-02",
+   "II-04",
+   "II-13",
+   "NP-09",
+   "DT-02",
+   "SA-01",
+   "FN-06",
+   "RG-06"
+  ]
+ },
+ {
+  "report": "Interest File",
+  "column": "accrual_days",
+  "type": "Integer",
+  "description": "Days for which interest was charged in the period.",
+  "aliases": [
+   "Days",
+   "No of Days"
+  ],
+  "required": "Y",
+  "scope": "Basic",
+  "refs": [
+   "II-01"
+  ]
+ },
+ {
+  "report": "Interest File",
+  "column": "interest_accrued",
+  "type": "Amount",
+  "description": "Interest accrued during period.",
+  "aliases": [
+   "Interest Accrual",
+   "Accrual Amt"
+  ],
+  "required": "N",
+  "scope": "Basic",
+  "refs": [
+   "RR-06"
+  ]
+ },
+ {
+  "report": "Interest File",
+  "column": "interest_collected",
+  "type": "Amount",
+  "description": "Total interest collected on the loan during the period (summary field in Interest File).",
+  "aliases": [
+   "Interest Received (period total)",
+   "Int Collected"
+  ],
+  "required": "N",
+  "scope": "Basic",
+  "refs": [
+   "RR-06"
+  ]
+ },
+ {
+  "report": "Interest File",
+  "column": "interest_reversed",
+  "type": "Amount",
+  "description": "Interest reversed (NPA, advance EMI, closure).",
+  "aliases": [
+   "Interest Reversal",
+   "Reversal",
+   "Int Reversed"
+  ],
+  "required": "N",
+  "scope": "Basic",
+  "refs": [
+   "RR-06",
+   "II-08",
+   "NP-06"
+  ]
+ },
+ {
+  "report": "Interest File",
+  "column": "opening_accrued_interest",
+  "type": "Amount",
+  "description": "Accrued interest at start of period.",
+  "aliases": [
+   "Opening Accrued Int"
+  ],
+  "required": "N",
+  "scope": "Basic",
+  "refs": [
+   "RR-06"
+  ]
+ },
+ {
+  "report": "Interest File",
+  "column": "accrued_interest",
+  "type": "Amount",
+  "description": "Interest accrued and receivable at period end.",
+  "aliases": [
+   "Accrued Interest",
+   "Interest Receivable"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "RR-05",
+   "CT-02",
+   "EC-04",
+   "EI-06"
+  ]
+ },
+ {
+  "report": "Interest File",
+  "column": "penal_charge_amount",
+  "type": "Amount",
+  "description": "Penal / late-payment charge levied.",
+  "aliases": [
+   "Penal Charges",
+   "Late Fee",
+   "Overdue Charge"
+  ],
+  "required": "N",
+  "scope": "Basic",
+  "refs": [
+   "II-13",
+   "II-14"
+  ]
+ },
+ {
+  "report": "Interest File",
+  "column": "product_code",
+  "type": "Code",
+  "description": "Product code (e.g. TWL, PL, MSME).",
+  "aliases": [
+   "Product",
+   "Product Type",
+   "Scheme Type"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "DC-02",
+   "DC-08",
+   "CR-08",
+   "AC-06",
+   "AC-07",
+   "II-10",
+   "II-12",
+   "PB-01",
+   "PB-04",
+   "PB-06",
+   "EC-01",
+   "EC-02",
+   "EC-08",
+   "SA-01",
+   "RE-04",
+   "RG-05",
+   "RG-06",
+   "DS-04"
+  ]
+ },
+ {
+  "report": "Collection Report",
+  "column": "receipt_no",
+  "type": "Text",
+  "description": "Receipt number.",
+  "aliases": [
+   "Receipt ID",
+   "Receipt Ref",
+   "Collection ID"
+  ],
+  "required": "Key",
+  "scope": "Both",
+  "refs": [
+   "CL-01",
+   "FN-10"
+  ]
+ },
+ {
+  "report": "Collection Report",
+  "column": "lan",
+  "type": "Text",
+  "description": "Unique loan account number. Primary key linking all reports.",
+  "aliases": [
+   "Loan Account No",
+   "Loan No",
+   "Account No",
+   "Agreement No",
+   "Contract No",
+   "Loan ID",
+   "LAN"
+  ],
+  "required": "Y",
+  "scope": "Both",
+  "refs": [
+   "DC-01",
+   "DC-02",
+   "DC-03",
+   "DC-05",
+   "DC-06",
+   "DC-10",
+   "DC-11",
+   "CR-01",
+   "CR-02",
+   "CR-03",
+   "CR-04",
+   "CR-05",
+   "CR-06",
+   "CR-07",
+   "CR-08",
+   "CR-09",
+   "CR-10",
+   "CR-11",
+   "DL-08",
+   "AC-02",
+   "AC-03",
+   "RR-09",
+   "RR-10",
+   "CL-01",
+   "CL-02",
+   "BR-10",
+   "PB-01",
+   "PB-02",
+   "PB-03",
+   "EC-01",
+   "EC-02",
+   "EC-03",
+   "EC-04",
+   "EC-05",
+   "EC-06",
+   "EC-10",
+   "EI-01",
+   "EI-02",
+   "EI-03",
+   "EI-04",
+   "EI-05",
+   "EI-06",
+   "EI-07",
+   "DT-01",
+   "DT-03",
+   "DT-04",
+   "DT-05",
+   "DT-06",
+   "SA-03",
+   "FN-03",
+   "FN-04",
+   "FN-05",
+   "IP-01",
+   "IP-03",
+   "RE-01",
+   "RE-02",
+   "RE-03",
+   "RE-04",
+   "RE-05",
+   "RG-03",
+   "RG-08",
+   "DS-01",
+   "DS-03",
+   "DS-05"
+  ]
+ },
+ {
+  "report": "Collection Report",
+  "column": "receipt_date",
+  "type": "Date",
+  "description": "Date of receipt as per system.",
+  "aliases": [
+   "Receipt Dt",
+   "Collection Date",
+   "Payment Date"
+  ],
+  "required": "Y",
+  "scope": "Both",
+  "refs": [
+   "DL-09",
+   "II-08",
+   "NP-01",
+   "CL-02",
+   "CL-03",
+   "CL-04",
+   "CL-06",
+   "CT-02",
+   "CT-03",
+   "CT-04",
+   "EC-03",
+   "EC-06",
+   "FN-05",
+   "FN-10"
+  ]
+ },
+ {
+  "report": "Collection Report",
+  "column": "receipt_amount",
+  "type": "Amount",
+  "description": "Amount received.",
+  "aliases": [
+   "Receipt Amt",
+   "Collection Amt",
+   "Amount Received"
+  ],
+  "required": "Y",
+  "scope": "Both",
+  "refs": [
+   "CR-06",
+   "RR-11",
+   "II-09",
+   "NP-01",
+   "NP-03",
+   "NP-07",
+   "CL-01",
+   "CL-02",
+   "CL-03",
+   "CL-04",
+   "CL-05",
+   "CL-10",
+   "CT-03",
+   "EC-03",
+   "DT-03",
+   "DT-06",
+   "SA-04",
+   "FN-04",
+   "FN-05",
+   "FN-10"
+  ]
+ },
+ {
+  "report": "Collection Report",
+  "column": "receipt_mode",
+  "type": "Code",
+  "description": "Mode of receipt (cash, NACH, UPI, cheque, online).",
+  "aliases": [
+   "Mode",
+   "Payment Mode",
+   "Collection Mode"
+  ],
+  "required": "Y",
+  "scope": "Both",
+  "refs": [
+   "RR-11",
+   "CL-03",
+   "FN-10"
+  ]
+ },
+ {
+  "report": "Collection Report",
+  "column": "principal_allocated",
+  "type": "Amount",
+  "description": "Receipt applied to principal.",
+  "aliases": [
+   "Principal Collected",
+   "Principal Paid",
+   "Principal Component Received"
+  ],
+  "required": "Y",
+  "scope": "Basic",
+  "refs": [
+   "RR-01",
+   "RR-03",
+   "II-09",
+   "NP-07"
+  ]
+ },
+ {
+  "report": "Collection Report",
+  "column": "interest_allocated",
+  "type": "Amount",
+  "description": "Part of a single receipt applied to interest (Collection Report).",
+  "aliases": [
+   "Interest Paid",
+   "Interest Component Received"
+  ],
+  "required": "Y",
+  "scope": "Basic",
+  "refs": [
+   "II-09",
+   "NP-07"
+  ]
+ },
+ {
+  "report": "Collection Report",
+  "column": "charges_allocated",
+  "type": "Amount",
+  "description": "Receipt applied to charges.",
+  "aliases": [
+   "Charges Paid",
+   "Fees Paid"
+  ],
+  "required": "Y",
+  "scope": "Basic",
+  "refs": [
+   "II-09",
+   "NP-07"
+  ]
+ },
+ {
+  "report": "Collection Report",
+  "column": "utr_no",
+  "type": "Text",
+  "description": "Bank reference (UTR / cheque / transaction) number.",
+  "aliases": [
+   "UTR",
+   "Ref No",
+   "Transaction Ref",
+   "Cheque No",
+   "RRN"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "RR-09",
+   "CL-02",
+   "FN-05"
+  ]
+ },
+ {
+  "report": "Collection Report",
+  "column": "clearing_date",
+  "type": "Date",
+  "description": "Date funds cleared in bank.",
+  "aliases": [
+   "Clearing Dt",
+   "Realisation Date"
+  ],
+  "required": "N",
+  "scope": "Basic",
+  "refs": [
+   "CT-03"
+  ]
+ },
+ {
+  "report": "Collection Report",
+  "column": "reversal_date",
+  "type": "Date",
+  "description": "Date receipt was reversed / bounced.",
+  "aliases": [
+   "Bounce Date",
+   "Reversal Dt"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "CL-04",
+   "FN-10",
+   "RE-01"
+  ]
+ },
+ {
+  "report": "Collection Report",
+  "column": "bounce_count",
+  "type": "Integer",
+  "description": "Number of cheque / NACH bounces.",
+  "aliases": [
+   "Bounce Count",
+   "Returns"
+  ],
+  "required": "N",
+  "scope": "Basic",
+  "refs": [
+   "II-14"
+  ]
+ },
+ {
+  "report": "Collection Report",
+  "column": "advance_receipt_amount",
+  "type": "Amount",
+  "description": "Amount received in excess of the due EMI and held as advance.",
+  "aliases": [
+   "Advance Receipt",
+   "Excess Received",
+   "Advance Amt",
+   "Advance EMI Received"
+  ],
+  "required": "N",
+  "scope": "Basic",
+  "refs": [
+   "II-08",
+   "CL-09"
+  ]
+ },
+ {
+  "report": "Collection Report",
+  "column": "advance_adjusted_date",
+  "type": "Date",
+  "description": "Date advance receipt was adjusted to EMI.",
+  "aliases": [
+   "Adjusted Date"
+  ],
+  "required": "N",
+  "scope": "Basic",
+  "refs": [
+   "CL-09"
+  ]
+ },
+ {
+  "report": "Collection Report",
+  "column": "suspense_amount",
+  "type": "Amount",
+  "description": "Unapplied receipts held in suspense.",
+  "aliases": [
+   "Suspense",
+   "Unapplied Receipts"
+  ],
+  "required": "N",
+  "scope": "Basic",
+  "refs": [
+   "RR-11"
+  ]
+ },
+ {
+  "report": "Collection Report",
+  "column": "penal_charge_amount",
+  "type": "Amount",
+  "description": "Penal / late-payment charge levied.",
+  "aliases": [
+   "Penal Charges",
+   "Late Fee",
+   "Overdue Charge"
+  ],
+  "required": "N",
+  "scope": "Basic",
+  "refs": [
+   "II-13",
+   "II-14"
+  ]
+ },
+ {
+  "report": "Collection Report",
+  "column": "bounce_charge_rate",
+  "type": "Rate",
+  "description": "Charge per bounce / return as per policy (Rs per event).",
+  "aliases": [
+   "Charge Rate",
+   "Bounce Fee"
+  ],
+  "required": "N",
+  "scope": "Basic",
+  "refs": [
+   "II-14"
+  ]
+ },
+ {
+  "report": "Collection Report",
+  "column": "prepayment_charge_amount",
+  "type": "Amount",
+  "description": "Prepayment charge on part-payment.",
+  "aliases": [
+   "Prepayment Fee"
+  ],
+  "required": "N",
+  "scope": "Basic",
+  "refs": [
+   "CL-08"
+  ]
+ },
+ {
+  "report": "Collection Report",
+  "column": "part_payment_amount",
+  "type": "Amount",
+  "description": "Part-prepayment amount.",
+  "aliases": [
+   "Part Payment",
+   "Part Prepayment"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "CL-08",
+   "PB-04",
+   "EI-04"
+  ]
+ },
+ {
+  "report": "Collection Report",
+  "column": "foreclosure_charge_amount",
+  "type": "Amount",
+  "description": "Foreclosure charges levied.",
+  "aliases": [
+   "Foreclosure Fee",
+   "Preclosure Charges"
+  ],
+  "required": "N",
+  "scope": "Basic",
+  "refs": [
+   "II-04"
+  ]
+ },
+ {
+  "report": "Collection Report",
+  "column": "customer_id",
+  "type": "Text",
+  "description": "Unique customer / borrower ID.",
+  "aliases": [
+   "Cust ID",
+   "CIF",
+   "UCIC",
+   "Customer No",
+   "Borrower ID"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "DC-02",
+   "DC-04",
+   "CR-08",
+   "NP-05",
+   "NP-10",
+   "CL-03",
+   "BR-05",
+   "EC-05",
+   "DT-05",
+   "FN-01",
+   "FN-02",
+   "IP-05",
+   "RG-01",
+   "RG-04",
+   "RG-07",
+   "DS-04"
+  ]
+ },
+ {
+  "report": "Collection Report",
+  "column": "receipt_status",
+  "type": "Code",
+  "description": "Cleared, Bounced or Reversed.",
+  "aliases": [
+   "Receipt Status",
+   "Instrument Status",
+   "Realisation Status"
+  ],
+  "required": "Y",
+  "scope": "Both",
+  "refs": [
+   "CL-04",
+   "RE-04"
+  ]
+ },
+ {
+  "report": "Collection Report",
+  "column": "dpd",
+  "type": "Integer",
+  "description": "Days past due as per system.",
+  "aliases": [
+   "DPD",
+   "Days Overdue",
+   "Overdue Days"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "CR-07",
+   "CR-11",
+   "DL-10",
+   "II-14",
+   "NP-01",
+   "NP-02",
+   "NP-09",
+   "NP-10",
+   "NP-13",
+   "BR-04",
+   "PB-01",
+   "PB-02",
+   "PB-03",
+   "PB-06",
+   "EC-02",
+   "EC-06",
+   "EC-08",
+   "SA-04",
+   "FN-01",
+   "FN-04",
+   "FN-05",
+   "FN-09",
+   "FN-10",
+   "IP-02",
+   "RE-01",
+   "RE-03",
+   "RE-04",
+   "RG-01",
+   "RG-08"
+  ]
+ },
+ {
+  "report": "NPA Report",
+  "column": "lan",
+  "type": "Text",
+  "description": "Unique loan account number. Primary key linking all reports.",
+  "aliases": [
+   "Loan Account No",
+   "Loan No",
+   "Account No",
+   "Agreement No",
+   "Contract No",
+   "Loan ID",
+   "LAN"
+  ],
+  "required": "Key",
+  "scope": "Both",
+  "refs": [
+   "DC-01",
+   "DC-02",
+   "DC-03",
+   "DC-05",
+   "DC-06",
+   "DC-10",
+   "DC-11",
+   "CR-01",
+   "CR-02",
+   "CR-03",
+   "CR-04",
+   "CR-05",
+   "CR-06",
+   "CR-07",
+   "CR-08",
+   "CR-09",
+   "CR-10",
+   "CR-11",
+   "DL-08",
+   "AC-02",
+   "AC-03",
+   "RR-09",
+   "RR-10",
+   "CL-01",
+   "CL-02",
+   "BR-10",
+   "PB-01",
+   "PB-02",
+   "PB-03",
+   "EC-01",
+   "EC-02",
+   "EC-03",
+   "EC-04",
+   "EC-05",
+   "EC-06",
+   "EC-10",
+   "EI-01",
+   "EI-02",
+   "EI-03",
+   "EI-04",
+   "EI-05",
+   "EI-06",
+   "EI-07",
+   "DT-01",
+   "DT-03",
+   "DT-04",
+   "DT-05",
+   "DT-06",
+   "SA-03",
+   "FN-03",
+   "FN-04",
+   "FN-05",
+   "IP-01",
+   "IP-03",
+   "RE-01",
+   "RE-02",
+   "RE-03",
+   "RE-04",
+   "RE-05",
+   "RG-03",
+   "RG-08",
+   "DS-01",
+   "DS-03",
+   "DS-05"
+  ]
+ },
+ {
+  "report": "NPA Report",
+  "column": "as_on_date",
+  "type": "Date",
+  "description": "Reporting date of the snapshot.",
+  "aliases": [
+   "Report Date",
+   "As On Date",
+   "Month End",
+   "Period End"
+  ],
+  "required": "Key",
+  "scope": "Both",
+  "refs": [
+   "DC-09",
+   "DL-06",
+   "PB-01",
+   "PB-02",
+   "EC-02",
+   "EC-06",
+   "EC-10",
+   "SA-01",
+   "SA-03",
+   "RE-01",
+   "RG-02",
+   "DS-01",
+   "DS-02"
+  ]
+ },
+ {
+  "report": "NPA Report",
+  "column": "dpd",
+  "type": "Integer",
+  "description": "Days past due as per system.",
+  "aliases": [
+   "DPD",
+   "Days Overdue",
+   "Overdue Days"
+  ],
+  "required": "Y",
+  "scope": "Both",
+  "refs": [
+   "CR-07",
+   "CR-11",
+   "DL-10",
+   "II-14",
+   "NP-01",
+   "NP-02",
+   "NP-09",
+   "NP-10",
+   "NP-13",
+   "BR-04",
+   "PB-01",
+   "PB-02",
+   "PB-03",
+   "PB-06",
+   "EC-02",
+   "EC-06",
+   "EC-08",
+   "SA-04",
+   "FN-01",
+   "FN-04",
+   "FN-05",
+   "FN-09",
+   "FN-10",
+   "IP-02",
+   "RE-01",
+   "RE-03",
+   "RE-04",
+   "RG-01",
+   "RG-08"
+  ]
+ },
+ {
+  "report": "NPA Report",
+  "column": "npa_flag",
+  "type": "Flag",
+  "description": "Y if loan is classified NPA.",
+  "aliases": [
+   "NPA Status",
+   "NPA Tag",
+   "NPA Indicator"
+  ],
+  "required": "Y",
+  "scope": "Both",
+  "refs": [
+   "CR-07",
+   "NP-02",
+   "NP-03",
+   "NP-05",
+   "NP-07",
+   "BR-06",
+   "CT-07",
+   "RG-02",
+   "RG-05",
+   "RG-08",
+   "DS-04"
+  ]
+ },
+ {
+  "report": "NPA Report",
+  "column": "stage",
+  "type": "Code",
+  "description": "Ind AS 109 stage (1, 2, 3).",
+  "aliases": [
+   "Stage",
+   "ECL Stage",
+   "Staging"
+  ],
+  "required": "Y",
+  "scope": "Both",
+  "refs": [
+   "NP-02",
+   "NP-11",
+   "NP-12",
+   "PB-03",
+   "EC-01",
+   "EC-02",
+   "EC-05",
+   "EC-06",
+   "EC-08",
+   "EC-09",
+   "EI-06",
+   "SA-03",
+   "DS-01"
+  ]
+ },
+ {
+  "report": "NPA Report",
+  "column": "npa_date",
+  "type": "Date",
+  "description": "Date loan was classified NPA.",
+  "aliases": [
+   "NPA Dt",
+   "NPA Classification Date"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "DL-10",
+   "DL-11",
+   "NP-06",
+   "EC-03",
+   "DT-06",
+   "RE-05"
+  ]
+ },
+ {
+  "report": "NPA Report",
+  "column": "asset_class",
+  "type": "Code",
+  "description": "IRACP asset class (Standard, Substandard, Doubtful, Loss).",
+  "aliases": [
+   "Asset Classification",
+   "IRAC Class"
+  ],
+  "required": "N",
+  "scope": "Basic",
+  "refs": [
+   "CR-11"
+  ]
+ },
+ {
+  "report": "NPA Report",
+  "column": "upgrade_date",
+  "type": "Date",
+  "description": "Date NPA loan was upgraded to standard.",
+  "aliases": [
+   "Upgrade Dt"
+  ],
+  "required": "N",
+  "scope": "Basic",
+  "refs": [
+   "NP-03",
+   "NP-04"
+  ]
+ },
+ {
+  "report": "NPA Report",
+  "column": "overdue_principal",
+  "type": "Amount",
+  "description": "Principal overdue as at as_on_date.",
+  "aliases": [
+   "Principal Overdue",
+   "Overdue POS"
+  ],
+  "required": "N",
+  "scope": "Basic",
+  "refs": [
+   "NP-13"
+  ]
+ },
+ {
+  "report": "NPA Report",
+  "column": "overdue_interest",
+  "type": "Amount",
+  "description": "Interest overdue as at as_on_date.",
+  "aliases": [
+   "Interest Overdue"
+  ],
+  "required": "N",
+  "scope": "Basic",
+  "refs": [
+   "NP-13"
+  ]
+ },
+ {
+  "report": "NPA Report",
+  "column": "overdue_amount",
+  "type": "Amount",
+  "description": "Total overdue (principal + interest + charges).",
+  "aliases": [
+   "Overdue Amt",
+   "Arrears",
+   "Total Overdue"
+  ],
+  "required": "N",
+  "scope": "Basic",
+  "refs": [
+   "II-13",
+   "NP-03"
+  ]
+ },
+ {
+  "report": "NPA Report",
+  "column": "outstanding_principal",
+  "type": "Amount",
+  "description": "Principal outstanding as at as_on_date.",
+  "aliases": [
+   "Outstanding",
+   "POS",
+   "Principal Outstanding",
+   "Closing Principal",
+   "Principal Balance"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "DC-01",
+   "DC-07",
+   "CR-01",
+   "CR-04",
+   "CR-05",
+   "CR-07",
+   "CR-09",
+   "CR-10",
+   "CR-11",
+   "AC-09",
+   "RR-01",
+   "RR-03",
+   "RR-04",
+   "RR-05",
+   "RR-07",
+   "II-04",
+   "II-06",
+   "II-07",
+   "NP-11",
+   "CL-07",
+   "CL-09",
+   "CL-10",
+   "BR-05",
+   "PB-02",
+   "PB-04",
+   "EC-04",
+   "EI-05",
+   "EI-06",
+   "DT-01",
+   "DT-02",
+   "DT-05",
+   "SA-01",
+   "FN-01",
+   "RE-02",
+   "RG-01",
+   "RG-02",
+   "RG-03",
+   "RG-04",
+   "RG-05",
+   "RG-07",
+   "RG-08",
+   "DS-01",
+   "DS-02",
+   "DS-03",
+   "DS-04",
+   "DS-05"
+  ]
+ },
+ {
+  "report": "NPA Report",
+  "column": "provision_amount",
+  "type": "Amount",
+  "description": "Provision / ECL held on the loan.",
+  "aliases": [
+   "Provision",
+   "ECL",
+   "Impairment Allowance"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "RR-05",
+   "NP-12",
+   "PB-03",
+   "EC-01",
+   "EC-10",
+   "EI-06",
+   "DT-05",
+   "SA-03",
+   "RG-05",
+   "DS-01",
+   "DS-03",
+   "DS-04"
+  ]
+ },
+ {
+  "report": "NPA Report",
+  "column": "restructure_flag",
+  "type": "Flag",
+  "description": "Y if restructured / moratorium loan.",
+  "aliases": [
+   "Restructured",
+   "Moratorium Flag"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "NP-09",
+   "EC-05",
+   "DS-04"
+  ]
+ },
+ {
+  "report": "NPA Report",
+  "column": "customer_id",
+  "type": "Text",
+  "description": "Unique customer / borrower ID.",
+  "aliases": [
+   "Cust ID",
+   "CIF",
+   "UCIC",
+   "Customer No",
+   "Borrower ID"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "DC-02",
+   "DC-04",
+   "CR-08",
+   "NP-05",
+   "NP-10",
+   "CL-03",
+   "BR-05",
+   "EC-05",
+   "DT-05",
+   "FN-01",
+   "FN-02",
+   "IP-05",
+   "RG-01",
+   "RG-04",
+   "RG-07",
+   "DS-04"
+  ]
+ },
+ {
+  "report": "NPA Report",
+  "column": "pan",
+  "type": "Text",
+  "description": "Permanent Account Number of borrower.",
+  "aliases": [
+   "PAN No",
+   "PAN Number"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "DC-06",
+   "DC-12",
+   "NP-05",
+   "BR-02",
+   "BR-03",
+   "FN-02",
+   "RG-04"
+  ]
+ },
+ {
+  "report": "NPA Report",
+  "column": "recovery_amount",
+  "type": "Amount",
+  "description": "Amount recovered on NPA / written-off loan.",
+  "aliases": [
+   "Recovery",
+   "Recoveries",
+   "Bad Debt Recovery"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "NP-04",
+   "NP-08",
+   "CT-07",
+   "PB-03",
+   "SA-03",
+   "RE-05"
+  ]
+ },
+ {
+  "report": "NPA Report",
+  "column": "loan_status",
+  "type": "Code",
+  "description": "Status of loan (Active, Closed, NPA, Written-off).",
+  "aliases": [
+   "Status",
+   "Account Status",
+   "Loan State"
+  ],
+  "required": "N",
+  "scope": "Basic",
+  "refs": [
+   "CR-03",
+   "DL-07",
+   "II-07"
+  ]
+ },
+ {
+  "report": "NPA Report",
+  "column": "ead_amount",
+  "type": "Amount",
+  "description": "Exposure at default (principal + accrued interest as per ECL).",
+  "aliases": [
+   "EAD",
+   "Exposure"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "II-10",
+   "NP-12",
+   "CT-05",
+   "EC-01",
+   "EC-03",
+   "EC-04",
+   "EC-07",
+   "EC-09"
+  ]
+ },
+ {
+  "report": "Closed Loan List",
+  "column": "lan",
+  "type": "Text",
+  "description": "Unique loan account number. Primary key linking all reports.",
+  "aliases": [
+   "Loan Account No",
+   "Loan No",
+   "Account No",
+   "Agreement No",
+   "Contract No",
+   "Loan ID",
+   "LAN"
+  ],
+  "required": "Key",
+  "scope": "Both",
+  "refs": [
+   "DC-01",
+   "DC-02",
+   "DC-03",
+   "DC-05",
+   "DC-06",
+   "DC-10",
+   "DC-11",
+   "CR-01",
+   "CR-02",
+   "CR-03",
+   "CR-04",
+   "CR-05",
+   "CR-06",
+   "CR-07",
+   "CR-08",
+   "CR-09",
+   "CR-10",
+   "CR-11",
+   "DL-08",
+   "AC-02",
+   "AC-03",
+   "RR-09",
+   "RR-10",
+   "CL-01",
+   "CL-02",
+   "BR-10",
+   "PB-01",
+   "PB-02",
+   "PB-03",
+   "EC-01",
+   "EC-02",
+   "EC-03",
+   "EC-04",
+   "EC-05",
+   "EC-06",
+   "EC-10",
+   "EI-01",
+   "EI-02",
+   "EI-03",
+   "EI-04",
+   "EI-05",
+   "EI-06",
+   "EI-07",
+   "DT-01",
+   "DT-03",
+   "DT-04",
+   "DT-05",
+   "DT-06",
+   "SA-03",
+   "FN-03",
+   "FN-04",
+   "FN-05",
+   "IP-01",
+   "IP-03",
+   "RE-01",
+   "RE-02",
+   "RE-03",
+   "RE-04",
+   "RE-05",
+   "RG-03",
+   "RG-08",
+   "DS-01",
+   "DS-03",
+   "DS-05"
+  ]
+ },
+ {
+  "report": "Closed Loan List",
+  "column": "closure_date",
+  "type": "Date",
+  "description": "Date loan was closed.",
+  "aliases": [
+   "Closed Date",
+   "Closure Dt",
+   "Foreclosure Date"
+  ],
+  "required": "Y",
+  "scope": "Both",
+  "refs": [
+   "CR-04",
+   "CR-11",
+   "DL-07",
+   "DL-09",
+   "II-03",
+   "II-04",
+   "NP-10",
+   "CL-05",
+   "CL-06",
+   "BR-07",
+   "CT-04",
+   "PB-02",
+   "EI-02",
+   "EI-03"
+  ]
+ },
+ {
+  "report": "Closed Loan List",
+  "column": "closure_type",
+  "type": "Code",
+  "description": "Closure type (Maturity, Foreclosure, Settlement, Repossession).",
+  "aliases": [
+   "Closure Reason",
+   "Closure Mode"
+  ],
+  "required": "Y",
+  "scope": "Both",
+  "refs": [
+   "II-04",
+   "CL-07",
+   "PB-04"
+  ]
+ },
+ {
+  "report": "Closed Loan List",
+  "column": "outstanding_at_closure",
+  "type": "Amount",
+  "description": "Outstanding principal on closure date before settlement.",
+  "aliases": [
+   "Closing Outstanding"
+  ],
+  "required": "Y",
+  "scope": "Both",
+  "refs": [
+   "CL-05",
+   "RE-03"
+  ]
+ },
+ {
+  "report": "Closed Loan List",
+  "column": "noc_date",
+  "type": "Date",
+  "description": "Date NOC was issued.",
+  "aliases": [
+   "NOC Dt",
+   "NOC Issue Date"
+  ],
+  "required": "Y",
+  "scope": "Basic",
+  "refs": [
+   "CL-06",
+   "CT-04"
+  ]
+ },
+ {
+  "report": "Closed Loan List",
+  "column": "doc_release_date",
+  "type": "Date",
+  "description": "Date original documents / security were released.",
+  "aliases": [
+   "Document Release Date",
+   "Title Release Date"
+  ],
+  "required": "Y",
+  "scope": "Basic",
+  "refs": [
+   "CL-06"
+  ]
+ },
+ {
+  "report": "Closed Loan List",
+  "column": "settlement_amount",
+  "type": "Amount",
+  "description": "Amount accepted under one-time settlement.",
+  "aliases": [
+   "OTS Amount",
+   "Settlement Amt"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "CL-07",
+   "EC-03",
+   "RE-03"
+  ]
+ },
+ {
+  "report": "Closed Loan List",
+  "column": "waiver_amount",
+  "type": "Amount",
+  "description": "Principal / interest waived.",
+  "aliases": [
+   "Waiver",
+   "Waiver Amt",
+   "Concession"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "CL-07",
+   "RE-03"
+  ]
+ },
+ {
+  "report": "Closed Loan List",
+  "column": "foreclosure_charge_amount",
+  "type": "Amount",
+  "description": "Foreclosure charges levied.",
+  "aliases": [
+   "Foreclosure Fee",
+   "Preclosure Charges"
+  ],
+  "required": "N",
+  "scope": "Basic",
+  "refs": [
+   "II-04"
+  ]
+ },
+ {
+  "report": "Closed Loan List",
+  "column": "interest_income",
+  "type": "Amount",
+  "description": "Interest income recognised for the period.",
+  "aliases": [
+   "Interest Amt",
+   "Interest Booked",
+   "Interest Income",
+   "Income Booked"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "CR-05",
+   "RR-08",
+   "II-01",
+   "II-03",
+   "II-05",
+   "II-06",
+   "II-07",
+   "II-10",
+   "II-12",
+   "NP-06",
+   "CT-05",
+   "EI-06",
+   "DT-06",
+   "SA-01"
+  ]
+ },
+ {
+  "report": "Closed Loan List",
+  "column": "approval_ref",
+  "type": "Text",
+  "description": "Approval reference for write-off, waiver or settlement.",
+  "aliases": [
+   "Approval No",
+   "Approval Reference",
+   "Sanction Note No"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "NP-08",
+   "CL-05",
+   "CL-07",
+   "RE-03"
+  ]
+ },
+ {
+  "report": "Closed Loan List",
+  "column": "customer_id",
+  "type": "Text",
+  "description": "Unique customer / borrower ID.",
+  "aliases": [
+   "Cust ID",
+   "CIF",
+   "UCIC",
+   "Customer No",
+   "Borrower ID"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "DC-02",
+   "DC-04",
+   "CR-08",
+   "NP-05",
+   "NP-10",
+   "CL-03",
+   "BR-05",
+   "EC-05",
+   "DT-05",
+   "FN-01",
+   "FN-02",
+   "IP-05",
+   "RG-01",
+   "RG-04",
+   "RG-07",
+   "DS-04"
+  ]
+ },
+ {
+  "report": "Write-off Register",
+  "column": "lan",
+  "type": "Text",
+  "description": "Unique loan account number. Primary key linking all reports.",
+  "aliases": [
+   "Loan Account No",
+   "Loan No",
+   "Account No",
+   "Agreement No",
+   "Contract No",
+   "Loan ID",
+   "LAN"
+  ],
+  "required": "Key",
+  "scope": "Both",
+  "refs": [
+   "DC-01",
+   "DC-02",
+   "DC-03",
+   "DC-05",
+   "DC-06",
+   "DC-10",
+   "DC-11",
+   "CR-01",
+   "CR-02",
+   "CR-03",
+   "CR-04",
+   "CR-05",
+   "CR-06",
+   "CR-07",
+   "CR-08",
+   "CR-09",
+   "CR-10",
+   "CR-11",
+   "DL-08",
+   "AC-02",
+   "AC-03",
+   "RR-09",
+   "RR-10",
+   "CL-01",
+   "CL-02",
+   "BR-10",
+   "PB-01",
+   "PB-02",
+   "PB-03",
+   "EC-01",
+   "EC-02",
+   "EC-03",
+   "EC-04",
+   "EC-05",
+   "EC-06",
+   "EC-10",
+   "EI-01",
+   "EI-02",
+   "EI-03",
+   "EI-04",
+   "EI-05",
+   "EI-06",
+   "EI-07",
+   "DT-01",
+   "DT-03",
+   "DT-04",
+   "DT-05",
+   "DT-06",
+   "SA-03",
+   "FN-03",
+   "FN-04",
+   "FN-05",
+   "IP-01",
+   "IP-03",
+   "RE-01",
+   "RE-02",
+   "RE-03",
+   "RE-04",
+   "RE-05",
+   "RG-03",
+   "RG-08",
+   "DS-01",
+   "DS-03",
+   "DS-05"
+  ]
+ },
+ {
+  "report": "Write-off Register",
+  "column": "write_off_date",
+  "type": "Date",
+  "description": "Date of write-off.",
+  "aliases": [
+   "Write-off Dt",
+   "WO Date"
+  ],
+  "required": "Key",
+  "scope": "Both",
+  "refs": [
+   "CR-09",
+   "DL-11",
+   "NP-08",
+   "CT-07",
+   "EC-02",
+   "EC-08",
+   "EC-10",
+   "EI-03"
+  ]
+ },
+ {
+  "report": "Write-off Register",
+  "column": "write_off_amount",
+  "type": "Amount",
+  "description": "Amount written off.",
+  "aliases": [
+   "Write-off Amt",
+   "WO Amount",
+   "Write-off"
+  ],
+  "required": "Y",
+  "scope": "Both",
+  "refs": [
+   "RR-01",
+   "NP-04",
+   "NP-08",
+   "PB-01",
+   "PB-02",
+   "PB-03",
+   "EC-10",
+   "SA-03",
+   "DS-01"
+  ]
+ },
+ {
+  "report": "Write-off Register",
+  "column": "recovery_amount",
+  "type": "Amount",
+  "description": "Amount recovered on NPA / written-off loan.",
+  "aliases": [
+   "Recovery",
+   "Recoveries",
+   "Bad Debt Recovery"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "NP-04",
+   "NP-08",
+   "CT-07",
+   "PB-03",
+   "SA-03",
+   "RE-05"
+  ]
+ },
+ {
+  "report": "Write-off Register",
+  "column": "approval_ref",
+  "type": "Text",
+  "description": "Approval reference for write-off, waiver or settlement.",
+  "aliases": [
+   "Approval No",
+   "Approval Reference",
+   "Sanction Note No"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "NP-08",
+   "CL-05",
+   "CL-07",
+   "RE-03"
+  ]
+ },
+ {
+  "report": "Write-off Register",
+  "column": "npa_date",
+  "type": "Date",
+  "description": "Date loan was classified NPA.",
+  "aliases": [
+   "NPA Dt",
+   "NPA Classification Date"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "DL-10",
+   "DL-11",
+   "NP-06",
+   "EC-03",
+   "DT-06",
+   "RE-05"
+  ]
+ },
+ {
+  "report": "Write-off Register",
+  "column": "write_off_type",
+  "type": "Code",
+  "description": "Technical or Actual write-off.",
+  "aliases": [
+   "WO Type",
+   "Write-off Category"
+  ],
+  "required": "Y",
+  "scope": "Basic",
+  "refs": [
+   "CR-09",
+   "NP-08"
+  ]
+ },
+ {
+  "report": "Repossession Register",
+  "column": "lan",
+  "type": "Text",
+  "description": "Unique loan account number. Primary key linking all reports.",
+  "aliases": [
+   "Loan Account No",
+   "Loan No",
+   "Account No",
+   "Agreement No",
+   "Contract No",
+   "Loan ID",
+   "LAN"
+  ],
+  "required": "Key",
+  "scope": "Both",
+  "refs": [
+   "DC-01",
+   "DC-02",
+   "DC-03",
+   "DC-05",
+   "DC-06",
+   "DC-10",
+   "DC-11",
+   "CR-01",
+   "CR-02",
+   "CR-03",
+   "CR-04",
+   "CR-05",
+   "CR-06",
+   "CR-07",
+   "CR-08",
+   "CR-09",
+   "CR-10",
+   "CR-11",
+   "DL-08",
+   "AC-02",
+   "AC-03",
+   "RR-09",
+   "RR-10",
+   "CL-01",
+   "CL-02",
+   "BR-10",
+   "PB-01",
+   "PB-02",
+   "PB-03",
+   "EC-01",
+   "EC-02",
+   "EC-03",
+   "EC-04",
+   "EC-05",
+   "EC-06",
+   "EC-10",
+   "EI-01",
+   "EI-02",
+   "EI-03",
+   "EI-04",
+   "EI-05",
+   "EI-06",
+   "EI-07",
+   "DT-01",
+   "DT-03",
+   "DT-04",
+   "DT-05",
+   "DT-06",
+   "SA-03",
+   "FN-03",
+   "FN-04",
+   "FN-05",
+   "IP-01",
+   "IP-03",
+   "RE-01",
+   "RE-02",
+   "RE-03",
+   "RE-04",
+   "RE-05",
+   "RG-03",
+   "RG-08",
+   "DS-01",
+   "DS-03",
+   "DS-05"
+  ]
+ },
+ {
+  "report": "Repossession Register",
+  "column": "repossession_date",
+  "type": "Date",
+  "description": "Date asset was repossessed.",
+  "aliases": [
+   "Repo Date",
+   "Repossession Dt"
+  ],
+  "required": "Y",
+  "scope": "Both",
+  "refs": [
+   "DL-11",
+   "II-05",
+   "RE-02"
+  ]
+ },
+ {
+  "report": "Repossession Register",
+  "column": "sale_proceeds_amount",
+  "type": "Amount",
+  "description": "Sale proceeds of repossessed asset.",
+  "aliases": [
+   "Sale Value",
+   "Auction Proceeds"
+  ],
+  "required": "Y",
+  "scope": "Both",
+  "refs": [
+   "II-05",
+   "EC-03",
+   "DT-05",
+   "RE-02"
+  ]
+ },
+ {
+  "report": "Repossession Register",
+  "column": "outstanding_principal",
+  "type": "Amount",
+  "description": "Principal outstanding as at as_on_date.",
+  "aliases": [
+   "Outstanding",
+   "POS",
+   "Principal Outstanding",
+   "Closing Principal",
+   "Principal Balance"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "DC-01",
+   "DC-07",
+   "CR-01",
+   "CR-04",
+   "CR-05",
+   "CR-07",
+   "CR-09",
+   "CR-10",
+   "CR-11",
+   "AC-09",
+   "RR-01",
+   "RR-03",
+   "RR-04",
+   "RR-05",
+   "RR-07",
+   "II-04",
+   "II-06",
+   "II-07",
+   "NP-11",
+   "CL-07",
+   "CL-09",
+   "CL-10",
+   "BR-05",
+   "PB-02",
+   "PB-04",
+   "EC-04",
+   "EI-05",
+   "EI-06",
+   "DT-01",
+   "DT-02",
+   "DT-05",
+   "SA-01",
+   "FN-01",
+   "RE-02",
+   "RG-01",
+   "RG-02",
+   "RG-03",
+   "RG-04",
+   "RG-05",
+   "RG-07",
+   "RG-08",
+   "DS-01",
+   "DS-02",
+   "DS-03",
+   "DS-04",
+   "DS-05"
+  ]
+ },
+ {
+  "report": "Repossession Register",
+  "column": "interest_income",
+  "type": "Amount",
+  "description": "Interest income recognised for the period.",
+  "aliases": [
+   "Interest Amt",
+   "Interest Booked",
+   "Interest Income",
+   "Income Booked"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "CR-05",
+   "RR-08",
+   "II-01",
+   "II-03",
+   "II-05",
+   "II-06",
+   "II-07",
+   "II-10",
+   "II-12",
+   "NP-06",
+   "CT-05",
+   "EI-06",
+   "DT-06",
+   "SA-01"
+  ]
+ },
+ {
+  "report": "Repossession Register",
+  "column": "closure_date",
+  "type": "Date",
+  "description": "Date loan was closed.",
+  "aliases": [
+   "Closed Date",
+   "Closure Dt",
+   "Foreclosure Date"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "CR-04",
+   "CR-11",
+   "DL-07",
+   "DL-09",
+   "II-03",
+   "II-04",
+   "NP-10",
+   "CL-05",
+   "CL-06",
+   "BR-07",
+   "CT-04",
+   "PB-02",
+   "EI-02",
+   "EI-03"
+  ]
+ },
+ {
+  "report": "Repossession Register",
+  "column": "sale_date",
+  "type": "Date",
+  "description": "Date the repossessed asset was sold.",
+  "aliases": [
+   "Sale Date",
+   "Auction Date"
+  ],
+  "required": "N",
+  "scope": "Advanced",
+  "refs": [
+   "RE-02"
+  ]
+ },
+ {
+  "report": "Repossession Register",
+  "column": "valuation_amount",
+  "type": "Amount",
+  "description": "Valuation of the repossessed asset.",
+  "aliases": [
+   "Valuation",
+   "Valuer Value",
+   "Market Value"
+  ],
+  "required": "N",
+  "scope": "Advanced",
+  "refs": [
+   "RE-02"
+  ]
+ },
+ {
+  "report": "Bank Statement",
+  "column": "bank_account_no",
+  "type": "Text",
+  "description": "Bank account number of customer or beneficiary.",
+  "aliases": [
+   "Bank A/c",
+   "Account Number",
+   "Beneficiary A/c"
+  ],
+  "required": "Key",
+  "scope": "Both",
+  "refs": [
+   "RR-10",
+   "BR-01",
+   "BR-02",
+   "FN-01",
+   "FN-03",
+   "FN-04",
+   "FN-05",
+   "IP-05"
+  ]
+ },
+ {
+  "report": "Bank Statement",
+  "column": "txn_date",
+  "type": "Date",
+  "description": "Transaction date in bank statement.",
+  "aliases": [
+   "Transaction Date",
+   "Txn Date",
+   "Tran Date"
+  ],
+  "required": "Key",
+  "scope": "Basic",
+  "refs": [
+   "RR-09",
+   "RR-11"
+  ]
+ },
+ {
+  "report": "Bank Statement",
+  "column": "utr_no",
+  "type": "Text",
+  "description": "Bank reference (UTR / cheque / transaction) number.",
+  "aliases": [
+   "UTR",
+   "Ref No",
+   "Transaction Ref",
+   "Cheque No",
+   "RRN"
+  ],
+  "required": "Key",
+  "scope": "Both",
+  "refs": [
+   "RR-09",
+   "CL-02",
+   "FN-05"
+  ]
+ },
+ {
+  "report": "Bank Statement",
+  "column": "debit_amount",
+  "type": "Amount",
+  "description": "Debit amount in bank statement.",
+  "aliases": [
+   "Debit",
+   "Withdrawal",
+   "Dr Amount"
+  ],
+  "required": "Y",
+  "scope": "Both",
+  "refs": [
+   "RR-09",
+   "DT-03"
+  ]
+ },
+ {
+  "report": "Bank Statement",
+  "column": "credit_amount",
+  "type": "Amount",
+  "description": "Credit amount in bank statement.",
+  "aliases": [
+   "Credit",
+   "Deposit",
+   "Cr Amount",
+   "Bank Credit"
+  ],
+  "required": "Y",
+  "scope": "Both",
+  "refs": [
+   "RR-11",
+   "SA-04"
+  ]
+ },
+ {
+  "report": "Bank Statement",
+  "column": "narration",
+  "type": "Text",
+  "description": "Narration / description of the entry.",
+  "aliases": [
+   "Description",
+   "Particulars",
+   "Remarks"
+  ],
+  "required": "Y",
+  "scope": "Basic",
+  "refs": [
+   "RR-09"
+  ]
+ },
+ {
+  "report": "Bank Statement",
+  "column": "value_date",
+  "type": "Date",
+  "description": "Value date of transaction.",
+  "aliases": [
+   "Value Dt",
+   "Effective Date"
+  ],
+  "required": "N",
+  "scope": "Basic",
+  "refs": [
+   "CT-08"
+  ]
+ },
+ {
+  "report": "Bank Statement",
+  "column": "lan",
+  "type": "Text",
+  "description": "Unique loan account number. Primary key linking all reports.",
+  "aliases": [
+   "Loan Account No",
+   "Loan No",
+   "Account No",
+   "Agreement No",
+   "Contract No",
+   "Loan ID",
+   "LAN"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "DC-01",
+   "DC-02",
+   "DC-03",
+   "DC-05",
+   "DC-06",
+   "DC-10",
+   "DC-11",
+   "CR-01",
+   "CR-02",
+   "CR-03",
+   "CR-04",
+   "CR-05",
+   "CR-06",
+   "CR-07",
+   "CR-08",
+   "CR-09",
+   "CR-10",
+   "CR-11",
+   "DL-08",
+   "AC-02",
+   "AC-03",
+   "RR-09",
+   "RR-10",
+   "CL-01",
+   "CL-02",
+   "BR-10",
+   "PB-01",
+   "PB-02",
+   "PB-03",
+   "EC-01",
+   "EC-02",
+   "EC-03",
+   "EC-04",
+   "EC-05",
+   "EC-06",
+   "EC-10",
+   "EI-01",
+   "EI-02",
+   "EI-03",
+   "EI-04",
+   "EI-05",
+   "EI-06",
+   "EI-07",
+   "DT-01",
+   "DT-03",
+   "DT-04",
+   "DT-05",
+   "DT-06",
+   "SA-03",
+   "FN-03",
+   "FN-04",
+   "FN-05",
+   "IP-01",
+   "IP-03",
+   "RE-01",
+   "RE-02",
+   "RE-03",
+   "RE-04",
+   "RE-05",
+   "RG-03",
+   "RG-08",
+   "DS-01",
+   "DS-03",
+   "DS-05"
+  ]
+ },
+ {
+  "report": "GL/TB",
+  "column": "gl_code",
+  "type": "Code",
+  "description": "General ledger account code.",
+  "aliases": [
+   "GL",
+   "GL Account",
+   "Account Code"
+  ],
+  "required": "Key",
+  "scope": "Basic",
+  "refs": [
+   "DC-08",
+   "II-12"
+  ]
+ },
+ {
+  "report": "GL/TB",
+  "column": "as_on_date",
+  "type": "Date",
+  "description": "Reporting date of the snapshot.",
+  "aliases": [
+   "Report Date",
+   "As On Date",
+   "Month End",
+   "Period End"
+  ],
+  "required": "Key",
+  "scope": "Both",
+  "refs": [
+   "DC-09",
+   "DL-06",
+   "PB-01",
+   "PB-02",
+   "EC-02",
+   "EC-06",
+   "EC-10",
+   "SA-01",
+   "SA-03",
+   "RE-01",
+   "RG-02",
+   "DS-01",
+   "DS-02"
+  ]
+ },
+ {
+  "report": "GL/TB",
+  "column": "gl_description",
+  "type": "Text",
+  "description": "GL account name.",
+  "aliases": [
+   "GL Name",
+   "Account Name"
+  ],
+  "required": "Y",
+  "scope": "Basic",
+  "refs": [
+   "RR-05"
+  ]
+ },
+ {
+  "report": "GL/TB",
+  "column": "gl_balance",
+  "type": "Amount",
+  "description": "GL closing balance (Dr +ve, Cr -ve).",
+  "aliases": [
+   "TB Balance",
+   "GL Closing Balance",
+   "Ledger Balance"
+  ],
+  "required": "Y",
+  "scope": "Both",
+  "refs": [
+   "AC-08",
+   "RR-08",
+   "II-11",
+   "EI-02",
+   "EI-07",
+   "SA-02"
+  ]
+ },
+ {
+  "report": "GL/TB",
+  "column": "product_code",
+  "type": "Code",
+  "description": "Product code (e.g. TWL, PL, MSME).",
+  "aliases": [
+   "Product",
+   "Product Type",
+   "Scheme Type"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "DC-02",
+   "DC-08",
+   "CR-08",
+   "AC-06",
+   "AC-07",
+   "II-10",
+   "II-12",
+   "PB-01",
+   "PB-04",
+   "PB-06",
+   "EC-01",
+   "EC-02",
+   "EC-08",
+   "SA-01",
+   "RE-04",
+   "RG-05",
+   "RG-06",
+   "DS-04"
+  ]
+ },
+ {
+  "report": "GL/TB",
+  "column": "debit_total",
+  "type": "Amount",
+  "description": "Total debits in the period.",
+  "aliases": [
+   "Period Debits",
+   "Total Debit"
+  ],
+  "required": "N",
+  "scope": "Basic",
+  "refs": [
+   "RR-05"
+  ]
+ },
+ {
+  "report": "GL/TB",
+  "column": "credit_total",
+  "type": "Amount",
+  "description": "Total credits in the period.",
+  "aliases": [
+   "Period Credits",
+   "Total Credit"
+  ],
+  "required": "N",
+  "scope": "Basic",
+  "refs": [
+   "RR-05"
+  ]
+ },
+ {
+  "report": "GL/TB",
+  "column": "dealer_payable_amount",
+  "type": "Amount",
+  "description": "Amount payable to dealer.",
+  "aliases": [
+   "Dealer Payout",
+   "Dealer Payable"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "RR-12",
+   "EI-07"
+  ]
+ },
+ {
+  "report": "GL/TB",
+  "column": "gst_amount",
+  "type": "Amount",
+  "description": "GST collected / payable.",
+  "aliases": [
+   "GST"
+  ],
+  "required": "N",
+  "scope": "Basic",
+  "refs": [
+   "RR-12"
+  ]
+ },
+ {
+  "report": "GL/TB",
+  "column": "suspense_amount",
+  "type": "Amount",
+  "description": "Unapplied receipts held in suspense.",
+  "aliases": [
+   "Suspense",
+   "Unapplied Receipts"
+  ],
+  "required": "N",
+  "scope": "Basic",
+  "refs": [
+   "RR-11"
+  ]
+ },
+ {
+  "report": "GL Journals / Transaction Log",
+  "column": "voucher_no",
+  "type": "Text",
+  "description": "Journal / voucher number.",
+  "aliases": [
+   "Voucher No",
+   "JV No",
+   "Entry No",
+   "Document No"
+  ],
+  "required": "Key",
+  "scope": "Basic",
+  "refs": [
+   "CT-08"
+  ]
+ },
+ {
+  "report": "GL Journals / Transaction Log",
+  "column": "entry_date",
+  "type": "Date",
+  "description": "Date and time the entry was posted in the system.",
+  "aliases": [
+   "Posting Date",
+   "Entry Dt",
+   "Created Date"
+  ],
+  "required": "Y",
+  "scope": "Both",
+  "refs": [
+   "BR-09",
+   "CT-08",
+   "IP-04"
+  ]
+ },
+ {
+  "report": "GL Journals / Transaction Log",
+  "column": "value_date",
+  "type": "Date",
+  "description": "Value date of transaction.",
+  "aliases": [
+   "Value Dt",
+   "Effective Date"
+  ],
+  "required": "Y",
+  "scope": "Basic",
+  "refs": [
+   "CT-08"
+  ]
+ },
+ {
+  "report": "GL Journals / Transaction Log",
+  "column": "transaction_type",
+  "type": "Code",
+  "description": "Type of transaction / journal.",
+  "aliases": [
+   "Txn Type",
+   "Entry Type",
+   "Voucher Type"
+  ],
+  "required": "Y",
+  "scope": "Both",
+  "refs": [
+   "BR-09",
+   "CT-08",
+   "IP-04"
+  ]
+ },
+ {
+  "report": "GL Journals / Transaction Log",
+  "column": "transaction_amount",
+  "type": "Amount",
+  "description": "Amount of the transaction / journal.",
+  "aliases": [
+   "Amount",
+   "Txn Amount"
+  ],
+  "required": "Y",
+  "scope": "Both",
+  "refs": [
+   "BR-09",
+   "CT-08",
+   "IP-04"
+  ]
+ },
+ {
+  "report": "GL Journals / Transaction Log",
+  "column": "maker_id",
+  "type": "Text",
+  "description": "User who created / changed the entry (maker).",
+  "aliases": [
+   "User",
+   "Created By",
+   "Maker",
+   "Posted By",
+   "Changed By",
+   "Modified By"
+  ],
+  "required": "Y",
+  "scope": "Both",
+  "refs": [
+   "DC-11",
+   "BR-09",
+   "CT-08",
+   "IP-01",
+   "IP-03",
+   "IP-04"
+  ]
+ },
+ {
+  "report": "GL Journals / Transaction Log",
+  "column": "gl_code",
+  "type": "Code",
+  "description": "General ledger account code.",
+  "aliases": [
+   "GL",
+   "GL Account",
+   "Account Code"
+  ],
+  "required": "Y",
+  "scope": "Basic",
+  "refs": [
+   "DC-08",
+   "II-12"
+  ]
+ },
+ {
+  "report": "GL Journals / Transaction Log",
+  "column": "lan",
+  "type": "Text",
+  "description": "Unique loan account number. Primary key linking all reports.",
+  "aliases": [
+   "Loan Account No",
+   "Loan No",
+   "Account No",
+   "Agreement No",
+   "Contract No",
+   "Loan ID",
+   "LAN"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "DC-01",
+   "DC-02",
+   "DC-03",
+   "DC-05",
+   "DC-06",
+   "DC-10",
+   "DC-11",
+   "CR-01",
+   "CR-02",
+   "CR-03",
+   "CR-04",
+   "CR-05",
+   "CR-06",
+   "CR-07",
+   "CR-08",
+   "CR-09",
+   "CR-10",
+   "CR-11",
+   "DL-08",
+   "AC-02",
+   "AC-03",
+   "RR-09",
+   "RR-10",
+   "CL-01",
+   "CL-02",
+   "BR-10",
+   "PB-01",
+   "PB-02",
+   "PB-03",
+   "EC-01",
+   "EC-02",
+   "EC-03",
+   "EC-04",
+   "EC-05",
+   "EC-06",
+   "EC-10",
+   "EI-01",
+   "EI-02",
+   "EI-03",
+   "EI-04",
+   "EI-05",
+   "EI-06",
+   "EI-07",
+   "DT-01",
+   "DT-03",
+   "DT-04",
+   "DT-05",
+   "DT-06",
+   "SA-03",
+   "FN-03",
+   "FN-04",
+   "FN-05",
+   "IP-01",
+   "IP-03",
+   "RE-01",
+   "RE-02",
+   "RE-03",
+   "RE-04",
+   "RE-05",
+   "RG-03",
+   "RG-08",
+   "DS-01",
+   "DS-03",
+   "DS-05"
+  ]
+ },
+ {
+  "report": "GL Journals / Transaction Log",
+  "column": "checker_id",
+  "type": "Text",
+  "description": "User who approved the entry (checker).",
+  "aliases": [
+   "Checker",
+   "Approved By",
+   "Authorised By",
+   "Authoriser"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "BR-09",
+   "IP-03"
+  ]
+ },
+ {
+  "report": "GL Journals / Transaction Log",
+  "column": "narration",
+  "type": "Text",
+  "description": "Narration / description of the entry.",
+  "aliases": [
+   "Description",
+   "Particulars",
+   "Remarks"
+  ],
+  "required": "N",
+  "scope": "Basic",
+  "refs": [
+   "RR-09"
+  ]
+ },
+ {
+  "report": "Audit Trail / Change Log",
+  "column": "lan",
+  "type": "Text",
+  "description": "Unique loan account number. Primary key linking all reports.",
+  "aliases": [
+   "Loan Account No",
+   "Loan No",
+   "Account No",
+   "Agreement No",
+   "Contract No",
+   "Loan ID",
+   "LAN"
+  ],
+  "required": "Key",
+  "scope": "Both",
+  "refs": [
+   "DC-01",
+   "DC-02",
+   "DC-03",
+   "DC-05",
+   "DC-06",
+   "DC-10",
+   "DC-11",
+   "CR-01",
+   "CR-02",
+   "CR-03",
+   "CR-04",
+   "CR-05",
+   "CR-06",
+   "CR-07",
+   "CR-08",
+   "CR-09",
+   "CR-10",
+   "CR-11",
+   "DL-08",
+   "AC-02",
+   "AC-03",
+   "RR-09",
+   "RR-10",
+   "CL-01",
+   "CL-02",
+   "BR-10",
+   "PB-01",
+   "PB-02",
+   "PB-03",
+   "EC-01",
+   "EC-02",
+   "EC-03",
+   "EC-04",
+   "EC-05",
+   "EC-06",
+   "EC-10",
+   "EI-01",
+   "EI-02",
+   "EI-03",
+   "EI-04",
+   "EI-05",
+   "EI-06",
+   "EI-07",
+   "DT-01",
+   "DT-03",
+   "DT-04",
+   "DT-05",
+   "DT-06",
+   "SA-03",
+   "FN-03",
+   "FN-04",
+   "FN-05",
+   "IP-01",
+   "IP-03",
+   "RE-01",
+   "RE-02",
+   "RE-03",
+   "RE-04",
+   "RE-05",
+   "RG-03",
+   "RG-08",
+   "DS-01",
+   "DS-03",
+   "DS-05"
+  ]
+ },
+ {
+  "report": "Audit Trail / Change Log",
+  "column": "field_changed",
+  "type": "Text",
+  "description": "Name of the field changed.",
+  "aliases": [
+   "Field Name",
+   "Attribute"
+  ],
+  "required": "Key",
+  "scope": "Basic",
+  "refs": [
+   "DC-11",
+   "CL-08"
+  ]
+ },
+ {
+  "report": "Audit Trail / Change Log",
+  "column": "change_date",
+  "type": "Date",
+  "description": "Date of change.",
+  "aliases": [
+   "Change Dt",
+   "Modified Date"
+  ],
+  "required": "Key",
+  "scope": "Basic",
+  "refs": [
+   "DC-11"
+  ]
+ },
+ {
+  "report": "Audit Trail / Change Log",
+  "column": "old_value",
+  "type": "Text",
+  "description": "Value before change.",
+  "aliases": [
+   "Old Value",
+   "Previous Value"
+  ],
+  "required": "Y",
+  "scope": "Basic",
+  "refs": [
+   "DC-11",
+   "CL-08"
+  ]
+ },
+ {
+  "report": "Audit Trail / Change Log",
+  "column": "new_value",
+  "type": "Text",
+  "description": "Value after change.",
+  "aliases": [
+   "New Value",
+   "Revised Value"
+  ],
+  "required": "Y",
+  "scope": "Basic",
+  "refs": [
+   "DC-11",
+   "CL-08"
+  ]
+ },
+ {
+  "report": "Audit Trail / Change Log",
+  "column": "maker_id",
+  "type": "Text",
+  "description": "User who created / changed the entry (maker).",
+  "aliases": [
+   "User",
+   "Created By",
+   "Maker",
+   "Posted By",
+   "Changed By",
+   "Modified By"
+  ],
+  "required": "Y",
+  "scope": "Both",
+  "refs": [
+   "DC-11",
+   "BR-09",
+   "CT-08",
+   "IP-01",
+   "IP-03",
+   "IP-04"
+  ]
+ },
+ {
+  "report": "Audit Trail / Change Log",
+  "column": "checker_id",
+  "type": "Text",
+  "description": "User who approved the entry (checker).",
+  "aliases": [
+   "Checker",
+   "Approved By",
+   "Authorised By",
+   "Authoriser"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "BR-09",
+   "IP-03"
+  ]
+ },
+ {
+  "report": "Product Master / Rate Grid",
+  "column": "product_code",
+  "type": "Code",
+  "description": "Product code (e.g. TWL, PL, MSME).",
+  "aliases": [
+   "Product",
+   "Product Type",
+   "Scheme Type"
+  ],
+  "required": "Key",
+  "scope": "Both",
+  "refs": [
+   "DC-02",
+   "DC-08",
+   "CR-08",
+   "AC-06",
+   "AC-07",
+   "II-10",
+   "II-12",
+   "PB-01",
+   "PB-04",
+   "PB-06",
+   "EC-01",
+   "EC-02",
+   "EC-08",
+   "SA-01",
+   "RE-04",
+   "RG-05",
+   "RG-06",
+   "DS-04"
+  ]
+ },
+ {
+  "report": "Product Master / Rate Grid",
+  "column": "min_roi_pct",
+  "type": "Rate",
+  "description": "Minimum ROI in rate grid.",
+  "aliases": [
+   "Min Rate"
+  ],
+  "required": "Y",
+  "scope": "Basic",
+  "refs": [
+   "AC-06"
+  ]
+ },
+ {
+  "report": "Product Master / Rate Grid",
+  "column": "max_roi_pct",
+  "type": "Rate",
+  "description": "Maximum ROI in rate grid.",
+  "aliases": [
+   "Max Rate",
+   "Rate Cap"
+  ],
+  "required": "Y",
+  "scope": "Basic",
+  "refs": [
+   "AC-06"
+  ]
+ },
+ {
+  "report": "Product Master / Rate Grid",
+  "column": "min_tenure_months",
+  "type": "Integer",
+  "description": "Minimum tenure allowed for product.",
+  "aliases": [
+   "Min Tenure"
+  ],
+  "required": "Y",
+  "scope": "Basic",
+  "refs": [
+   "AC-07"
+  ]
+ },
+ {
+  "report": "Product Master / Rate Grid",
+  "column": "max_tenure_months",
+  "type": "Integer",
+  "description": "Maximum tenure allowed for product.",
+  "aliases": [
+   "Max Tenure"
+  ],
+  "required": "Y",
+  "scope": "Basic",
+  "refs": [
+   "AC-07"
+  ]
+ },
+ {
+  "report": "Product Master / Rate Grid",
+  "column": "max_ltv_pct",
+  "type": "Rate",
+  "description": "Maximum LTV allowed for product (%).",
+  "aliases": [
+   "LTV Cap",
+   "Max LTV"
+  ],
+  "required": "Y",
+  "scope": "Basic",
+  "refs": [
+   "AC-04"
+  ]
+ },
+ {
+  "report": "Product Master / Rate Grid",
+  "column": "processing_fee_pct",
+  "type": "Rate",
+  "description": "Policy processing fee (%).",
+  "aliases": [
+   "PF %",
+   "Fee Rate"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "AC-08",
+   "SA-02"
+  ]
+ },
+ {
+  "report": "Product Master / Rate Grid",
+  "column": "scheme_code",
+  "type": "Code",
+  "description": "Scheme code within the product.",
+  "aliases": [
+   "Scheme",
+   "Scheme Name"
+  ],
+  "required": "N",
+  "scope": "Basic",
+  "refs": [
+   "DC-08"
+  ]
+ },
+ {
+  "report": "Product Master / Rate Grid",
+  "column": "product_launch_date",
+  "type": "Date",
+  "description": "Date the product was launched.",
+  "aliases": [
+   "Launch Date",
+   "Product Start Date"
+  ],
+  "required": "N",
+  "scope": "Basic",
+  "refs": [
+   "DL-06"
+  ]
+ },
+ {
+  "report": "Product Master / Rate Grid",
+  "column": "min_age_years",
+  "type": "Integer",
+  "description": "Minimum borrower age at sanction.",
+  "aliases": [
+   "Min Age"
+  ],
+  "required": "N",
+  "scope": "Basic",
+  "refs": [
+   "DL-12"
+  ]
+ },
+ {
+  "report": "Product Master / Rate Grid",
+  "column": "max_age_at_maturity_years",
+  "type": "Integer",
+  "description": "Maximum borrower age at maturity.",
+  "aliases": [
+   "Max Age",
+   "Exit Age"
+  ],
+  "required": "N",
+  "scope": "Basic",
+  "refs": [
+   "DL-12"
+  ]
+ },
+ {
+  "report": "Product Master / Rate Grid",
+  "column": "bureau_cutoff_score",
+  "type": "Integer",
+  "description": "Minimum bureau score in credit policy.",
+  "aliases": [
+   "Score Cut-off",
+   "Min CIBIL"
+  ],
+  "required": "N",
+  "scope": "Basic",
+  "refs": [
+   "BR-08"
+  ]
+ },
+ {
+  "report": "Product Master / Rate Grid",
+  "column": "max_foir_pct",
+  "type": "Rate",
+  "description": "Maximum FOIR in credit policy (%).",
+  "aliases": [
+   "FOIR Cap",
+   "Max FOIR"
+  ],
+  "required": "N",
+  "scope": "Basic",
+  "refs": [
+   "BR-08"
+  ]
+ },
+ {
+  "report": "Product Master / Rate Grid",
+  "column": "max_first_emi_gap_days",
+  "type": "Integer",
+  "description": "Maximum days from disbursement to first EMI in policy.",
+  "aliases": [
+   "Broken Period Limit",
+   "First EMI Gap"
+  ],
+  "required": "N",
+  "scope": "Basic",
+  "refs": [
+   "DL-03"
+  ]
+ },
+ {
+  "report": "Authority Matrix",
+  "column": "approval_level",
+  "type": "Code",
+  "description": "Approval level / authority tier of sanction.",
+  "aliases": [
+   "Authority Level",
+   "Approval Tier",
+   "Sanction Level"
+  ],
+  "required": "Key",
+  "scope": "Basic",
+  "refs": [
+   "AC-10"
+  ]
+ },
+ {
+  "report": "Authority Matrix",
+  "column": "max_sanction_amount",
+  "type": "Amount",
+  "description": "Maximum sanction limit of the approval level.",
+  "aliases": [
+   "Authority Limit",
+   "Delegation Limit"
+  ],
+  "required": "Y",
+  "scope": "Both",
+  "refs": [
+   "AC-11",
+   "IP-02"
+  ]
+ },
+ {
+  "report": "Authority Matrix",
+  "column": "product_code",
+  "type": "Code",
+  "description": "Product code (e.g. TWL, PL, MSME).",
+  "aliases": [
+   "Product",
+   "Product Type",
+   "Scheme Type"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "DC-02",
+   "DC-08",
+   "CR-08",
+   "AC-06",
+   "AC-07",
+   "II-10",
+   "II-12",
+   "PB-01",
+   "PB-04",
+   "PB-06",
+   "EC-01",
+   "EC-02",
+   "EC-08",
+   "SA-01",
+   "RE-04",
+   "RG-05",
+   "RG-06",
+   "DS-04"
+  ]
+ },
+ {
+  "report": "Rate Reset Log",
+  "column": "lan",
+  "type": "Text",
+  "description": "Unique loan account number. Primary key linking all reports.",
+  "aliases": [
+   "Loan Account No",
+   "Loan No",
+   "Account No",
+   "Agreement No",
+   "Contract No",
+   "Loan ID",
+   "LAN"
+  ],
+  "required": "Key",
+  "scope": "Both",
+  "refs": [
+   "DC-01",
+   "DC-02",
+   "DC-03",
+   "DC-05",
+   "DC-06",
+   "DC-10",
+   "DC-11",
+   "CR-01",
+   "CR-02",
+   "CR-03",
+   "CR-04",
+   "CR-05",
+   "CR-06",
+   "CR-07",
+   "CR-08",
+   "CR-09",
+   "CR-10",
+   "CR-11",
+   "DL-08",
+   "AC-02",
+   "AC-03",
+   "RR-09",
+   "RR-10",
+   "CL-01",
+   "CL-02",
+   "BR-10",
+   "PB-01",
+   "PB-02",
+   "PB-03",
+   "EC-01",
+   "EC-02",
+   "EC-03",
+   "EC-04",
+   "EC-05",
+   "EC-06",
+   "EC-10",
+   "EI-01",
+   "EI-02",
+   "EI-03",
+   "EI-04",
+   "EI-05",
+   "EI-06",
+   "EI-07",
+   "DT-01",
+   "DT-03",
+   "DT-04",
+   "DT-05",
+   "DT-06",
+   "SA-03",
+   "FN-03",
+   "FN-04",
+   "FN-05",
+   "IP-01",
+   "IP-03",
+   "RE-01",
+   "RE-02",
+   "RE-03",
+   "RE-04",
+   "RE-05",
+   "RG-03",
+   "RG-08",
+   "DS-01",
+   "DS-03",
+   "DS-05"
+  ]
+ },
+ {
+  "report": "Rate Reset Log",
+  "column": "reset_date",
+  "type": "Date",
+  "description": "Date of rate reset.",
+  "aliases": [
+   "Reset Dt",
+   "Rate Change Date"
+  ],
+  "required": "Key",
+  "scope": "Both",
+  "refs": [
+   "AC-12",
+   "EI-04"
+  ]
+ },
+ {
+  "report": "Rate Reset Log",
+  "column": "benchmark_pct",
+  "type": "Rate",
+  "description": "Benchmark rate applied at reset (e.g. EBLR, MCLR).",
+  "aliases": [
+   "Benchmark",
+   "EBLR",
+   "Base Rate"
+  ],
+  "required": "Y",
+  "scope": "Basic",
+  "refs": [
+   "AC-12"
+  ]
+ },
+ {
+  "report": "Rate Reset Log",
+  "column": "spread_pct",
+  "type": "Rate",
+  "description": "Spread over benchmark.",
+  "aliases": [
+   "Spread",
+   "Margin"
+  ],
+  "required": "Y",
+  "scope": "Basic",
+  "refs": [
+   "AC-12"
+  ]
+ },
+ {
+  "report": "Rate Reset Log",
+  "column": "roi_before_pct",
+  "type": "Rate",
+  "description": "ROI before reset.",
+  "aliases": [
+   "Old ROI"
+  ],
+  "required": "Y",
+  "scope": "Basic",
+  "refs": [
+   "AC-12"
+  ]
+ },
+ {
+  "report": "Rate Reset Log",
+  "column": "roi_after_pct",
+  "type": "Rate",
+  "description": "ROI after reset.",
+  "aliases": [
+   "New ROI"
+  ],
+  "required": "Y",
+  "scope": "Both",
+  "refs": [
+   "AC-12",
+   "EI-04"
+  ]
+ },
+ {
+  "report": "KFS",
+  "column": "lan",
+  "type": "Text",
+  "description": "Unique loan account number. Primary key linking all reports.",
+  "aliases": [
+   "Loan Account No",
+   "Loan No",
+   "Account No",
+   "Agreement No",
+   "Contract No",
+   "Loan ID",
+   "LAN"
+  ],
+  "required": "Key",
+  "scope": "Both",
+  "refs": [
+   "DC-01",
+   "DC-02",
+   "DC-03",
+   "DC-05",
+   "DC-06",
+   "DC-10",
+   "DC-11",
+   "CR-01",
+   "CR-02",
+   "CR-03",
+   "CR-04",
+   "CR-05",
+   "CR-06",
+   "CR-07",
+   "CR-08",
+   "CR-09",
+   "CR-10",
+   "CR-11",
+   "DL-08",
+   "AC-02",
+   "AC-03",
+   "RR-09",
+   "RR-10",
+   "CL-01",
+   "CL-02",
+   "BR-10",
+   "PB-01",
+   "PB-02",
+   "PB-03",
+   "EC-01",
+   "EC-02",
+   "EC-03",
+   "EC-04",
+   "EC-05",
+   "EC-06",
+   "EC-10",
+   "EI-01",
+   "EI-02",
+   "EI-03",
+   "EI-04",
+   "EI-05",
+   "EI-06",
+   "EI-07",
+   "DT-01",
+   "DT-03",
+   "DT-04",
+   "DT-05",
+   "DT-06",
+   "SA-03",
+   "FN-03",
+   "FN-04",
+   "FN-05",
+   "IP-01",
+   "IP-03",
+   "RE-01",
+   "RE-02",
+   "RE-03",
+   "RE-04",
+   "RE-05",
+   "RG-03",
+   "RG-08",
+   "DS-01",
+   "DS-03",
+   "DS-05"
+  ]
+ },
+ {
+  "report": "KFS",
+  "column": "kfs_apr_pct",
+  "type": "Rate",
+  "description": "APR disclosed in Key Fact Statement.",
+  "aliases": [
+   "APR",
+   "KFS APR"
+  ],
+  "required": "Y",
+  "scope": "Basic",
+  "refs": [
+   "AC-13"
+  ]
+ },
+ {
+  "report": "KFS",
+  "column": "processing_fee",
+  "type": "Amount",
+  "description": "Processing fee collected at disbursement.",
+  "aliases": [
+   "Proc Fee",
+   "PF",
+   "Processing Charges"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "AC-01",
+   "AC-08",
+   "AC-13",
+   "EI-01",
+   "EI-02"
+  ]
+ },
+ {
+  "report": "KFS",
+  "column": "insurance_amount",
+  "type": "Amount",
+  "description": "Insurance premium collected at disbursement.",
+  "aliases": [
+   "Insurance",
+   "Insurance Premium",
+   "Premium Collected",
+   "Premium"
+  ],
+  "required": "N",
+  "scope": "Basic",
+  "refs": [
+   "AC-01",
+   "RR-12"
+  ]
+ },
+ {
+  "report": "KFS",
+  "column": "other_charges",
+  "type": "Amount",
+  "description": "Other charges deducted at disbursement (documentation, stamp duty).",
+  "aliases": [
+   "Documentation Charges",
+   "Charges",
+   "Other Fees"
+  ],
+  "required": "N",
+  "scope": "Basic",
+  "refs": [
+   "AC-01",
+   "AC-13"
+  ]
+ },
+ {
+  "report": "KFS",
+  "column": "kfs_date",
+  "type": "Date",
+  "description": "Date KFS was issued to the borrower.",
+  "aliases": [
+   "KFS Issue Date"
+  ],
+  "required": "N",
+  "scope": "Basic",
+  "refs": [
+   "AC-13"
+  ]
+ },
+ {
+  "report": "Penny-check Report",
+  "column": "lan",
+  "type": "Text",
+  "description": "Unique loan account number. Primary key linking all reports.",
+  "aliases": [
+   "Loan Account No",
+   "Loan No",
+   "Account No",
+   "Agreement No",
+   "Contract No",
+   "Loan ID",
+   "LAN"
+  ],
+  "required": "Key",
+  "scope": "Both",
+  "refs": [
+   "DC-01",
+   "DC-02",
+   "DC-03",
+   "DC-05",
+   "DC-06",
+   "DC-10",
+   "DC-11",
+   "CR-01",
+   "CR-02",
+   "CR-03",
+   "CR-04",
+   "CR-05",
+   "CR-06",
+   "CR-07",
+   "CR-08",
+   "CR-09",
+   "CR-10",
+   "CR-11",
+   "DL-08",
+   "AC-02",
+   "AC-03",
+   "RR-09",
+   "RR-10",
+   "CL-01",
+   "CL-02",
+   "BR-10",
+   "PB-01",
+   "PB-02",
+   "PB-03",
+   "EC-01",
+   "EC-02",
+   "EC-03",
+   "EC-04",
+   "EC-05",
+   "EC-06",
+   "EC-10",
+   "EI-01",
+   "EI-02",
+   "EI-03",
+   "EI-04",
+   "EI-05",
+   "EI-06",
+   "EI-07",
+   "DT-01",
+   "DT-03",
+   "DT-04",
+   "DT-05",
+   "DT-06",
+   "SA-03",
+   "FN-03",
+   "FN-04",
+   "FN-05",
+   "IP-01",
+   "IP-03",
+   "RE-01",
+   "RE-02",
+   "RE-03",
+   "RE-04",
+   "RE-05",
+   "RG-03",
+   "RG-08",
+   "DS-01",
+   "DS-03",
+   "DS-05"
+  ]
+ },
+ {
+  "report": "Penny-check Report",
+  "column": "bank_account_no",
+  "type": "Text",
+  "description": "Bank account number of customer or beneficiary.",
+  "aliases": [
+   "Bank A/c",
+   "Account Number",
+   "Beneficiary A/c"
+  ],
+  "required": "Y",
+  "scope": "Both",
+  "refs": [
+   "RR-10",
+   "BR-01",
+   "BR-02",
+   "FN-01",
+   "FN-03",
+   "FN-04",
+   "FN-05",
+   "IP-05"
+  ]
+ },
+ {
+  "report": "Penny-check Report",
+  "column": "penny_drop_status",
+  "type": "Code",
+  "description": "Result of bank account verification (Success, Failed).",
+  "aliases": [
+   "Penny Check Status",
+   "Verification Status"
+  ],
+  "required": "Y",
+  "scope": "Basic",
+  "refs": [
+   "RR-10"
+  ]
+ },
+ {
+  "report": "Penny-check Report",
+  "column": "verification_date",
+  "type": "Date",
+  "description": "Date of penny-drop verification.",
+  "aliases": [
+   "Penny Check Date"
+  ],
+  "required": "N",
+  "scope": "Basic",
+  "refs": [
+   "RR-10"
+  ]
+ },
+ {
+  "report": "Penny-check Report",
+  "column": "beneficiary_name",
+  "type": "Text",
+  "description": "Name of beneficiary account holder.",
+  "aliases": [
+   "Payee Name",
+   "Beneficiary"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "BR-01",
+   "FN-03",
+   "FN-04",
+   "IP-05"
+  ]
+ },
+ {
+  "report": "Assignment Register",
+  "column": "lan",
+  "type": "Text",
+  "description": "Unique loan account number. Primary key linking all reports.",
+  "aliases": [
+   "Loan Account No",
+   "Loan No",
+   "Account No",
+   "Agreement No",
+   "Contract No",
+   "Loan ID",
+   "LAN"
+  ],
+  "required": "Key",
+  "scope": "Both",
+  "refs": [
+   "DC-01",
+   "DC-02",
+   "DC-03",
+   "DC-05",
+   "DC-06",
+   "DC-10",
+   "DC-11",
+   "CR-01",
+   "CR-02",
+   "CR-03",
+   "CR-04",
+   "CR-05",
+   "CR-06",
+   "CR-07",
+   "CR-08",
+   "CR-09",
+   "CR-10",
+   "CR-11",
+   "DL-08",
+   "AC-02",
+   "AC-03",
+   "RR-09",
+   "RR-10",
+   "CL-01",
+   "CL-02",
+   "BR-10",
+   "PB-01",
+   "PB-02",
+   "PB-03",
+   "EC-01",
+   "EC-02",
+   "EC-03",
+   "EC-04",
+   "EC-05",
+   "EC-06",
+   "EC-10",
+   "EI-01",
+   "EI-02",
+   "EI-03",
+   "EI-04",
+   "EI-05",
+   "EI-06",
+   "EI-07",
+   "DT-01",
+   "DT-03",
+   "DT-04",
+   "DT-05",
+   "DT-06",
+   "SA-03",
+   "FN-03",
+   "FN-04",
+   "FN-05",
+   "IP-01",
+   "IP-03",
+   "RE-01",
+   "RE-02",
+   "RE-03",
+   "RE-04",
+   "RE-05",
+   "RG-03",
+   "RG-08",
+   "DS-01",
+   "DS-03",
+   "DS-05"
+  ]
+ },
+ {
+  "report": "Assignment Register",
+  "column": "assignment_date",
+  "type": "Date",
+  "description": "Date of assignment / transfer.",
+  "aliases": [
+   "Transfer Date"
+  ],
+  "required": "Key",
+  "scope": "Both",
+  "refs": [
+   "CR-10",
+   "DT-04",
+   "DT-05"
+  ]
+ },
+ {
+  "report": "Assignment Register",
+  "column": "assignment_type",
+  "type": "Code",
+  "description": "Assignment, securitisation or co-lending.",
+  "aliases": [
+   "Transfer Type",
+   "Deal Type"
+  ],
+  "required": "Y",
+  "scope": "Both",
+  "refs": [
+   "CR-10",
+   "DT-01"
+  ]
+ },
+ {
+  "report": "Assignment Register",
+  "column": "retained_pct",
+  "type": "Rate",
+  "description": "Share retained on book (%).",
+  "aliases": [
+   "MRR",
+   "Retained Share"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "CR-10",
+   "DT-01",
+   "DT-04"
+  ]
+ },
+ {
+  "report": "Assignment Register",
+  "column": "outstanding_principal",
+  "type": "Amount",
+  "description": "Principal outstanding as at as_on_date.",
+  "aliases": [
+   "Outstanding",
+   "POS",
+   "Principal Outstanding",
+   "Closing Principal",
+   "Principal Balance"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "DC-01",
+   "DC-07",
+   "CR-01",
+   "CR-04",
+   "CR-05",
+   "CR-07",
+   "CR-09",
+   "CR-10",
+   "CR-11",
+   "AC-09",
+   "RR-01",
+   "RR-03",
+   "RR-04",
+   "RR-05",
+   "RR-07",
+   "II-04",
+   "II-06",
+   "II-07",
+   "NP-11",
+   "CL-07",
+   "CL-09",
+   "CL-10",
+   "BR-05",
+   "PB-02",
+   "PB-04",
+   "EC-04",
+   "EI-05",
+   "EI-06",
+   "DT-01",
+   "DT-02",
+   "DT-05",
+   "SA-01",
+   "FN-01",
+   "RE-02",
+   "RG-01",
+   "RG-02",
+   "RG-03",
+   "RG-04",
+   "RG-05",
+   "RG-07",
+   "RG-08",
+   "DS-01",
+   "DS-02",
+   "DS-03",
+   "DS-04",
+   "DS-05"
+  ]
+ },
+ {
+  "report": "Assignment Register",
+  "column": "pool_id",
+  "type": "Text",
+  "description": "Assignment / securitisation pool ID.",
+  "aliases": [
+   "Pool ID",
+   "Deal ID",
+   "Transaction ID"
+  ],
+  "required": "N",
+  "scope": "Advanced",
+  "refs": [
+   "DT-01",
+   "DT-02",
+   "DT-03"
+  ]
+ },
+ {
+  "report": "Assignment Register",
+  "column": "credit_enhancement_amount",
+  "type": "Amount",
+  "description": "Cash collateral / first-loss support provided.",
+  "aliases": [
+   "Credit Enhancement",
+   "Cash Collateral",
+   "FLDG"
+  ],
+  "required": "N",
+  "scope": "Advanced",
+  "refs": [
+   "DT-01"
+  ]
+ },
+ {
+  "report": "Assignment Register",
+  "column": "investor_yield_pct",
+  "type": "Rate",
+  "description": "Yield payable to investor / assignee.",
+  "aliases": [
+   "Investor Yield",
+   "Assignee Yield",
+   "PTC Yield"
+  ],
+  "required": "N",
+  "scope": "Advanced",
+  "refs": [
+   "DT-02"
+  ]
+ },
+ {
+  "report": "Assignment Register",
+  "column": "servicing_fee_pct",
+  "type": "Rate",
+  "description": "Servicing fee retained.",
+  "aliases": [
+   "Servicing Fee",
+   "Servicer Fee"
+  ],
+  "required": "N",
+  "scope": "Advanced",
+  "refs": [
+   "DT-02"
+  ]
+ },
+ {
+  "report": "Assignment Register",
+  "column": "investor_share_pct",
+  "type": "Rate",
+  "description": "Investor share of pool collections.",
+  "aliases": [
+   "Investor Share",
+   "Assignee Share"
+  ],
+  "required": "N",
+  "scope": "Advanced",
+  "refs": [
+   "DT-03"
+  ]
+ },
+ {
+  "report": "Assignment Register",
+  "column": "partner_share_pct",
+  "type": "Rate",
+  "description": "Co-lending partner share.",
+  "aliases": [
+   "Partner Share",
+   "Co-lender Share",
+   "Bank Share"
+  ],
+  "required": "N",
+  "scope": "Advanced",
+  "refs": [
+   "DT-06"
+  ]
+ },
+ {
+  "report": "Assignment Register",
+  "column": "eis_receivable_amount",
+  "type": "Amount",
+  "description": "Excess interest spread receivable.",
+  "aliases": [
+   "EIS Receivable",
+   "Excess Interest Spread",
+   "Interest Strip"
+  ],
+  "required": "N",
+  "scope": "Advanced",
+  "refs": [
+   "DT-02"
+  ]
+ },
+ {
+  "report": "Assignment Register",
+  "column": "sr_value_amount",
+  "type": "Amount",
+  "description": "Value of security receipts held.",
+  "aliases": [
+   "SR Value",
+   "Security Receipts"
+  ],
+  "required": "N",
+  "scope": "Advanced",
+  "refs": [
+   "DT-05"
+  ]
+ },
+ {
+  "report": "Assignment Register",
+  "column": "remittance_date",
+  "type": "Date",
+  "description": "Date amount was remitted to third party.",
+  "aliases": [
+   "Remittance Dt",
+   "Remitted On"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "RR-12",
+   "DT-03"
+  ]
+ },
+ {
+  "report": "Assignment Register",
+  "column": "customer_id",
+  "type": "Text",
+  "description": "Unique customer / borrower ID.",
+  "aliases": [
+   "Cust ID",
+   "CIF",
+   "UCIC",
+   "Customer No",
+   "Borrower ID"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "DC-02",
+   "DC-04",
+   "CR-08",
+   "NP-05",
+   "NP-10",
+   "CL-03",
+   "BR-05",
+   "EC-05",
+   "DT-05",
+   "FN-01",
+   "FN-02",
+   "IP-05",
+   "RG-01",
+   "RG-04",
+   "RG-07",
+   "DS-04"
+  ]
+ },
+ {
+  "report": "Assignment Register",
+  "column": "sale_proceeds_amount",
+  "type": "Amount",
+  "description": "Sale proceeds of repossessed asset.",
+  "aliases": [
+   "Sale Value",
+   "Auction Proceeds"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "II-05",
+   "EC-03",
+   "DT-05",
+   "RE-02"
+  ]
+ },
+ {
+  "report": "Assignment Register",
+  "column": "disbursed_amount",
+  "type": "Amount",
+  "description": "Gross principal disbursed (before deductions).",
+  "aliases": [
+   "Disbursed Amt",
+   "Loan Amount",
+   "Principal Disbursed"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "DC-01",
+   "DC-03",
+   "DC-04",
+   "DC-07",
+   "DC-10",
+   "DL-04",
+   "AC-01",
+   "AC-03",
+   "AC-04",
+   "AC-05",
+   "AC-09",
+   "AC-10",
+   "AC-13",
+   "RR-01",
+   "RR-02",
+   "RR-09",
+   "II-02",
+   "II-11",
+   "BR-06",
+   "BR-07",
+   "BR-10",
+   "CT-05",
+   "CT-06",
+   "PB-01",
+   "PB-03",
+   "PB-05",
+   "PB-06",
+   "EI-01",
+   "DT-06",
+   "SA-02",
+   "FN-05",
+   "FN-06",
+   "RG-06"
+  ]
+ },
+ {
+  "report": "Assignment Register",
+  "column": "receipt_amount",
+  "type": "Amount",
+  "description": "Amount received.",
+  "aliases": [
+   "Receipt Amt",
+   "Collection Amt",
+   "Amount Received"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "CR-06",
+   "RR-11",
+   "II-09",
+   "NP-01",
+   "NP-03",
+   "NP-07",
+   "CL-01",
+   "CL-02",
+   "CL-03",
+   "CL-04",
+   "CL-05",
+   "CL-10",
+   "CT-03",
+   "EC-03",
+   "DT-03",
+   "DT-06",
+   "SA-04",
+   "FN-04",
+   "FN-05",
+   "FN-10"
+  ]
+ },
+ {
+  "report": "Assignment Register",
+  "column": "interest_income",
+  "type": "Amount",
+  "description": "Interest income recognised for the period.",
+  "aliases": [
+   "Interest Amt",
+   "Interest Booked",
+   "Interest Income",
+   "Income Booked"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "CR-05",
+   "RR-08",
+   "II-01",
+   "II-03",
+   "II-05",
+   "II-06",
+   "II-07",
+   "II-10",
+   "II-12",
+   "NP-06",
+   "CT-05",
+   "EI-06",
+   "DT-06",
+   "SA-01"
+  ]
+ },
+ {
+  "report": "Assignment Register",
+  "column": "npa_date",
+  "type": "Date",
+  "description": "Date loan was classified NPA.",
+  "aliases": [
+   "NPA Dt",
+   "NPA Classification Date"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "DL-10",
+   "DL-11",
+   "NP-06",
+   "EC-03",
+   "DT-06",
+   "RE-05"
+  ]
+ },
+ {
+  "report": "CIC Submission File",
+  "column": "lan",
+  "type": "Text",
+  "description": "Unique loan account number. Primary key linking all reports.",
+  "aliases": [
+   "Loan Account No",
+   "Loan No",
+   "Account No",
+   "Agreement No",
+   "Contract No",
+   "Loan ID",
+   "LAN"
+  ],
+  "required": "Key",
+  "scope": "Both",
+  "refs": [
+   "DC-01",
+   "DC-02",
+   "DC-03",
+   "DC-05",
+   "DC-06",
+   "DC-10",
+   "DC-11",
+   "CR-01",
+   "CR-02",
+   "CR-03",
+   "CR-04",
+   "CR-05",
+   "CR-06",
+   "CR-07",
+   "CR-08",
+   "CR-09",
+   "CR-10",
+   "CR-11",
+   "DL-08",
+   "AC-02",
+   "AC-03",
+   "RR-09",
+   "RR-10",
+   "CL-01",
+   "CL-02",
+   "BR-10",
+   "PB-01",
+   "PB-02",
+   "PB-03",
+   "EC-01",
+   "EC-02",
+   "EC-03",
+   "EC-04",
+   "EC-05",
+   "EC-06",
+   "EC-10",
+   "EI-01",
+   "EI-02",
+   "EI-03",
+   "EI-04",
+   "EI-05",
+   "EI-06",
+   "EI-07",
+   "DT-01",
+   "DT-03",
+   "DT-04",
+   "DT-05",
+   "DT-06",
+   "SA-03",
+   "FN-03",
+   "FN-04",
+   "FN-05",
+   "IP-01",
+   "IP-03",
+   "RE-01",
+   "RE-02",
+   "RE-03",
+   "RE-04",
+   "RE-05",
+   "RG-03",
+   "RG-08",
+   "DS-01",
+   "DS-03",
+   "DS-05"
+  ]
+ },
+ {
+  "report": "CIC Submission File",
+  "column": "as_on_date",
+  "type": "Date",
+  "description": "Reporting date of the snapshot.",
+  "aliases": [
+   "Report Date",
+   "As On Date",
+   "Month End",
+   "Period End"
+  ],
+  "required": "Key",
+  "scope": "Both",
+  "refs": [
+   "DC-09",
+   "DL-06",
+   "PB-01",
+   "PB-02",
+   "EC-02",
+   "EC-06",
+   "EC-10",
+   "SA-01",
+   "SA-03",
+   "RE-01",
+   "RG-02",
+   "DS-01",
+   "DS-02"
+  ]
+ },
+ {
+  "report": "CIC Submission File",
+  "column": "reported_outstanding",
+  "type": "Amount",
+  "description": "Outstanding reported to credit bureau.",
+  "aliases": [
+   "CIC Outstanding",
+   "Reported Balance"
+  ],
+  "required": "Y",
+  "scope": "Basic",
+  "refs": [
+   "CR-11"
+  ]
+ },
+ {
+  "report": "CIC Submission File",
+  "column": "reported_dpd",
+  "type": "Integer",
+  "description": "DPD reported to credit bureau.",
+  "aliases": [
+   "CIC DPD"
+  ],
+  "required": "Y",
+  "scope": "Both",
+  "refs": [
+   "CR-11",
+   "RG-01"
+  ]
+ },
+ {
+  "report": "CIC Submission File",
+  "column": "reported_asset_class",
+  "type": "Code",
+  "description": "Asset class reported to credit bureau.",
+  "aliases": [
+   "CIC Asset Class"
+  ],
+  "required": "Y",
+  "scope": "Basic",
+  "refs": [
+   "CR-11"
+  ]
+ },
+ {
+  "report": "CIC Submission File",
+  "column": "reported_status",
+  "type": "Code",
+  "description": "Account status reported to CIC (Open, Closed, Written-off).",
+  "aliases": [
+   "CIC Status",
+   "Account Status Reported"
+  ],
+  "required": "N",
+  "scope": "Basic",
+  "refs": [
+   "CR-11"
+  ]
+ },
+ {
+  "report": "Insurer / Dealer Statements",
+  "column": "lan",
+  "type": "Text",
+  "description": "Unique loan account number. Primary key linking all reports.",
+  "aliases": [
+   "Loan Account No",
+   "Loan No",
+   "Account No",
+   "Agreement No",
+   "Contract No",
+   "Loan ID",
+   "LAN"
+  ],
+  "required": "Key",
+  "scope": "Both",
+  "refs": [
+   "DC-01",
+   "DC-02",
+   "DC-03",
+   "DC-05",
+   "DC-06",
+   "DC-10",
+   "DC-11",
+   "CR-01",
+   "CR-02",
+   "CR-03",
+   "CR-04",
+   "CR-05",
+   "CR-06",
+   "CR-07",
+   "CR-08",
+   "CR-09",
+   "CR-10",
+   "CR-11",
+   "DL-08",
+   "AC-02",
+   "AC-03",
+   "RR-09",
+   "RR-10",
+   "CL-01",
+   "CL-02",
+   "BR-10",
+   "PB-01",
+   "PB-02",
+   "PB-03",
+   "EC-01",
+   "EC-02",
+   "EC-03",
+   "EC-04",
+   "EC-05",
+   "EC-06",
+   "EC-10",
+   "EI-01",
+   "EI-02",
+   "EI-03",
+   "EI-04",
+   "EI-05",
+   "EI-06",
+   "EI-07",
+   "DT-01",
+   "DT-03",
+   "DT-04",
+   "DT-05",
+   "DT-06",
+   "SA-03",
+   "FN-03",
+   "FN-04",
+   "FN-05",
+   "IP-01",
+   "IP-03",
+   "RE-01",
+   "RE-02",
+   "RE-03",
+   "RE-04",
+   "RE-05",
+   "RG-03",
+   "RG-08",
+   "DS-01",
+   "DS-03",
+   "DS-05"
+  ]
+ },
+ {
+  "report": "Insurer / Dealer Statements",
+  "column": "insurance_amount",
+  "type": "Amount",
+  "description": "Insurance premium collected at disbursement.",
+  "aliases": [
+   "Insurance",
+   "Insurance Premium",
+   "Premium Collected",
+   "Premium"
+  ],
+  "required": "Y",
+  "scope": "Basic",
+  "refs": [
+   "AC-01",
+   "RR-12"
+  ]
+ },
+ {
+  "report": "Insurer / Dealer Statements",
+  "column": "insurance_remitted_amount",
+  "type": "Amount",
+  "description": "Insurance premium remitted to the insurer.",
+  "aliases": [
+   "Premium Remitted",
+   "Remitted Amount"
+  ],
+  "required": "Y",
+  "scope": "Basic",
+  "refs": [
+   "RR-12"
+  ]
+ },
+ {
+  "report": "Insurer / Dealer Statements",
+  "column": "remittance_date",
+  "type": "Date",
+  "description": "Date amount was remitted to third party.",
+  "aliases": [
+   "Remittance Dt",
+   "Remitted On"
+  ],
+  "required": "Y",
+  "scope": "Both",
+  "refs": [
+   "RR-12",
+   "DT-03"
+  ]
+ },
+ {
+  "report": "Insurer / Dealer Statements",
+  "column": "dealer_code",
+  "type": "Code",
+  "description": "Dealer / DSA / agent code.",
+  "aliases": [
+   "Dealer",
+   "DSA",
+   "Dealer ID",
+   "Channel Code",
+   "Agent Code"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "BR-04",
+   "BR-05",
+   "BR-06",
+   "PB-06",
+   "FN-03",
+   "FN-06",
+   "FN-08",
+   "FN-09"
+  ]
+ },
+ {
+  "report": "Insurer / Dealer Statements",
+  "column": "dealer_payable_amount",
+  "type": "Amount",
+  "description": "Amount payable to dealer.",
+  "aliases": [
+   "Dealer Payout",
+   "Dealer Payable"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "RR-12",
+   "EI-07"
+  ]
+ },
+ {
+  "report": "Insurer / Dealer Statements",
+  "column": "gst_amount",
+  "type": "Amount",
+  "description": "GST collected / payable.",
+  "aliases": [
+   "GST"
+  ],
+  "required": "N",
+  "scope": "Basic",
+  "refs": [
+   "RR-12"
+  ]
+ },
+ {
+  "report": "ECL Model",
+  "column": "stage",
+  "type": "Code",
+  "description": "Ind AS 109 stage (1, 2, 3).",
+  "aliases": [
+   "Stage",
+   "ECL Stage",
+   "Staging"
+  ],
+  "required": "Key",
+  "scope": "Both",
+  "refs": [
+   "NP-02",
+   "NP-11",
+   "NP-12",
+   "PB-03",
+   "EC-01",
+   "EC-02",
+   "EC-05",
+   "EC-06",
+   "EC-08",
+   "EC-09",
+   "EI-06",
+   "SA-03",
+   "DS-01"
+  ]
+ },
+ {
+  "report": "ECL Model",
+  "column": "product_code",
+  "type": "Code",
+  "description": "Product code (e.g. TWL, PL, MSME).",
+  "aliases": [
+   "Product",
+   "Product Type",
+   "Scheme Type"
+  ],
+  "required": "Key",
+  "scope": "Both",
+  "refs": [
+   "DC-02",
+   "DC-08",
+   "CR-08",
+   "AC-06",
+   "AC-07",
+   "II-10",
+   "II-12",
+   "PB-01",
+   "PB-04",
+   "PB-06",
+   "EC-01",
+   "EC-02",
+   "EC-08",
+   "SA-01",
+   "RE-04",
+   "RG-05",
+   "RG-06",
+   "DS-04"
+  ]
+ },
+ {
+  "report": "ECL Model",
+  "column": "pd_pct",
+  "type": "Rate",
+  "description": "Probability of default used in ECL.",
+  "aliases": [
+   "PD",
+   "Default Probability"
+  ],
+  "required": "Y",
+  "scope": "Both",
+  "refs": [
+   "NP-12",
+   "EC-01",
+   "EC-02",
+   "EC-07",
+   "EC-08",
+   "EC-09"
+  ]
+ },
+ {
+  "report": "ECL Model",
+  "column": "lgd_pct",
+  "type": "Rate",
+  "description": "Loss given default used in ECL.",
+  "aliases": [
+   "LGD"
+  ],
+  "required": "Y",
+  "scope": "Both",
+  "refs": [
+   "NP-12",
+   "EC-01",
+   "EC-03",
+   "EC-07",
+   "EC-09"
+  ]
+ },
+ {
+  "report": "ECL Model",
+  "column": "ecl_pct",
+  "type": "Rate",
+  "description": "ECL rate by stage and product.",
+  "aliases": [
+   "ECL %",
+   "Provision Rate"
+  ],
+  "required": "N",
+  "scope": "Basic",
+  "refs": [
+   "NP-12"
+  ]
+ },
+ {
+  "report": "ECL Model",
+  "column": "scenario_name",
+  "type": "Code",
+  "description": "Macro scenario (Base, Upside, Downside).",
+  "aliases": [
+   "Scenario",
+   "Macro Scenario"
+  ],
+  "required": "Y",
+  "scope": "Advanced",
+  "refs": [
+   "EC-07"
+  ]
+ },
+ {
+  "report": "ECL Model",
+  "column": "scenario_weight_pct",
+  "type": "Rate",
+  "description": "Probability weight of the scenario.",
+  "aliases": [
+   "Scenario Weight",
+   "Probability Weight"
+  ],
+  "required": "Y",
+  "scope": "Advanced",
+  "refs": [
+   "EC-07",
+   "EC-09"
+  ]
+ },
+ {
+  "report": "Related Party List",
+  "column": "pan",
+  "type": "Text",
+  "description": "Permanent Account Number of borrower.",
+  "aliases": [
+   "PAN No",
+   "PAN Number"
+  ],
+  "required": "Key",
+  "scope": "Both",
+  "refs": [
+   "DC-06",
+   "DC-12",
+   "NP-05",
+   "BR-02",
+   "BR-03",
+   "FN-02",
+   "RG-04"
+  ]
+ },
+ {
+  "report": "Related Party List",
+  "column": "party_name",
+  "type": "Text",
+  "description": "Related party / employee name.",
+  "aliases": [
+   "Employee Name",
+   "Director Name"
+  ],
+  "required": "Y",
+  "scope": "Basic",
+  "refs": [
+   "BR-03"
+  ]
+ },
+ {
+  "report": "Related Party List",
+  "column": "relationship",
+  "type": "Text",
+  "description": "Relationship with NBFC (employee, director, relative).",
+  "aliases": [
+   "Relation",
+   "Party Type"
+  ],
+  "required": "N",
+  "scope": "Basic",
+  "refs": [
+   "BR-03"
+  ]
+ },
+ {
+  "report": "Holiday Calendar",
+  "column": "holiday_date",
+  "type": "Date",
+  "description": "Bank / public holiday date.",
+  "aliases": [
+   "Holiday",
+   "Holiday Dt"
+  ],
+  "required": "Key",
+  "scope": "Both",
+  "refs": [
+   "DL-13",
+   "IP-04"
+  ]
+ },
+ {
+  "report": "Holiday Calendar",
+  "column": "holiday_name",
+  "type": "Text",
+  "description": "Name of the holiday.",
+  "aliases": [
+   "Occasion"
+  ],
+  "required": "N",
+  "scope": "Basic",
+  "refs": [
+   "DL-13"
+  ]
+ },
+ {
+  "report": "Holiday Calendar",
+  "column": "state",
+  "type": "Text",
+  "description": "State of borrower or branch.",
+  "aliases": [
+   "State Name"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "BR-05",
+   "PB-05",
+   "FN-07"
+  ]
+ },
+ {
+  "report": "EIR Schedule",
+  "column": "lan",
+  "type": "Text",
+  "description": "Unique loan account number. Primary key linking all reports.",
+  "aliases": [
+   "Loan Account No",
+   "Loan No",
+   "Account No",
+   "Agreement No",
+   "Contract No",
+   "Loan ID",
+   "LAN"
+  ],
+  "required": "Key",
+  "scope": "Both",
+  "refs": [
+   "DC-01",
+   "DC-02",
+   "DC-03",
+   "DC-05",
+   "DC-06",
+   "DC-10",
+   "DC-11",
+   "CR-01",
+   "CR-02",
+   "CR-03",
+   "CR-04",
+   "CR-05",
+   "CR-06",
+   "CR-07",
+   "CR-08",
+   "CR-09",
+   "CR-10",
+   "CR-11",
+   "DL-08",
+   "AC-02",
+   "AC-03",
+   "RR-09",
+   "RR-10",
+   "CL-01",
+   "CL-02",
+   "BR-10",
+   "PB-01",
+   "PB-02",
+   "PB-03",
+   "EC-01",
+   "EC-02",
+   "EC-03",
+   "EC-04",
+   "EC-05",
+   "EC-06",
+   "EC-10",
+   "EI-01",
+   "EI-02",
+   "EI-03",
+   "EI-04",
+   "EI-05",
+   "EI-06",
+   "EI-07",
+   "DT-01",
+   "DT-03",
+   "DT-04",
+   "DT-05",
+   "DT-06",
+   "SA-03",
+   "FN-03",
+   "FN-04",
+   "FN-05",
+   "IP-01",
+   "IP-03",
+   "RE-01",
+   "RE-02",
+   "RE-03",
+   "RE-04",
+   "RE-05",
+   "RG-03",
+   "RG-08",
+   "DS-01",
+   "DS-03",
+   "DS-05"
+  ]
+ },
+ {
+  "report": "EIR Schedule",
+  "column": "as_on_date",
+  "type": "Date",
+  "description": "Reporting date of the snapshot.",
+  "aliases": [
+   "Report Date",
+   "As On Date",
+   "Month End",
+   "Period End"
+  ],
+  "required": "Key",
+  "scope": "Both",
+  "refs": [
+   "DC-09",
+   "DL-06",
+   "PB-01",
+   "PB-02",
+   "EC-02",
+   "EC-06",
+   "EC-10",
+   "SA-01",
+   "SA-03",
+   "RE-01",
+   "RG-02",
+   "DS-01",
+   "DS-02"
+  ]
+ },
+ {
+  "report": "EIR Schedule",
+  "column": "eir_pct",
+  "type": "Rate",
+  "description": "Effective interest rate per loan (% p.a.).",
+  "aliases": [
+   "EIR",
+   "Effective Rate",
+   "Effective Interest Rate"
+  ],
+  "required": "Y",
+  "scope": "Advanced",
+  "refs": [
+   "EC-01",
+   "EC-03",
+   "EI-01",
+   "EI-04",
+   "EI-05",
+   "EI-06"
+  ]
+ },
+ {
+  "report": "EIR Schedule",
+  "column": "unamortised_fee_amount",
+  "type": "Amount",
+  "description": "Unamortised fees net of costs at period end.",
+  "aliases": [
+   "Unamortised Fee",
+   "Deferred Income Balance",
+   "Unamortised Cost"
+  ],
+  "required": "Y",
+  "scope": "Advanced",
+  "refs": [
+   "EI-02",
+   "EI-03",
+   "EI-04"
+  ]
+ },
+ {
+  "report": "EIR Schedule",
+  "column": "eir_amortisation_amount",
+  "type": "Amount",
+  "description": "EIR amortisation taken to income in the period.",
+  "aliases": [
+   "EIR Amortisation",
+   "Fee Amortisation",
+   "EIR Income"
+  ],
+  "required": "Y",
+  "scope": "Advanced",
+  "refs": [
+   "EI-02",
+   "EI-03",
+   "SA-01",
+   "SA-02"
+  ]
+ },
+ {
+  "report": "Bureau Refresh File",
+  "column": "customer_id",
+  "type": "Text",
+  "description": "Unique customer / borrower ID.",
+  "aliases": [
+   "Cust ID",
+   "CIF",
+   "UCIC",
+   "Customer No",
+   "Borrower ID"
+  ],
+  "required": "Key",
+  "scope": "Both",
+  "refs": [
+   "DC-02",
+   "DC-04",
+   "CR-08",
+   "NP-05",
+   "NP-10",
+   "CL-03",
+   "BR-05",
+   "EC-05",
+   "DT-05",
+   "FN-01",
+   "FN-02",
+   "IP-05",
+   "RG-01",
+   "RG-04",
+   "RG-07",
+   "DS-04"
+  ]
+ },
+ {
+  "report": "Bureau Refresh File",
+  "column": "as_on_date",
+  "type": "Date",
+  "description": "Reporting date of the snapshot.",
+  "aliases": [
+   "Report Date",
+   "As On Date",
+   "Month End",
+   "Period End"
+  ],
+  "required": "Key",
+  "scope": "Both",
+  "refs": [
+   "DC-09",
+   "DL-06",
+   "PB-01",
+   "PB-02",
+   "EC-02",
+   "EC-06",
+   "EC-10",
+   "SA-01",
+   "SA-03",
+   "RE-01",
+   "RG-02",
+   "DS-01",
+   "DS-02"
+  ]
+ },
+ {
+  "report": "Bureau Refresh File",
+  "column": "current_bureau_score",
+  "type": "Integer",
+  "description": "Latest bureau score from periodic refresh.",
+  "aliases": [
+   "Current CIBIL",
+   "Refreshed Score",
+   "Latest Bureau Score"
+  ],
+  "required": "Y",
+  "scope": "Advanced",
+  "refs": [
+   "EC-05"
+  ]
+ },
+ {
+  "report": "Bureau Refresh File",
+  "column": "external_dpd",
+  "type": "Integer",
+  "description": "Highest DPD with other lenders.",
+  "aliases": [
+   "Max DPD Other Lenders",
+   "External DPD",
+   "Bureau DPD"
+  ],
+  "required": "Y",
+  "scope": "Advanced",
+  "refs": [
+   "EC-05"
+  ]
+ },
+ {
+  "report": "Bureau Refresh File",
+  "column": "total_obligation_amount",
+  "type": "Amount",
+  "description": "Total monthly repayment obligations, all lenders.",
+  "aliases": [
+   "Total EMI Obligation",
+   "Total Monthly Obligation",
+   "All Lender EMI"
+  ],
+  "required": "N",
+  "scope": "Advanced",
+  "refs": [
+   "RG-07"
+  ]
+ },
+ {
+  "report": "Bureau Refresh File",
+  "column": "pan",
+  "type": "Text",
+  "description": "Permanent Account Number of borrower.",
+  "aliases": [
+   "PAN No",
+   "PAN Number"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "DC-06",
+   "DC-12",
+   "NP-05",
+   "BR-02",
+   "BR-03",
+   "FN-02",
+   "RG-04"
+  ]
+ },
+ {
+  "report": "Overlay Register",
+  "column": "product_code",
+  "type": "Code",
+  "description": "Product code (e.g. TWL, PL, MSME).",
+  "aliases": [
+   "Product",
+   "Product Type",
+   "Scheme Type"
+  ],
+  "required": "Key",
+  "scope": "Both",
+  "refs": [
+   "DC-02",
+   "DC-08",
+   "CR-08",
+   "AC-06",
+   "AC-07",
+   "II-10",
+   "II-12",
+   "PB-01",
+   "PB-04",
+   "PB-06",
+   "EC-01",
+   "EC-02",
+   "EC-08",
+   "SA-01",
+   "RE-04",
+   "RG-05",
+   "RG-06",
+   "DS-04"
+  ]
+ },
+ {
+  "report": "Overlay Register",
+  "column": "as_on_date",
+  "type": "Date",
+  "description": "Reporting date of the snapshot.",
+  "aliases": [
+   "Report Date",
+   "As On Date",
+   "Month End",
+   "Period End"
+  ],
+  "required": "Key",
+  "scope": "Both",
+  "refs": [
+   "DC-09",
+   "DL-06",
+   "PB-01",
+   "PB-02",
+   "EC-02",
+   "EC-06",
+   "EC-10",
+   "SA-01",
+   "SA-03",
+   "RE-01",
+   "RG-02",
+   "DS-01",
+   "DS-02"
+  ]
+ },
+ {
+  "report": "Overlay Register",
+  "column": "overlay_amount",
+  "type": "Amount",
+  "description": "Management overlay amount.",
+  "aliases": [
+   "Management Overlay",
+   "Overlay",
+   "Post-model Adjustment"
+  ],
+  "required": "Y",
+  "scope": "Advanced",
+  "refs": [
+   "EC-07"
+  ]
+ },
+ {
+  "report": "Overlay Register",
+  "column": "stage",
+  "type": "Code",
+  "description": "Ind AS 109 stage (1, 2, 3).",
+  "aliases": [
+   "Stage",
+   "ECL Stage",
+   "Staging"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "NP-02",
+   "NP-11",
+   "NP-12",
+   "PB-03",
+   "EC-01",
+   "EC-02",
+   "EC-05",
+   "EC-06",
+   "EC-08",
+   "EC-09",
+   "EI-06",
+   "SA-03",
+   "DS-01"
+  ]
+ },
+ {
+  "report": "Overlay Register",
+  "column": "approval_ref",
+  "type": "Text",
+  "description": "Approval reference for write-off, waiver or settlement.",
+  "aliases": [
+   "Approval No",
+   "Approval Reference",
+   "Sanction Note No"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "NP-08",
+   "CL-05",
+   "CL-07",
+   "RE-03"
+  ]
+ },
+ {
+  "report": "Application Data",
+  "column": "application_id",
+  "type": "Text",
+  "description": "Application number.",
+  "aliases": [
+   "Application No",
+   "Application ID",
+   "Lead ID"
+  ],
+  "required": "Key",
+  "scope": "Advanced",
+  "refs": [
+   "FN-08"
+  ]
+ },
+ {
+  "report": "Application Data",
+  "column": "device_id",
+  "type": "Text",
+  "description": "Device ID captured at application.",
+  "aliases": [
+   "Device ID",
+   "Device Fingerprint",
+   "IMEI"
+  ],
+  "required": "Y",
+  "scope": "Advanced",
+  "refs": [
+   "FN-01",
+   "FN-08"
+  ]
+ },
+ {
+  "report": "Application Data",
+  "column": "application_date",
+  "type": "Date",
+  "description": "Date of loan application.",
+  "aliases": [
+   "Application Dt",
+   "Login Date"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "DL-02",
+   "FN-08"
+  ]
+ },
+ {
+  "report": "Application Data",
+  "column": "mobile_no",
+  "type": "Text",
+  "description": "Borrower mobile number.",
+  "aliases": [
+   "Mobile",
+   "Phone",
+   "Contact No"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "DC-06",
+   "BR-02",
+   "FN-01",
+   "FN-04",
+   "FN-08",
+   "IP-05"
+  ]
+ },
+ {
+  "report": "Application Data",
+  "column": "email",
+  "type": "Text",
+  "description": "Borrower e-mail.",
+  "aliases": [
+   "Email ID",
+   "E-mail"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "BR-02",
+   "FN-01",
+   "FN-08"
+  ]
+ },
+ {
+  "report": "Application Data",
+  "column": "address",
+  "type": "Text",
+  "description": "Residential / business address.",
+  "aliases": [
+   "Address Line",
+   "Current Address"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "BR-02",
+   "FN-01",
+   "FN-02",
+   "FN-07",
+   "FN-08",
+   "IP-05"
+  ]
+ },
+ {
+  "report": "Application Data",
+  "column": "dealer_code",
+  "type": "Code",
+  "description": "Dealer / DSA / agent code.",
+  "aliases": [
+   "Dealer",
+   "DSA",
+   "Dealer ID",
+   "Channel Code",
+   "Agent Code"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "BR-04",
+   "BR-05",
+   "BR-06",
+   "PB-06",
+   "FN-03",
+   "FN-06",
+   "FN-08",
+   "FN-09"
+  ]
+ },
+ {
+  "report": "Application Data",
+  "column": "customer_id",
+  "type": "Text",
+  "description": "Unique customer / borrower ID.",
+  "aliases": [
+   "Cust ID",
+   "CIF",
+   "UCIC",
+   "Customer No",
+   "Borrower ID"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "DC-02",
+   "DC-04",
+   "CR-08",
+   "NP-05",
+   "NP-10",
+   "CL-03",
+   "BR-05",
+   "EC-05",
+   "DT-05",
+   "FN-01",
+   "FN-02",
+   "IP-05",
+   "RG-01",
+   "RG-04",
+   "RG-07",
+   "DS-04"
+  ]
+ },
+ {
+  "report": "Application Data",
+  "column": "lan",
+  "type": "Text",
+  "description": "Unique loan account number. Primary key linking all reports.",
+  "aliases": [
+   "Loan Account No",
+   "Loan No",
+   "Account No",
+   "Agreement No",
+   "Contract No",
+   "Loan ID",
+   "LAN"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "DC-01",
+   "DC-02",
+   "DC-03",
+   "DC-05",
+   "DC-06",
+   "DC-10",
+   "DC-11",
+   "CR-01",
+   "CR-02",
+   "CR-03",
+   "CR-04",
+   "CR-05",
+   "CR-06",
+   "CR-07",
+   "CR-08",
+   "CR-09",
+   "CR-10",
+   "CR-11",
+   "DL-08",
+   "AC-02",
+   "AC-03",
+   "RR-09",
+   "RR-10",
+   "CL-01",
+   "CL-02",
+   "BR-10",
+   "PB-01",
+   "PB-02",
+   "PB-03",
+   "EC-01",
+   "EC-02",
+   "EC-03",
+   "EC-04",
+   "EC-05",
+   "EC-06",
+   "EC-10",
+   "EI-01",
+   "EI-02",
+   "EI-03",
+   "EI-04",
+   "EI-05",
+   "EI-06",
+   "EI-07",
+   "DT-01",
+   "DT-03",
+   "DT-04",
+   "DT-05",
+   "DT-06",
+   "SA-03",
+   "FN-03",
+   "FN-04",
+   "FN-05",
+   "IP-01",
+   "IP-03",
+   "RE-01",
+   "RE-02",
+   "RE-03",
+   "RE-04",
+   "RE-05",
+   "RG-03",
+   "RG-08",
+   "DS-01",
+   "DS-03",
+   "DS-05"
+  ]
+ },
+ {
+  "report": "Event Log",
+  "column": "lan",
+  "type": "Text",
+  "description": "Unique loan account number. Primary key linking all reports.",
+  "aliases": [
+   "Loan Account No",
+   "Loan No",
+   "Account No",
+   "Agreement No",
+   "Contract No",
+   "Loan ID",
+   "LAN"
+  ],
+  "required": "Key",
+  "scope": "Both",
+  "refs": [
+   "DC-01",
+   "DC-02",
+   "DC-03",
+   "DC-05",
+   "DC-06",
+   "DC-10",
+   "DC-11",
+   "CR-01",
+   "CR-02",
+   "CR-03",
+   "CR-04",
+   "CR-05",
+   "CR-06",
+   "CR-07",
+   "CR-08",
+   "CR-09",
+   "CR-10",
+   "CR-11",
+   "DL-08",
+   "AC-02",
+   "AC-03",
+   "RR-09",
+   "RR-10",
+   "CL-01",
+   "CL-02",
+   "BR-10",
+   "PB-01",
+   "PB-02",
+   "PB-03",
+   "EC-01",
+   "EC-02",
+   "EC-03",
+   "EC-04",
+   "EC-05",
+   "EC-06",
+   "EC-10",
+   "EI-01",
+   "EI-02",
+   "EI-03",
+   "EI-04",
+   "EI-05",
+   "EI-06",
+   "EI-07",
+   "DT-01",
+   "DT-03",
+   "DT-04",
+   "DT-05",
+   "DT-06",
+   "SA-03",
+   "FN-03",
+   "FN-04",
+   "FN-05",
+   "IP-01",
+   "IP-03",
+   "RE-01",
+   "RE-02",
+   "RE-03",
+   "RE-04",
+   "RE-05",
+   "RG-03",
+   "RG-08",
+   "DS-01",
+   "DS-03",
+   "DS-05"
+  ]
+ },
+ {
+  "report": "Event Log",
+  "column": "event_name",
+  "type": "Code",
+  "description": "Loan lifecycle event (application, sanction, disbursement).",
+  "aliases": [
+   "Event",
+   "Activity",
+   "Stage Name"
+  ],
+  "required": "Key",
+  "scope": "Advanced",
+  "refs": [
+   "IP-01",
+   "IP-03"
+  ]
+ },
+ {
+  "report": "Event Log",
+  "column": "event_timestamp",
+  "type": "Date",
+  "description": "Date and time of the event.",
+  "aliases": [
+   "Event Time",
+   "Activity Timestamp",
+   "Timestamp"
+  ],
+  "required": "Key",
+  "scope": "Advanced",
+  "refs": [
+   "IP-01"
+  ]
+ },
+ {
+  "report": "Event Log",
+  "column": "approval_timestamp",
+  "type": "Date",
+  "description": "Date and time of sanction approval.",
+  "aliases": [
+   "Approval Time",
+   "Sanction Timestamp"
+  ],
+  "required": "Y",
+  "scope": "Advanced",
+  "refs": [
+   "IP-02"
+  ]
+ },
+ {
+  "report": "Event Log",
+  "column": "maker_id",
+  "type": "Text",
+  "description": "User who created / changed the entry (maker).",
+  "aliases": [
+   "User",
+   "Created By",
+   "Maker",
+   "Posted By",
+   "Changed By",
+   "Modified By"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "DC-11",
+   "BR-09",
+   "CT-08",
+   "IP-01",
+   "IP-03",
+   "IP-04"
+  ]
+ },
+ {
+  "report": "HR Master",
+  "column": "maker_id",
+  "type": "Text",
+  "description": "User who created / changed the entry (maker).",
+  "aliases": [
+   "User",
+   "Created By",
+   "Maker",
+   "Posted By",
+   "Changed By",
+   "Modified By"
+  ],
+  "required": "Key",
+  "scope": "Both",
+  "refs": [
+   "DC-11",
+   "BR-09",
+   "CT-08",
+   "IP-01",
+   "IP-03",
+   "IP-04"
+  ]
+ },
+ {
+  "report": "HR Master",
+  "column": "exit_date",
+  "type": "Date",
+  "description": "Employee exit date.",
+  "aliases": [
+   "Exit Date",
+   "Relieving Date",
+   "Date of Leaving"
+  ],
+  "required": "Y",
+  "scope": "Advanced",
+  "refs": [
+   "IP-03"
+  ]
+ },
+ {
+  "report": "HR Master",
+  "column": "user_status",
+  "type": "Code",
+  "description": "Active / Disabled system user.",
+  "aliases": [
+   "User Status",
+   "Login Status",
+   "Account Active"
+  ],
+  "required": "Y",
+  "scope": "Advanced",
+  "refs": [
+   "IP-03"
+  ]
+ },
+ {
+  "report": "HR Master",
+  "column": "mobile_no",
+  "type": "Text",
+  "description": "Borrower mobile number.",
+  "aliases": [
+   "Mobile",
+   "Phone",
+   "Contact No"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "DC-06",
+   "BR-02",
+   "FN-01",
+   "FN-04",
+   "FN-08",
+   "IP-05"
+  ]
+ },
+ {
+  "report": "HR Master",
+  "column": "address",
+  "type": "Text",
+  "description": "Residential / business address.",
+  "aliases": [
+   "Address Line",
+   "Current Address"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "BR-02",
+   "FN-01",
+   "FN-02",
+   "FN-07",
+   "FN-08",
+   "IP-05"
+  ]
+ },
+ {
+  "report": "HR Master",
+  "column": "bank_account_no",
+  "type": "Text",
+  "description": "Bank account number of customer or beneficiary.",
+  "aliases": [
+   "Bank A/c",
+   "Account Number",
+   "Beneficiary A/c"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "RR-10",
+   "BR-01",
+   "BR-02",
+   "FN-01",
+   "FN-03",
+   "FN-04",
+   "FN-05",
+   "IP-05"
+  ]
+ },
+ {
+  "report": "HR Master",
+  "column": "party_name",
+  "type": "Text",
+  "description": "Related party / employee name.",
+  "aliases": [
+   "Employee Name",
+   "Director Name"
+  ],
+  "required": "N",
+  "scope": "Basic",
+  "refs": [
+   "BR-03"
+  ]
+ },
+ {
+  "report": "Agent Collection Register",
+  "column": "receipt_no",
+  "type": "Text",
+  "description": "Receipt number.",
+  "aliases": [
+   "Receipt ID",
+   "Receipt Ref",
+   "Collection ID"
+  ],
+  "required": "Key",
+  "scope": "Both",
+  "refs": [
+   "CL-01",
+   "FN-10"
+  ]
+ },
+ {
+  "report": "Agent Collection Register",
+  "column": "agent_id",
+  "type": "Text",
+  "description": "Collection agent / field officer ID.",
+  "aliases": [
+   "Agent ID",
+   "Field Officer",
+   "Collector ID",
+   "Executive Code"
+  ],
+  "required": "Y",
+  "scope": "Advanced",
+  "refs": [
+   "FN-10",
+   "RE-01"
+  ]
+ },
+ {
+  "report": "Agent Collection Register",
+  "column": "deposit_date",
+  "type": "Date",
+  "description": "Date cash was deposited in the bank.",
+  "aliases": [
+   "Deposit Date",
+   "Cash Deposit Date",
+   "Banking Date"
+  ],
+  "required": "Y",
+  "scope": "Advanced",
+  "refs": [
+   "FN-10"
+  ]
+ },
+ {
+  "report": "Agent Collection Register",
+  "column": "receipt_date",
+  "type": "Date",
+  "description": "Date of receipt as per system.",
+  "aliases": [
+   "Receipt Dt",
+   "Collection Date",
+   "Payment Date"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "DL-09",
+   "II-08",
+   "NP-01",
+   "CL-02",
+   "CL-03",
+   "CL-04",
+   "CL-06",
+   "CT-02",
+   "CT-03",
+   "CT-04",
+   "EC-03",
+   "EC-06",
+   "FN-05",
+   "FN-10"
+  ]
+ },
+ {
+  "report": "Agent Collection Register",
+  "column": "receipt_amount",
+  "type": "Amount",
+  "description": "Amount received.",
+  "aliases": [
+   "Receipt Amt",
+   "Collection Amt",
+   "Amount Received"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "CR-06",
+   "RR-11",
+   "II-09",
+   "NP-01",
+   "NP-03",
+   "NP-07",
+   "CL-01",
+   "CL-02",
+   "CL-03",
+   "CL-04",
+   "CL-05",
+   "CL-10",
+   "CT-03",
+   "EC-03",
+   "DT-03",
+   "DT-06",
+   "SA-04",
+   "FN-04",
+   "FN-05",
+   "FN-10"
+  ]
+ },
+ {
+  "report": "Agent Collection Register",
+  "column": "receipt_mode",
+  "type": "Code",
+  "description": "Mode of receipt (cash, NACH, UPI, cheque, online).",
+  "aliases": [
+   "Mode",
+   "Payment Mode",
+   "Collection Mode"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "RR-11",
+   "CL-03",
+   "FN-10"
+  ]
+ },
+ {
+  "report": "Agent Collection Register",
+  "column": "lan",
+  "type": "Text",
+  "description": "Unique loan account number. Primary key linking all reports.",
+  "aliases": [
+   "Loan Account No",
+   "Loan No",
+   "Account No",
+   "Agreement No",
+   "Contract No",
+   "Loan ID",
+   "LAN"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "DC-01",
+   "DC-02",
+   "DC-03",
+   "DC-05",
+   "DC-06",
+   "DC-10",
+   "DC-11",
+   "CR-01",
+   "CR-02",
+   "CR-03",
+   "CR-04",
+   "CR-05",
+   "CR-06",
+   "CR-07",
+   "CR-08",
+   "CR-09",
+   "CR-10",
+   "CR-11",
+   "DL-08",
+   "AC-02",
+   "AC-03",
+   "RR-09",
+   "RR-10",
+   "CL-01",
+   "CL-02",
+   "BR-10",
+   "PB-01",
+   "PB-02",
+   "PB-03",
+   "EC-01",
+   "EC-02",
+   "EC-03",
+   "EC-04",
+   "EC-05",
+   "EC-06",
+   "EC-10",
+   "EI-01",
+   "EI-02",
+   "EI-03",
+   "EI-04",
+   "EI-05",
+   "EI-06",
+   "EI-07",
+   "DT-01",
+   "DT-03",
+   "DT-04",
+   "DT-05",
+   "DT-06",
+   "SA-03",
+   "FN-03",
+   "FN-04",
+   "FN-05",
+   "IP-01",
+   "IP-03",
+   "RE-01",
+   "RE-02",
+   "RE-03",
+   "RE-04",
+   "RE-05",
+   "RG-03",
+   "RG-08",
+   "DS-01",
+   "DS-03",
+   "DS-05"
+  ]
+ },
+ {
+  "report": "NACH Presentation Report",
+  "column": "lan",
+  "type": "Text",
+  "description": "Unique loan account number. Primary key linking all reports.",
+  "aliases": [
+   "Loan Account No",
+   "Loan No",
+   "Account No",
+   "Agreement No",
+   "Contract No",
+   "Loan ID",
+   "LAN"
+  ],
+  "required": "Key",
+  "scope": "Both",
+  "refs": [
+   "DC-01",
+   "DC-02",
+   "DC-03",
+   "DC-05",
+   "DC-06",
+   "DC-10",
+   "DC-11",
+   "CR-01",
+   "CR-02",
+   "CR-03",
+   "CR-04",
+   "CR-05",
+   "CR-06",
+   "CR-07",
+   "CR-08",
+   "CR-09",
+   "CR-10",
+   "CR-11",
+   "DL-08",
+   "AC-02",
+   "AC-03",
+   "RR-09",
+   "RR-10",
+   "CL-01",
+   "CL-02",
+   "BR-10",
+   "PB-01",
+   "PB-02",
+   "PB-03",
+   "EC-01",
+   "EC-02",
+   "EC-03",
+   "EC-04",
+   "EC-05",
+   "EC-06",
+   "EC-10",
+   "EI-01",
+   "EI-02",
+   "EI-03",
+   "EI-04",
+   "EI-05",
+   "EI-06",
+   "EI-07",
+   "DT-01",
+   "DT-03",
+   "DT-04",
+   "DT-05",
+   "DT-06",
+   "SA-03",
+   "FN-03",
+   "FN-04",
+   "FN-05",
+   "IP-01",
+   "IP-03",
+   "RE-01",
+   "RE-02",
+   "RE-03",
+   "RE-04",
+   "RE-05",
+   "RG-03",
+   "RG-08",
+   "DS-01",
+   "DS-03",
+   "DS-05"
+  ]
+ },
+ {
+  "report": "NACH Presentation Report",
+  "column": "presentation_date",
+  "type": "Date",
+  "description": "Date the mandate was presented.",
+  "aliases": [
+   "Presentation Date",
+   "NACH Date",
+   "Debit Presentation Date"
+  ],
+  "required": "Key",
+  "scope": "Advanced",
+  "refs": [
+   "RE-04"
+  ]
+ },
+ {
+  "report": "NACH Presentation Report",
+  "column": "nach_bank",
+  "type": "Code",
+  "description": "Sponsor / destination bank of the mandate.",
+  "aliases": [
+   "Sponsor Bank",
+   "Destination Bank",
+   "Mandate Bank"
+  ],
+  "required": "N",
+  "scope": "Advanced",
+  "refs": [
+   "RE-04"
+  ]
+ },
+ {
+  "report": "NACH Presentation Report",
+  "column": "receipt_status",
+  "type": "Code",
+  "description": "Cleared, Bounced or Reversed.",
+  "aliases": [
+   "Receipt Status",
+   "Instrument Status",
+   "Realisation Status"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "CL-04",
+   "RE-04"
+  ]
+ },
+ {
+  "report": "NACH Presentation Report",
+  "column": "emi_amount",
+  "type": "Amount",
+  "description": "Contractual EMI.",
+  "aliases": [
+   "EMI",
+   "Instalment Amount",
+   "Monthly Instalment"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "DC-02",
+   "DC-07",
+   "DC-10",
+   "AC-05",
+   "AC-12",
+   "AC-13",
+   "NP-09",
+   "CL-08",
+   "BR-08",
+   "CT-06",
+   "EI-01",
+   "EI-05",
+   "SA-04",
+   "RG-07"
+  ]
+ },
+ {
+  "report": "Legal Tracker",
+  "column": "lan",
+  "type": "Text",
+  "description": "Unique loan account number. Primary key linking all reports.",
+  "aliases": [
+   "Loan Account No",
+   "Loan No",
+   "Account No",
+   "Agreement No",
+   "Contract No",
+   "Loan ID",
+   "LAN"
+  ],
+  "required": "Key",
+  "scope": "Both",
+  "refs": [
+   "DC-01",
+   "DC-02",
+   "DC-03",
+   "DC-05",
+   "DC-06",
+   "DC-10",
+   "DC-11",
+   "CR-01",
+   "CR-02",
+   "CR-03",
+   "CR-04",
+   "CR-05",
+   "CR-06",
+   "CR-07",
+   "CR-08",
+   "CR-09",
+   "CR-10",
+   "CR-11",
+   "DL-08",
+   "AC-02",
+   "AC-03",
+   "RR-09",
+   "RR-10",
+   "CL-01",
+   "CL-02",
+   "BR-10",
+   "PB-01",
+   "PB-02",
+   "PB-03",
+   "EC-01",
+   "EC-02",
+   "EC-03",
+   "EC-04",
+   "EC-05",
+   "EC-06",
+   "EC-10",
+   "EI-01",
+   "EI-02",
+   "EI-03",
+   "EI-04",
+   "EI-05",
+   "EI-06",
+   "EI-07",
+   "DT-01",
+   "DT-03",
+   "DT-04",
+   "DT-05",
+   "DT-06",
+   "SA-03",
+   "FN-03",
+   "FN-04",
+   "FN-05",
+   "IP-01",
+   "IP-03",
+   "RE-01",
+   "RE-02",
+   "RE-03",
+   "RE-04",
+   "RE-05",
+   "RG-03",
+   "RG-08",
+   "DS-01",
+   "DS-03",
+   "DS-05"
+  ]
+ },
+ {
+  "report": "Legal Tracker",
+  "column": "legal_status",
+  "type": "Code",
+  "description": "Stage of legal action (notice, SARFAESI, Sec 138, arbitration).",
+  "aliases": [
+   "Legal Status",
+   "Case Status",
+   "Legal Stage"
+  ],
+  "required": "N",
+  "scope": "Advanced",
+  "refs": [
+   "RE-05"
+  ]
+ },
+ {
+  "report": "Legal Tracker",
+  "column": "last_acknowledgement_date",
+  "type": "Date",
+  "description": "Last acknowledgement of debt by borrower.",
+  "aliases": [
+   "Acknowledgement Date",
+   "Last Acknowledgement"
+  ],
+  "required": "N",
+  "scope": "Advanced",
+  "refs": [
+   "RE-05"
+  ]
+ },
+ {
+  "report": "Legal Tracker",
+  "column": "npa_date",
+  "type": "Date",
+  "description": "Date loan was classified NPA.",
+  "aliases": [
+   "NPA Dt",
+   "NPA Classification Date"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "DL-10",
+   "DL-11",
+   "NP-06",
+   "EC-03",
+   "DT-06",
+   "RE-05"
+  ]
+ },
+ {
+  "report": "Legal Tracker",
+  "column": "recovery_amount",
+  "type": "Amount",
+  "description": "Amount recovered on NPA / written-off loan.",
+  "aliases": [
+   "Recovery",
+   "Recoveries",
+   "Bad Debt Recovery"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "NP-04",
+   "NP-08",
+   "CT-07",
+   "PB-03",
+   "SA-03",
+   "RE-05"
+  ]
+ },
+ {
+  "report": "CRILC Return",
+  "column": "customer_id",
+  "type": "Text",
+  "description": "Unique customer / borrower ID.",
+  "aliases": [
+   "Cust ID",
+   "CIF",
+   "UCIC",
+   "Customer No",
+   "Borrower ID"
+  ],
+  "required": "Key",
+  "scope": "Both",
+  "refs": [
+   "DC-02",
+   "DC-04",
+   "CR-08",
+   "NP-05",
+   "NP-10",
+   "CL-03",
+   "BR-05",
+   "EC-05",
+   "DT-05",
+   "FN-01",
+   "FN-02",
+   "IP-05",
+   "RG-01",
+   "RG-04",
+   "RG-07",
+   "DS-04"
+  ]
+ },
+ {
+  "report": "CRILC Return",
+  "column": "as_on_date",
+  "type": "Date",
+  "description": "Reporting date of the snapshot.",
+  "aliases": [
+   "Report Date",
+   "As On Date",
+   "Month End",
+   "Period End"
+  ],
+  "required": "Key",
+  "scope": "Both",
+  "refs": [
+   "DC-09",
+   "DL-06",
+   "PB-01",
+   "PB-02",
+   "EC-02",
+   "EC-06",
+   "EC-10",
+   "SA-01",
+   "SA-03",
+   "RE-01",
+   "RG-02",
+   "DS-01",
+   "DS-02"
+  ]
+ },
+ {
+  "report": "CRILC Return",
+  "column": "sma_status",
+  "type": "Code",
+  "description": "SMA status reported (SMA-0/1/2).",
+  "aliases": [
+   "SMA Status",
+   "SMA Class"
+  ],
+  "required": "Y",
+  "scope": "Advanced",
+  "refs": [
+   "RG-01"
+  ]
+ },
+ {
+  "report": "CRILC Return",
+  "column": "outstanding_principal",
+  "type": "Amount",
+  "description": "Principal outstanding as at as_on_date.",
+  "aliases": [
+   "Outstanding",
+   "POS",
+   "Principal Outstanding",
+   "Closing Principal",
+   "Principal Balance"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "DC-01",
+   "DC-07",
+   "CR-01",
+   "CR-04",
+   "CR-05",
+   "CR-07",
+   "CR-09",
+   "CR-10",
+   "CR-11",
+   "AC-09",
+   "RR-01",
+   "RR-03",
+   "RR-04",
+   "RR-05",
+   "RR-07",
+   "II-04",
+   "II-06",
+   "II-07",
+   "NP-11",
+   "CL-07",
+   "CL-09",
+   "CL-10",
+   "BR-05",
+   "PB-02",
+   "PB-04",
+   "EC-04",
+   "EI-05",
+   "EI-06",
+   "DT-01",
+   "DT-02",
+   "DT-05",
+   "SA-01",
+   "FN-01",
+   "RE-02",
+   "RG-01",
+   "RG-02",
+   "RG-03",
+   "RG-04",
+   "RG-05",
+   "RG-07",
+   "RG-08",
+   "DS-01",
+   "DS-02",
+   "DS-03",
+   "DS-04",
+   "DS-05"
+  ]
+ },
+ {
+  "report": "Regulatory Returns",
+  "column": "return_line_item",
+  "type": "Text",
+  "description": "Line item of the RBI return.",
+  "aliases": [
+   "Line Item",
+   "Return Item",
+   "Return Particulars"
+  ],
+  "required": "Key",
+  "scope": "Advanced",
+  "refs": [
+   "RG-05"
+  ]
+ },
+ {
+  "report": "Regulatory Returns",
+  "column": "as_on_date",
+  "type": "Date",
+  "description": "Reporting date of the snapshot.",
+  "aliases": [
+   "Report Date",
+   "As On Date",
+   "Month End",
+   "Period End"
+  ],
+  "required": "Key",
+  "scope": "Both",
+  "refs": [
+   "DC-09",
+   "DL-06",
+   "PB-01",
+   "PB-02",
+   "EC-02",
+   "EC-06",
+   "EC-10",
+   "SA-01",
+   "SA-03",
+   "RE-01",
+   "RG-02",
+   "DS-01",
+   "DS-02"
+  ]
+ },
+ {
+  "report": "Regulatory Returns",
+  "column": "return_value",
+  "type": "Amount",
+  "description": "Value reported in the return.",
+  "aliases": [
+   "Reported Value",
+   "Return Amount"
+  ],
+  "required": "Y",
+  "scope": "Advanced",
+  "refs": [
+   "RG-05"
+  ]
+ },
+ {
+  "report": "DLG Register",
+  "column": "lan",
+  "type": "Text",
+  "description": "Unique loan account number. Primary key linking all reports.",
+  "aliases": [
+   "Loan Account No",
+   "Loan No",
+   "Account No",
+   "Agreement No",
+   "Contract No",
+   "Loan ID",
+   "LAN"
+  ],
+  "required": "Key",
+  "scope": "Both",
+  "refs": [
+   "DC-01",
+   "DC-02",
+   "DC-03",
+   "DC-05",
+   "DC-06",
+   "DC-10",
+   "DC-11",
+   "CR-01",
+   "CR-02",
+   "CR-03",
+   "CR-04",
+   "CR-05",
+   "CR-06",
+   "CR-07",
+   "CR-08",
+   "CR-09",
+   "CR-10",
+   "CR-11",
+   "DL-08",
+   "AC-02",
+   "AC-03",
+   "RR-09",
+   "RR-10",
+   "CL-01",
+   "CL-02",
+   "BR-10",
+   "PB-01",
+   "PB-02",
+   "PB-03",
+   "EC-01",
+   "EC-02",
+   "EC-03",
+   "EC-04",
+   "EC-05",
+   "EC-06",
+   "EC-10",
+   "EI-01",
+   "EI-02",
+   "EI-03",
+   "EI-04",
+   "EI-05",
+   "EI-06",
+   "EI-07",
+   "DT-01",
+   "DT-03",
+   "DT-04",
+   "DT-05",
+   "DT-06",
+   "SA-03",
+   "FN-03",
+   "FN-04",
+   "FN-05",
+   "IP-01",
+   "IP-03",
+   "RE-01",
+   "RE-02",
+   "RE-03",
+   "RE-04",
+   "RE-05",
+   "RG-03",
+   "RG-08",
+   "DS-01",
+   "DS-03",
+   "DS-05"
+  ]
+ },
+ {
+  "report": "DLG Register",
+  "column": "as_on_date",
+  "type": "Date",
+  "description": "Reporting date of the snapshot.",
+  "aliases": [
+   "Report Date",
+   "As On Date",
+   "Month End",
+   "Period End"
+  ],
+  "required": "Key",
+  "scope": "Both",
+  "refs": [
+   "DC-09",
+   "DL-06",
+   "PB-01",
+   "PB-02",
+   "EC-02",
+   "EC-06",
+   "EC-10",
+   "SA-01",
+   "SA-03",
+   "RE-01",
+   "RG-02",
+   "DS-01",
+   "DS-02"
+  ]
+ },
+ {
+  "report": "DLG Register",
+  "column": "dlg_amount",
+  "type": "Amount",
+  "description": "Default loss guarantee invoked.",
+  "aliases": [
+   "DLG Invoked",
+   "Default Loss Guarantee"
+  ],
+  "required": "N",
+  "scope": "Advanced",
+  "refs": [
+   "RG-08"
+  ]
+ },
+ {
+  "report": "Branch Master",
+  "column": "branch_code",
+  "type": "Code",
+  "description": "Branch code.",
+  "aliases": [
+   "Branch",
+   "Branch ID",
+   "Branch Name"
+  ],
+  "required": "Key",
+  "scope": "Both",
+  "refs": [
+   "DC-02",
+   "DC-08",
+   "BR-04",
+   "BR-05",
+   "SA-01",
+   "FN-07",
+   "RE-01",
+   "RE-03"
+  ]
+ },
+ {
+  "report": "Branch Master",
+  "column": "branch_pin_code",
+  "type": "Text",
+  "description": "PIN code of the branch.",
+  "aliases": [
+   "Branch PIN",
+   "Branch Pincode"
+  ],
+  "required": "N",
+  "scope": "Advanced",
+  "refs": [
+   "FN-07"
+  ]
+ },
+ {
+  "report": "Branch Master",
+  "column": "state",
+  "type": "Text",
+  "description": "State of borrower or branch.",
+  "aliases": [
+   "State Name"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "BR-05",
+   "PB-05",
+   "FN-07"
+  ]
+ },
+ {
+  "report": "Dealer Price List",
+  "column": "dealer_code",
+  "type": "Code",
+  "description": "Dealer / DSA / agent code.",
+  "aliases": [
+   "Dealer",
+   "DSA",
+   "Dealer ID",
+   "Channel Code",
+   "Agent Code"
+  ],
+  "required": "Key",
+  "scope": "Both",
+  "refs": [
+   "BR-04",
+   "BR-05",
+   "BR-06",
+   "PB-06",
+   "FN-03",
+   "FN-06",
+   "FN-08",
+   "FN-09"
+  ]
+ },
+ {
+  "report": "Dealer Price List",
+  "column": "asset_cost",
+  "type": "Amount",
+  "description": "Cost / invoice value of financed asset.",
+  "aliases": [
+   "Asset Value",
+   "Invoice Value",
+   "Vehicle Cost"
+  ],
+  "required": "N",
+  "scope": "Both",
+  "refs": [
+   "AC-04",
+   "PB-05",
+   "PB-06",
+   "FN-06",
+   "FN-09",
+   "RG-06"
+  ]
+ },
+ {
+  "report": "Exception Log",
+  "column": "lan",
+  "type": "Text",
+  "description": "Unique loan account number. Primary key linking all reports.",
+  "aliases": [
+   "Loan Account No",
+   "Loan No",
+   "Account No",
+   "Agreement No",
+   "Contract No",
+   "Loan ID",
+   "LAN"
+  ],
+  "required": "Key",
+  "scope": "Both",
+  "refs": [
+   "DC-01",
+   "DC-02",
+   "DC-03",
+   "DC-05",
+   "DC-06",
+   "DC-10",
+   "DC-11",
+   "CR-01",
+   "CR-02",
+   "CR-03",
+   "CR-04",
+   "CR-05",
+   "CR-06",
+   "CR-07",
+   "CR-08",
+   "CR-09",
+   "CR-10",
+   "CR-11",
+   "DL-08",
+   "AC-02",
+   "AC-03",
+   "RR-09",
+   "RR-10",
+   "CL-01",
+   "CL-02",
+   "BR-10",
+   "PB-01",
+   "PB-02",
+   "PB-03",
+   "EC-01",
+   "EC-02",
+   "EC-03",
+   "EC-04",
+   "EC-05",
+   "EC-06",
+   "EC-10",
+   "EI-01",
+   "EI-02",
+   "EI-03",
+   "EI-04",
+   "EI-05",
+   "EI-06",
+   "EI-07",
+   "DT-01",
+   "DT-03",
+   "DT-04",
+   "DT-05",
+   "DT-06",
+   "SA-03",
+   "FN-03",
+   "FN-04",
+   "FN-05",
+   "IP-01",
+   "IP-03",
+   "RE-01",
+   "RE-02",
+   "RE-03",
+   "RE-04",
+   "RE-05",
+   "RG-03",
+   "RG-08",
+   "DS-01",
+   "DS-03",
+   "DS-05"
+  ]
+ },
+ {
+  "report": "Exception Log",
+  "column": "exception_ref",
+  "type": "Text",
+  "description": "Procedure ref that raised the exception.",
+  "aliases": [
+   "Exception Ref",
+   "Test Ref"
+  ],
+  "required": "Key",
+  "scope": "Advanced",
+  "refs": [
+   "DS-05"
+  ]
+ },
+ {
+  "report": "Exception Log",
+  "column": "exception_weight",
+  "type": "Integer",
+  "description": "Severity weight of the exception.",
+  "aliases": [
+   "Severity",
+   "Exception Weight",
+   "Risk Weight"
+  ],
+  "required": "Y",
+  "scope": "Advanced",
+  "refs": [
+   "DS-05"
+  ]
+ }
+]

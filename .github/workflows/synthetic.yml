@@ -1,0 +1,23 @@
+name: Synthetic data generator
+
+on:
+  push:
+    branches: [main]
+    paths: ["synthetic/**", ".github/workflows/synthetic.yml"]
+  pull_request:
+    paths: ["synthetic/**", ".github/workflows/synthetic.yml"]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: synthetic
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      # Synthetic data only. No client data ever reaches CI.
+      - run: python -m pytest -q tests

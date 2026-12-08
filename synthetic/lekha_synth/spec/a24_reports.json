@@ -1,0 +1,357 @@
+[
+ {
+  "report": "Data Extraction Log",
+  "purpose": "One line per report received: proves data reliability before analytics (SA 500)",
+  "client_names": [
+   "IPE Log",
+   "Data Receipt Log"
+  ]
+ },
+ {
+  "report": "Loan Master",
+  "purpose": "Static terms of every loan",
+  "client_names": [
+   "Loan Book",
+   "Loan Details",
+   "Contract Master",
+   "Loan Static Data"
+  ]
+ },
+ {
+  "report": "Customer Master",
+  "purpose": "Borrower KYC and identity data",
+  "client_names": [
+   "CIF Master",
+   "Borrower Master",
+   "KYC Master"
+  ]
+ },
+ {
+  "report": "Disbursement Report",
+  "purpose": "All disbursements in the period",
+  "client_names": [
+   "Disbursal Report",
+   "Disb Register",
+   "Payout Report"
+  ]
+ },
+ {
+  "report": "Repayment Schedule",
+  "purpose": "Instalment-wise contractual schedule",
+  "client_names": [
+   "Amortisation Schedule",
+   "EMI Schedule",
+   "Repayment Plan"
+  ]
+ },
+ {
+  "report": "EAD",
+  "purpose": "Month-end exposure and balances (EAD / POS report)",
+  "client_names": [
+   "Exposure Report",
+   "POS Report",
+   "Portfolio Report",
+   "ECL Input File"
+  ]
+ },
+ {
+  "report": "Interest File",
+  "purpose": "Monthly interest income by loan",
+  "client_names": [
+   "Interest Income Report",
+   "Income Report",
+   "Accrual Report"
+  ]
+ },
+ {
+  "report": "Collection Report",
+  "purpose": "All receipts and their allocation",
+  "client_names": [
+   "Receipt Report",
+   "Collection Register",
+   "Repayment Report"
+  ]
+ },
+ {
+  "report": "NPA Report",
+  "purpose": "Delinquency, stage and NPA classification",
+  "client_names": [
+   "DPD Report",
+   "Asset Classification Report",
+   "IRACP Report"
+  ]
+ },
+ {
+  "report": "Closed Loan List",
+  "purpose": "Loans closed in the period",
+  "client_names": [
+   "Closure Report",
+   "Foreclosed Loans",
+   "Closed Accounts"
+  ]
+ },
+ {
+  "report": "Write-off Register",
+  "purpose": "Technical and actual write-offs",
+  "client_names": [
+   "Write-off Report",
+   "Bad Debt Register"
+  ]
+ },
+ {
+  "report": "Repossession Register",
+  "purpose": "Repossessed assets and sale",
+  "client_names": [
+   "Repo Register",
+   "Asset Seizure Report"
+  ]
+ },
+ {
+  "report": "Bank Statement",
+  "purpose": "Bank statement of disbursement and collection accounts",
+  "client_names": [
+   "Bank Book",
+   "Bank Ledger"
+  ]
+ },
+ {
+  "report": "GL/TB",
+  "purpose": "Trial balance and GL ledger",
+  "client_names": [
+   "Trial Balance",
+   "GL Report",
+   "Ledger"
+  ]
+ },
+ {
+  "report": "GL Journals / Transaction Log",
+  "purpose": "Journal and transaction posting log",
+  "client_names": [
+   "Journal Register",
+   "Voucher Register",
+   "Day Book"
+  ]
+ },
+ {
+  "report": "Audit Trail / Change Log",
+  "purpose": "System log of changes to loan fields",
+  "client_names": [
+   "Audit Log",
+   "Master Change Report",
+   "Amendment Log"
+  ]
+ },
+ {
+  "report": "Product Master / Rate Grid",
+  "purpose": "Policy limits by product",
+  "client_names": [
+   "Product Setup",
+   "Rate Card",
+   "Policy Matrix"
+  ]
+ },
+ {
+  "report": "Authority Matrix",
+  "purpose": "Sanction authority limits",
+  "client_names": [
+   "Delegation of Powers",
+   "Sanction Matrix"
+  ]
+ },
+ {
+  "report": "Rate Reset Log",
+  "purpose": "Floating rate resets",
+  "client_names": [
+   "Rate Change Log",
+   "Repricing Report"
+  ]
+ },
+ {
+  "report": "KFS",
+  "purpose": "Key Fact Statement data",
+  "client_names": [
+   "Key Fact Statement",
+   "KFS Register"
+  ]
+ },
+ {
+  "report": "Penny-check Report",
+  "purpose": "Bank account verification",
+  "client_names": [
+   "Penny Drop Report",
+   "Account Validation"
+  ]
+ },
+ {
+  "report": "Assignment Register",
+  "purpose": "Assigned / securitised / co-lent loans",
+  "client_names": [
+   "Securitisation Register",
+   "DA Register",
+   "Co-lending Report"
+  ]
+ },
+ {
+  "report": "CIC Submission File",
+  "purpose": "Data reported to credit bureaus",
+  "client_names": [
+   "Bureau File",
+   "CIBIL Submission",
+   "CRILC/CIC Upload"
+  ]
+ },
+ {
+  "report": "Insurer / Dealer Statements",
+  "purpose": "Third-party payable and remittance",
+  "client_names": [
+   "Insurance Remittance",
+   "Dealer Payout Statement"
+  ]
+ },
+ {
+  "report": "ECL Model",
+  "purpose": "ECL parameters",
+  "client_names": [
+   "ECL Parameters",
+   "PD LGD Table"
+  ]
+ },
+ {
+  "report": "Related Party List",
+  "purpose": "Employees, directors and related parties",
+  "client_names": [
+   "Employee Master",
+   "Related Party Register",
+   "Director List"
+  ]
+ },
+ {
+  "report": "Holiday Calendar",
+  "purpose": "Bank and public holidays",
+  "client_names": [
+   "Holiday List",
+   "Bank Holiday Calendar"
+  ]
+ },
+ {
+  "report": "EIR Schedule",
+  "purpose": "EIR and amortisation of fees and costs per loan",
+  "client_names": [
+   "EIR Report",
+   "Amortisation Report",
+   "Ind AS EIR Workings"
+  ]
+ },
+ {
+  "report": "Bureau Refresh File",
+  "purpose": "Periodic bureau refresh of existing borrowers",
+  "client_names": [
+   "CIBIL Refresh",
+   "Portfolio Review File",
+   "Soft Pull"
+  ]
+ },
+ {
+  "report": "Overlay Register",
+  "purpose": "Management overlays on ECL",
+  "client_names": [
+   "Post-model Adjustments",
+   "Overlay Workings"
+  ]
+ },
+ {
+  "report": "Application Data",
+  "purpose": "Application and onboarding data",
+  "client_names": [
+   "LOS Data",
+   "Lead Report",
+   "Application Register"
+  ]
+ },
+ {
+  "report": "Event Log",
+  "purpose": "Loan lifecycle events with timestamps",
+  "client_names": [
+   "LOS Audit Trail",
+   "Workflow Log",
+   "Activity Log"
+  ]
+ },
+ {
+  "report": "HR Master",
+  "purpose": "Employees and system users",
+  "client_names": [
+   "Employee Master",
+   "User Master"
+  ]
+ },
+ {
+  "report": "Agent Collection Register",
+  "purpose": "Field / cash collections by agent",
+  "client_names": [
+   "Field Collection Report",
+   "Cash Receipt Register"
+  ]
+ },
+ {
+  "report": "NACH Presentation Report",
+  "purpose": "Mandate presentations and results",
+  "client_names": [
+   "NACH Report",
+   "ECS Bounce Report"
+  ]
+ },
+ {
+  "report": "Legal Tracker",
+  "purpose": "Legal and recovery actions",
+  "client_names": [
+   "Legal MIS",
+   "SARFAESI Tracker"
+  ]
+ },
+ {
+  "report": "CRILC Return",
+  "purpose": "Large exposure and SMA reporting",
+  "client_names": [
+   "CRILC Report"
+  ]
+ },
+ {
+  "report": "Regulatory Returns",
+  "purpose": "RBI return figures",
+  "client_names": [
+   "DNBS Returns",
+   "XBRL Returns"
+  ]
+ },
+ {
+  "report": "DLG Register",
+  "purpose": "Default loss guarantee arrangements",
+  "client_names": [
+   "FLDG Register",
+   "DLG Invocation Report"
+  ]
+ },
+ {
+  "report": "Branch Master",
+  "purpose": "Branch details",
+  "client_names": [
+   "Branch List"
+  ]
+ },
+ {
+  "report": "Dealer Price List",
+  "purpose": "Model-wise price list for financed assets",
+  "client_names": [
+   "Model Price List",
+   "Ex-showroom List"
+  ]
+ },
+ {
+  "report": "Exception Log",
+  "purpose": "Exceptions raised by all analytics",
+  "client_names": [
+   "Exception Register"
+  ]
+ }
+]
