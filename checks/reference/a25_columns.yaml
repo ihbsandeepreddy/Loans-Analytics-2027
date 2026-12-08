@@ -1,0 +1,4105 @@
+# Snapshot of sheet A25 (Column Dictionary): one entry per standard column name.
+accrual_days:
+  type: Integer
+  description: Days for which interest was charged in the period.
+  aliases:
+  - Days
+  - No of Days
+  reports:
+    Interest File:
+      required: Y
+      scope: Basic
+  used_in:
+  - II-01
+accrued_interest:
+  type: Amount
+  description: Interest accrued and receivable at period end.
+  aliases:
+  - Accrued Interest
+  - Interest Receivable
+  reports:
+    EAD:
+      required: Y
+      scope: Both
+    Interest File:
+      required: N
+      scope: Both
+  used_in:
+  - RR-05
+  - CT-02
+  - EC-04
+  - EI-06
+accrued_not_due_interest:
+  type: Amount
+  description: Interest accrued from last due date to period end, not yet due.
+  aliases:
+  - Accrued-not-due
+  - ANBD
+  - Accrued Not Due
+  reports:
+    EAD:
+      required: N
+      scope: Basic
+  used_in:
+  - RR-07
+address:
+  type: Text
+  description: Residential / business address.
+  aliases:
+  - Address Line
+  - Current Address
+  reports:
+    Customer Master:
+      required: N
+      scope: Both
+    Application Data:
+      required: N
+      scope: Both
+    HR Master:
+      required: N
+      scope: Both
+  used_in:
+  - BR-02
+  - FN-01
+  - FN-02
+  - FN-07
+  - FN-08
+  - IP-05
+advance_adjusted_date:
+  type: Date
+  description: Date advance receipt was adjusted to EMI.
+  aliases:
+  - Adjusted Date
+  reports:
+    Collection Report:
+      required: N
+      scope: Basic
+  used_in:
+  - CL-09
+advance_emi_deducted:
+  type: Amount
+  description: EMI(s) deducted upfront from the disbursement.
+  aliases:
+  - Advance EMI
+  - Advance Instalment
+  - Upfront EMI
+  reports:
+    Loan Master:
+      required: N
+      scope: Basic
+  used_in:
+  - AC-01
+advance_receipt_amount:
+  type: Amount
+  description: Amount received in excess of the due EMI and held as advance.
+  aliases:
+  - Advance Receipt
+  - Excess Received
+  - Advance Amt
+  - Advance EMI Received
+  reports:
+    Collection Report:
+      required: N
+      scope: Basic
+  used_in:
+  - II-08
+  - CL-09
+agent_id:
+  type: Text
+  description: Collection agent / field officer ID.
+  aliases:
+  - Agent ID
+  - Field Officer
+  - Collector ID
+  - Executive Code
+  reports:
+    Agent Collection Register:
+      required: Y
+      scope: Advanced
+  used_in:
+  - FN-10
+  - RE-01
+application_date:
+  type: Date
+  description: Date of loan application.
+  aliases:
+  - Application Dt
+  - Login Date
+  reports:
+    Loan Master:
+      required: N
+      scope: Both
+    Application Data:
+      required: N
+      scope: Both
+  used_in:
+  - DL-02
+  - FN-08
+application_id:
+  type: Text
+  description: Application number.
+  aliases:
+  - Application No
+  - Application ID
+  - Lead ID
+  reports:
+    Application Data:
+      required: Key
+      scope: Advanced
+  used_in:
+  - FN-08
+approval_level:
+  type: Code
+  description: Approval level / authority tier of sanction.
+  aliases:
+  - Authority Level
+  - Approval Tier
+  - Sanction Level
+  reports:
+    Loan Master:
+      required: N
+      scope: Basic
+    Authority Matrix:
+      required: Key
+      scope: Basic
+  used_in:
+  - AC-10
+approval_ref:
+  type: Text
+  description: Approval reference for write-off, waiver or settlement.
+  aliases:
+  - Approval No
+  - Approval Reference
+  - Sanction Note No
+  reports:
+    Closed Loan List:
+      required: N
+      scope: Both
+    Write-off Register:
+      required: N
+      scope: Both
+    Overlay Register:
+      required: N
+      scope: Both
+  used_in:
+  - NP-08
+  - CL-05
+  - CL-07
+  - RE-03
+approval_timestamp:
+  type: Date
+  description: Date and time of sanction approval.
+  aliases:
+  - Approval Time
+  - Sanction Timestamp
+  reports:
+    Event Log:
+      required: Y
+      scope: Advanced
+  used_in:
+  - IP-02
+as_on_date:
+  type: Date
+  description: Reporting date of the snapshot.
+  aliases:
+  - Report Date
+  - As On Date
+  - Month End
+  - Period End
+  reports:
+    Data Extraction Log:
+      required: Key
+      scope: Both
+    EAD:
+      required: Key
+      scope: Both
+    Interest File:
+      required: Key
+      scope: Both
+    NPA Report:
+      required: Key
+      scope: Both
+    GL/TB:
+      required: Key
+      scope: Both
+    CIC Submission File:
+      required: Key
+      scope: Both
+    EIR Schedule:
+      required: Key
+      scope: Both
+    Bureau Refresh File:
+      required: Key
+      scope: Both
+    Overlay Register:
+      required: Key
+      scope: Both
+    CRILC Return:
+      required: Key
+      scope: Both
+    Regulatory Returns:
+      required: Key
+      scope: Both
+    DLG Register:
+      required: Key
+      scope: Both
+  used_in:
+  - DCI-09
+  - DL-06
+  - PB-01
+  - PB-02
+  - EC-02
+  - EC-06
+  - EC-10
+  - SA-01
+  - SA-03
+  - RE-01
+  - RG-02
+  - DS-01
+  - DS-02
+asset_class:
+  type: Code
+  description: IRACP asset class (Standard, Substandard, Doubtful, Loss).
+  aliases:
+  - Asset Classification
+  - IRAC Class
+  reports:
+    EAD:
+      required: N
+      scope: Basic
+    NPA Report:
+      required: N
+      scope: Basic
+  used_in:
+  - CR-11
+asset_cost:
+  type: Amount
+  description: Cost / invoice value of financed asset.
+  aliases:
+  - Asset Value
+  - Invoice Value
+  - Vehicle Cost
+  reports:
+    Loan Master:
+      required: N
+      scope: Both
+    Dealer Price List:
+      required: N
+      scope: Both
+  used_in:
+  - AC-04
+  - PB-05
+  - PB-06
+  - FN-06
+  - FN-09
+  - RG-06
+asset_id:
+  type: Text
+  description: Chassis / engine / asset identification number.
+  aliases:
+  - Chassis No
+  - Engine No
+  - Asset ID
+  - Registration No
+  reports:
+    Loan Master:
+      required: N
+      scope: Basic
+  used_in:
+  - DCI-04
+assignment_date:
+  type: Date
+  description: Date of assignment / transfer.
+  aliases:
+  - Transfer Date
+  reports:
+    Assignment Register:
+      required: Key
+      scope: Both
+  used_in:
+  - CR-10
+  - DT-04
+  - DT-05
+assignment_flag:
+  type: Flag
+  description: Y if the loan is assigned, securitised or co-lent.
+  aliases:
+  - Assignment Flag
+  - Co-lending Flag
+  - DA Flag
+  - PTC Flag
+  reports:
+    Loan Master:
+      required: N
+      scope: Basic
+    EAD:
+      required: N
+      scope: Basic
+  used_in:
+  - CR-10
+assignment_type:
+  type: Code
+  description: Assignment, securitisation or co-lending.
+  aliases:
+  - Transfer Type
+  - Deal Type
+  reports:
+    Assignment Register:
+      required: Y
+      scope: Both
+  used_in:
+  - CR-10
+  - DT-01
+bank_account_no:
+  type: Text
+  description: Bank account number of customer or beneficiary.
+  aliases:
+  - Bank A/c
+  - Account Number
+  - Beneficiary A/c
+  reports:
+    Customer Master:
+      required: N
+      scope: Both
+    Disbursement Report:
+      required: Y
+      scope: Both
+    Bank Statement:
+      required: Key
+      scope: Both
+    Penny-check Report:
+      required: Y
+      scope: Both
+    HR Master:
+      required: N
+      scope: Both
+  used_in:
+  - RR-10
+  - BR-01
+  - BR-02
+  - FN-01
+  - FN-03
+  - FN-04
+  - FN-05
+  - IP-05
+bank_debit_date:
+  type: Date
+  description: Date of bank debit for disbursement.
+  aliases:
+  - Debit Date
+  - Bank Date
+  reports:
+    Disbursement Report:
+      required: Y
+      scope: Basic
+  used_in:
+  - DL-13
+  - II-02
+  - CT-01
+benchmark_pct:
+  type: Rate
+  description: Benchmark rate applied at reset (e.g. EBLR, MCLR).
+  aliases:
+  - Benchmark
+  - EBLR
+  - Base Rate
+  reports:
+    Rate Reset Log:
+      required: Y
+      scope: Basic
+  used_in:
+  - AC-12
+beneficiary_name:
+  type: Text
+  description: Name of beneficiary account holder.
+  aliases:
+  - Payee Name
+  - Beneficiary
+  reports:
+    Disbursement Report:
+      required: N
+      scope: Both
+    Penny-check Report:
+      required: N
+      scope: Both
+  used_in:
+  - BR-01
+  - FN-03
+  - FN-04
+  - IP-05
+birth_date:
+  type: Date
+  description: Date of birth of borrower.
+  aliases:
+  - Date of Birth
+  - Birth Date
+  - DOB
+  reports:
+    Customer Master:
+      required: Y
+      scope: Both
+  used_in:
+  - DL-12
+  - FN-02
+booking_date:
+  type: Date
+  description: Date the loan was booked in the system.
+  aliases:
+  - Booking Dt
+  - Loan Booking Date
+  reports:
+    Loan Master:
+      required: N
+      scope: Basic
+    Disbursement Report:
+      required: N
+      scope: Basic
+  used_in:
+  - CT-01
+borrower_type:
+  type: Code
+  description: Individual, MSE or Non-individual.
+  aliases:
+  - Constitution
+  - Borrower Category
+  - Customer Type
+  reports:
+    Loan Master:
+      required: Y
+      scope: Both
+  used_in:
+  - CL-08
+  - DS-03
+bounce_charge_rate:
+  type: Rate
+  description: Charge per bounce / return as per policy (Rs per event).
+  aliases:
+  - Charge Rate
+  - Bounce Fee
+  reports:
+    Collection Report:
+      required: N
+      scope: Basic
+  used_in:
+  - II-14
+bounce_count:
+  type: Integer
+  description: Number of cheque / NACH bounces.
+  aliases:
+  - Bounce Count
+  - Returns
+  reports:
+    Collection Report:
+      required: N
+      scope: Basic
+  used_in:
+  - II-14
+branch_code:
+  type: Code
+  description: Branch code.
+  aliases:
+  - Branch
+  - Branch ID
+  - Branch Name
+  reports:
+    Loan Master:
+      required: Y
+      scope: Both
+    Disbursement Report:
+      required: N
+      scope: Both
+    EAD:
+      required: N
+      scope: Both
+    Branch Master:
+      required: Key
+      scope: Both
+  used_in:
+  - DCI-02
+  - DCI-08
+  - BR-04
+  - BR-05
+  - SA-01
+  - FN-07
+  - RE-01
+  - RE-03
+branch_pin_code:
+  type: Text
+  description: PIN code of the branch.
+  aliases:
+  - Branch PIN
+  - Branch Pincode
+  reports:
+    Branch Master:
+      required: N
+      scope: Advanced
+  used_in:
+  - FN-07
+bureau_cutoff_score:
+  type: Integer
+  description: Minimum bureau score in credit policy.
+  aliases:
+  - Score Cut-off
+  - Min CIBIL
+  reports:
+    Product Master / Rate Grid:
+      required: N
+      scope: Basic
+  used_in:
+  - BR-08
+bureau_score:
+  type: Integer
+  description: Credit bureau score at sanction.
+  aliases:
+  - CIBIL Score
+  - Credit Score
+  reports:
+    Loan Master:
+      required: N
+      scope: Both
+    Customer Master:
+      required: N
+      scope: Both
+  used_in:
+  - BR-08
+  - PB-05
+  - PB-06
+  - EC-05
+  - RG-06
+cancelled_flag:
+  type: Flag
+  description: Y if the LAN was cancelled / rejected after being allotted.
+  aliases:
+  - Cancelled
+  - Rejected
+  - Cancellation Flag
+  reports:
+    Loan Master:
+      required: N
+      scope: Both
+  used_in:
+  - DCI-05
+  - FN-09
+change_date:
+  type: Date
+  description: Date of change.
+  aliases:
+  - Change Dt
+  - Modified Date
+  reports:
+    Audit Trail / Change Log:
+      required: Key
+      scope: Basic
+  used_in:
+  - DCI-11
+charges_allocated:
+  type: Amount
+  description: Receipt applied to charges.
+  aliases:
+  - Charges Paid
+  - Fees Paid
+  reports:
+    Collection Report:
+      required: Y
+      scope: Basic
+  used_in:
+  - II-09
+  - NP-07
+checker_id:
+  type: Text
+  description: User who approved the entry (checker).
+  aliases:
+  - Checker
+  - Approved By
+  - Authorised By
+  - Authoriser
+  reports:
+    GL Journals / Transaction Log:
+      required: N
+      scope: Both
+    Audit Trail / Change Log:
+      required: N
+      scope: Both
+  used_in:
+  - BR-09
+  - IP-03
+ckyc_no:
+  type: Text
+  description: Central KYC registry number.
+  aliases:
+  - CKYC Number
+  - CKYC ID
+  reports:
+    Customer Master:
+      required: Y
+      scope: Basic
+  used_in:
+  - DCI-12
+clearing_date:
+  type: Date
+  description: Date funds cleared in bank.
+  aliases:
+  - Clearing Dt
+  - Realisation Date
+  reports:
+    Collection Report:
+      required: N
+      scope: Basic
+  used_in:
+  - CT-03
+closure_date:
+  type: Date
+  description: Date loan was closed.
+  aliases:
+  - Closed Date
+  - Closure Dt
+  - Foreclosure Date
+  reports:
+    Loan Master:
+      required: N
+      scope: Both
+    Closed Loan List:
+      required: Y
+      scope: Both
+    Repossession Register:
+      required: N
+      scope: Both
+  used_in:
+  - CR-04
+  - CR-11
+  - DL-07
+  - DL-09
+  - II-03
+  - II-04
+  - NP-10
+  - CL-05
+  - CL-06
+  - BR-07
+  - CT-04
+  - PB-02
+  - EI-02
+  - EI-03
+closure_type:
+  type: Code
+  description: Closure type (Maturity, Foreclosure, Settlement, Repossession).
+  aliases:
+  - Closure Reason
+  - Closure Mode
+  reports:
+    Closed Loan List:
+      required: Y
+      scope: Both
+  used_in:
+  - II-04
+  - CL-07
+  - PB-04
+control_total_amount:
+  type: Amount
+  description: Control total printed by the system for the report.
+  aliases:
+  - Report Total
+  - Grand Total
+  reports:
+    Data Extraction Log:
+      required: Y
+      scope: Basic
+  used_in:
+  - DCI-00
+  - DCI-01
+credit_amount:
+  type: Amount
+  description: Credit amount in bank statement.
+  aliases:
+  - Credit
+  - Deposit
+  - Cr Amount
+  - Bank Credit
+  reports:
+    Bank Statement:
+      required: Y
+      scope: Both
+  used_in:
+  - RR-11
+  - SA-04
+credit_enhancement_amount:
+  type: Amount
+  description: Cash collateral / first-loss support provided.
+  aliases:
+  - Credit Enhancement
+  - Cash Collateral
+  - FLDG
+  reports:
+    Assignment Register:
+      required: N
+      scope: Advanced
+  used_in:
+  - DT-01
+credit_total:
+  type: Amount
+  description: Total credits in the period.
+  aliases:
+  - Period Credits
+  - Total Credit
+  reports:
+    GL/TB:
+      required: N
+      scope: Basic
+  used_in:
+  - RR-05
+current_bureau_score:
+  type: Integer
+  description: Latest bureau score from periodic refresh.
+  aliases:
+  - Current CIBIL
+  - Refreshed Score
+  - Latest Bureau Score
+  reports:
+    Bureau Refresh File:
+      required: Y
+      scope: Advanced
+  used_in:
+  - EC-05
+customer_id:
+  type: Text
+  description: Unique customer / borrower ID.
+  aliases:
+  - Cust ID
+  - CIF
+  - UCIC
+  - Customer No
+  - Borrower ID
+  reports:
+    Loan Master:
+      required: Y
+      scope: Both
+    Customer Master:
+      required: Key
+      scope: Both
+    Disbursement Report:
+      required: N
+      scope: Both
+    EAD:
+      required: N
+      scope: Both
+    Collection Report:
+      required: N
+      scope: Both
+    NPA Report:
+      required: N
+      scope: Both
+    Closed Loan List:
+      required: N
+      scope: Both
+    Assignment Register:
+      required: N
+      scope: Both
+    Bureau Refresh File:
+      required: Key
+      scope: Both
+    Application Data:
+      required: N
+      scope: Both
+    CRILC Return:
+      required: Key
+      scope: Both
+  used_in:
+  - DCI-02
+  - DCI-04
+  - CR-08
+  - NP-05
+  - NP-10
+  - CL-03
+  - BR-05
+  - EC-05
+  - DT-05
+  - FN-01
+  - FN-02
+  - IP-05
+  - RG-01
+  - RG-04
+  - RG-07
+  - DS-04
+customer_name:
+  type: Text
+  description: Name of borrower.
+  aliases:
+  - Borrower Name
+  - Applicant Name
+  - Name
+  reports:
+    Customer Master:
+      required: Y
+      scope: Both
+  used_in:
+  - BR-01
+  - BR-03
+  - FN-02
+  - FN-03
+dealer_account_no:
+  type: Text
+  description: Dealer bank account number.
+  aliases:
+  - Dealer A/c
+  - Dealer Bank Account
+  reports:
+    Disbursement Report:
+      required: N
+      scope: Basic
+  used_in:
+  - BR-01
+dealer_code:
+  type: Code
+  description: Dealer / DSA / agent code.
+  aliases:
+  - Dealer
+  - DSA
+  - Dealer ID
+  - Channel Code
+  - Agent Code
+  reports:
+    Loan Master:
+      required: Y
+      scope: Both
+    Disbursement Report:
+      required: N
+      scope: Both
+    Insurer / Dealer Statements:
+      required: N
+      scope: Both
+    Application Data:
+      required: N
+      scope: Both
+    Dealer Price List:
+      required: Key
+      scope: Both
+  used_in:
+  - BR-04
+  - BR-05
+  - BR-06
+  - PB-06
+  - FN-03
+  - FN-06
+  - FN-08
+  - FN-09
+dealer_payable_amount:
+  type: Amount
+  description: Amount payable to dealer.
+  aliases:
+  - Dealer Payout
+  - Dealer Payable
+  reports:
+    GL/TB:
+      required: N
+      scope: Both
+    Insurer / Dealer Statements:
+      required: N
+      scope: Both
+  used_in:
+  - RR-12
+  - EI-07
+debit_amount:
+  type: Amount
+  description: Debit amount in bank statement.
+  aliases:
+  - Debit
+  - Withdrawal
+  - Dr Amount
+  reports:
+    Bank Statement:
+      required: Y
+      scope: Both
+  used_in:
+  - RR-09
+  - DT-03
+debit_total:
+  type: Amount
+  description: Total debits in the period.
+  aliases:
+  - Period Debits
+  - Total Debit
+  reports:
+    GL/TB:
+      required: N
+      scope: Basic
+  used_in:
+  - RR-05
+deposit_date:
+  type: Date
+  description: Date cash was deposited in the bank.
+  aliases:
+  - Deposit Date
+  - Cash Deposit Date
+  - Banking Date
+  reports:
+    Agent Collection Register:
+      required: Y
+      scope: Advanced
+  used_in:
+  - FN-10
+deviation_flag:
+  type: Flag
+  description: Y if sanctioned with a credit-policy deviation.
+  aliases:
+  - Deviation
+  - Policy Deviation
+  - Exception Flag
+  reports:
+    Loan Master:
+      required: Y
+      scope: Advanced
+  used_in:
+  - IP-02
+device_id:
+  type: Text
+  description: Device ID captured at application.
+  aliases:
+  - Device ID
+  - Device Fingerprint
+  - IMEI
+  reports:
+    Application Data:
+      required: Y
+      scope: Advanced
+  used_in:
+  - FN-01
+  - FN-08
+disbursed_amount:
+  type: Amount
+  description: Gross principal disbursed (before deductions).
+  aliases:
+  - Disbursed Amt
+  - Loan Amount
+  - Principal Disbursed
+  reports:
+    Loan Master:
+      required: Y
+      scope: Both
+    Disbursement Report:
+      required: Y
+      scope: Both
+    EAD:
+      required: N
+      scope: Both
+    Assignment Register:
+      required: N
+      scope: Both
+  used_in:
+  - DCI-01
+  - DCI-03
+  - DCI-04
+  - DCI-07
+  - DCI-10
+  - DL-04
+  - AC-01
+  - AC-03
+  - AC-04
+  - AC-05
+  - AC-09
+  - AC-10
+  - AC-13
+  - RR-01
+  - RR-02
+  - RR-09
+  - II-02
+  - II-11
+  - BR-06
+  - BR-07
+  - BR-10
+  - CT-05
+  - CT-06
+  - PB-01
+  - PB-03
+  - PB-05
+  - PB-06
+  - EI-01
+  - DT-06
+  - SA-02
+  - FN-05
+  - FN-06
+  - RG-06
+disbursement_date:
+  type: Date
+  description: Date of disbursement as per system.
+  aliases:
+  - Disb Date
+  - Disbursement Dt
+  - Loan Start Date
+  - Disbursal Date
+  reports:
+    Loan Master:
+      required: Y
+      scope: Both
+    Disbursement Report:
+      required: Y
+      scope: Both
+    EAD:
+      required: N
+      scope: Both
+  used_in:
+  - DCI-02
+  - DCI-03
+  - DCI-04
+  - DCI-09
+  - DCI-12
+  - CR-01
+  - CR-02
+  - CR-08
+  - DL-01
+  - DL-03
+  - DL-04
+  - DL-06
+  - DL-07
+  - DL-09
+  - DL-11
+  - DL-12
+  - DL-13
+  - RR-09
+  - NP-10
+  - BR-04
+  - BR-07
+  - CT-01
+  - PB-01
+  - PB-03
+  - PB-05
+  - DT-04
+  - SA-03
+  - FN-04
+  - FN-05
+  - FN-09
+  - DS-01
+disbursement_mode:
+  type: Code
+  description: Mode of disbursement (NEFT, RTGS, cheque, cash).
+  aliases:
+  - Disb Mode
+  - Disbursement Mode
+  - Payout Mode
+  reports:
+    Disbursement Report:
+      required: Y
+      scope: Basic
+  used_in:
+  - BR-10
+dlg_amount:
+  type: Amount
+  description: Default loss guarantee invoked.
+  aliases:
+  - DLG Invoked
+  - Default Loss Guarantee
+  reports:
+    DLG Register:
+      required: N
+      scope: Advanced
+  used_in:
+  - RG-08
+doc_release_date:
+  type: Date
+  description: Date original documents / security were released.
+  aliases:
+  - Document Release Date
+  - Title Release Date
+  reports:
+    Closed Loan List:
+      required: Y
+      scope: Basic
+  used_in:
+  - CL-06
+dpd:
+  type: Integer
+  description: Days past due as per system.
+  aliases:
+  - DPD
+  - Days Overdue
+  - Overdue Days
+  reports:
+    EAD:
+      required: Y
+      scope: Both
+    Collection Report:
+      required: N
+      scope: Both
+    NPA Report:
+      required: Y
+      scope: Both
+  used_in:
+  - CR-07
+  - CR-11
+  - DL-10
+  - II-14
+  - NP-01
+  - NP-02
+  - NP-09
+  - NP-10
+  - NP-13
+  - BR-04
+  - PB-01
+  - PB-02
+  - PB-03
+  - PB-06
+  - EC-02
+  - EC-06
+  - EC-08
+  - SA-04
+  - FN-01
+  - FN-04
+  - FN-05
+  - FN-09
+  - FN-10
+  - IP-02
+  - RE-01
+  - RE-03
+  - RE-04
+  - RG-01
+  - RG-08
+dsa_commission_amount:
+  type: Amount
+  description: DSA / dealer commission directly attributable to the loan.
+  aliases:
+  - DSA Commission
+  - Dealer Commission
+  - Sourcing Cost
+  - Payout
+  reports:
+    Loan Master:
+      required: Y
+      scope: Advanced
+  used_in:
+  - EI-01
+  - EI-02
+  - EI-07
+due_date:
+  type: Date
+  description: Due date of the instalment.
+  aliases:
+  - EMI Due Date
+  - Instalment Date
+  - Due Dt
+  reports:
+    Repayment Schedule:
+      required: Y
+      scope: Both
+  used_in:
+  - DL-08
+  - RR-07
+  - II-08
+  - NP-01
+  - CT-02
+  - EI-01
+  - SA-04
+  - RG-02
+  - DS-02
+ead_amount:
+  type: Amount
+  description: Exposure at default (principal + accrued interest as per ECL).
+  aliases:
+  - EAD
+  - Exposure
+  reports:
+    EAD:
+      required: N
+      scope: Both
+    NPA Report:
+      required: N
+      scope: Both
+  used_in:
+  - II-10
+  - NP-12
+  - CT-05
+  - EC-01
+  - EC-03
+  - EC-04
+  - EC-07
+  - EC-09
+ecl_pct:
+  type: Rate
+  description: ECL rate by stage and product.
+  aliases:
+  - ECL %
+  - Provision Rate
+  reports:
+    ECL Model:
+      required: N
+      scope: Basic
+  used_in:
+  - NP-12
+eir_amortisation_amount:
+  type: Amount
+  description: EIR amortisation taken to income in the period.
+  aliases:
+  - EIR Amortisation
+  - Fee Amortisation
+  - EIR Income
+  reports:
+    EIR Schedule:
+      required: Y
+      scope: Advanced
+  used_in:
+  - EI-02
+  - EI-03
+  - SA-01
+  - SA-02
+eir_pct:
+  type: Rate
+  description: Effective interest rate per loan (% p.a.).
+  aliases:
+  - EIR
+  - Effective Rate
+  - Effective Interest Rate
+  reports:
+    EIR Schedule:
+      required: Y
+      scope: Advanced
+  used_in:
+  - EC-01
+  - EC-03
+  - EI-01
+  - EI-04
+  - EI-05
+  - EI-06
+eis_receivable_amount:
+  type: Amount
+  description: Excess interest spread receivable.
+  aliases:
+  - EIS Receivable
+  - Excess Interest Spread
+  - Interest Strip
+  reports:
+    Assignment Register:
+      required: N
+      scope: Advanced
+  used_in:
+  - DT-02
+email:
+  type: Text
+  description: Borrower e-mail.
+  aliases:
+  - Email ID
+  - E-mail
+  reports:
+    Customer Master:
+      required: N
+      scope: Both
+    Application Data:
+      required: N
+      scope: Both
+  used_in:
+  - BR-02
+  - FN-01
+  - FN-08
+emi_amount:
+  type: Amount
+  description: Contractual EMI.
+  aliases:
+  - EMI
+  - Instalment Amount
+  - Monthly Instalment
+  reports:
+    Loan Master:
+      required: Y
+      scope: Both
+    Repayment Schedule:
+      required: Y
+      scope: Both
+    NACH Presentation Report:
+      required: N
+      scope: Both
+  used_in:
+  - DCI-02
+  - DCI-07
+  - DCI-10
+  - AC-05
+  - AC-12
+  - AC-13
+  - NP-09
+  - CL-08
+  - BR-08
+  - CT-06
+  - EI-01
+  - EI-05
+  - SA-04
+  - RG-07
+employer_name:
+  type: Text
+  description: Employer of salaried borrower.
+  aliases:
+  - Employer
+  - Company Name
+  - Organisation
+  reports:
+    Customer Master:
+      required: Y
+      scope: Advanced
+  used_in:
+  - FN-01
+entry_date:
+  type: Date
+  description: Date and time the entry was posted in the system.
+  aliases:
+  - Posting Date
+  - Entry Dt
+  - Created Date
+  reports:
+    GL Journals / Transaction Log:
+      required: Y
+      scope: Both
+  used_in:
+  - BR-09
+  - CT-08
+  - IP-04
+event_name:
+  type: Code
+  description: Loan lifecycle event (application, sanction, disbursement).
+  aliases:
+  - Event
+  - Activity
+  - Stage Name
+  reports:
+    Event Log:
+      required: Key
+      scope: Advanced
+  used_in:
+  - IP-01
+  - IP-03
+event_timestamp:
+  type: Date
+  description: Date and time of the event.
+  aliases:
+  - Event Time
+  - Activity Timestamp
+  - Timestamp
+  reports:
+    Event Log:
+      required: Key
+      scope: Advanced
+  used_in:
+  - IP-01
+exception_ref:
+  type: Text
+  description: Procedure ref that raised the exception.
+  aliases:
+  - Exception Ref
+  - Test Ref
+  reports:
+    Exception Log:
+      required: Key
+      scope: Advanced
+  used_in:
+  - DS-05
+exception_weight:
+  type: Integer
+  description: Severity weight of the exception.
+  aliases:
+  - Severity
+  - Exception Weight
+  - Risk Weight
+  reports:
+    Exception Log:
+      required: Y
+      scope: Advanced
+  used_in:
+  - DS-05
+exit_date:
+  type: Date
+  description: Employee exit date.
+  aliases:
+  - Exit Date
+  - Relieving Date
+  - Date of Leaving
+  reports:
+    HR Master:
+      required: Y
+      scope: Advanced
+  used_in:
+  - IP-03
+external_dpd:
+  type: Integer
+  description: Highest DPD with other lenders.
+  aliases:
+  - Max DPD Other Lenders
+  - External DPD
+  - Bureau DPD
+  reports:
+    Bureau Refresh File:
+      required: Y
+      scope: Advanced
+  used_in:
+  - EC-05
+extracted_by:
+  type: Text
+  description: Person who extracted / witnessed the extraction.
+  aliases:
+  - Extracted By
+  - Witnessed By
+  reports:
+    Data Extraction Log:
+      required: N
+      scope: Basic
+  used_in:
+  - DCI-00
+father_name:
+  type: Text
+  description: Father's / spouse's name.
+  aliases:
+  - Father Name
+  - Father's Name
+  - Spouse Name
+  reports:
+    Customer Master:
+      required: Y
+      scope: Advanced
+  used_in:
+  - FN-02
+field_changed:
+  type: Text
+  description: Name of the field changed.
+  aliases:
+  - Field Name
+  - Attribute
+  reports:
+    Audit Trail / Change Log:
+      required: Key
+      scope: Basic
+  used_in:
+  - DCI-11
+  - CL-08
+first_emi_date:
+  type: Date
+  description: Due date of first EMI.
+  aliases:
+  - First EMI Dt
+  - First Due Date
+  - Repayment Start Date
+  reports:
+    Loan Master:
+      required: Y
+      scope: Basic
+  used_in:
+  - DCI-02
+  - DL-03
+  - DL-05
+  - DL-10
+  - AC-07
+foir_pct:
+  type: Rate
+  description: Fixed obligation to income ratio at sanction (%).
+  aliases:
+  - FOIR %
+  - Obligation Ratio
+  reports:
+    Loan Master:
+      required: N
+      scope: Both
+  used_in:
+  - BR-08
+  - PB-05
+  - PB-06
+foreclosure_charge_amount:
+  type: Amount
+  description: Foreclosure charges levied.
+  aliases:
+  - Foreclosure Fee
+  - Preclosure Charges
+  reports:
+    Collection Report:
+      required: N
+      scope: Basic
+    Closed Loan List:
+      required: N
+      scope: Basic
+  used_in:
+  - II-04
+gl_balance:
+  type: Amount
+  description: GL closing balance (Dr +ve, Cr -ve).
+  aliases:
+  - TB Balance
+  - GL Closing Balance
+  - Ledger Balance
+  reports:
+    GL/TB:
+      required: Y
+      scope: Both
+  used_in:
+  - AC-08
+  - RR-08
+  - II-11
+  - EI-02
+  - EI-07
+  - SA-02
+gl_code:
+  type: Code
+  description: General ledger account code.
+  aliases:
+  - GL
+  - GL Account
+  - Account Code
+  reports:
+    GL/TB:
+      required: Key
+      scope: Basic
+    GL Journals / Transaction Log:
+      required: Y
+      scope: Basic
+  used_in:
+  - DCI-08
+  - II-12
+gl_description:
+  type: Text
+  description: GL account name.
+  aliases:
+  - GL Name
+  - Account Name
+  reports:
+    GL/TB:
+      required: Y
+      scope: Basic
+  used_in:
+  - RR-05
+group_id:
+  type: Code
+  description: Borrower group identifier.
+  aliases:
+  - Group ID
+  - Group Code
+  - Borrower Group
+  reports:
+    Customer Master:
+      required: N
+      scope: Advanced
+  used_in:
+  - RG-04
+gst_amount:
+  type: Amount
+  description: GST collected / payable.
+  aliases:
+  - GST
+  reports:
+    GL/TB:
+      required: N
+      scope: Basic
+    Insurer / Dealer Statements:
+      required: N
+      scope: Basic
+  used_in:
+  - RR-12
+guarantor_id:
+  type: Text
+  description: Customer ID / PAN of guarantor or co-applicant.
+  aliases:
+  - Guarantor
+  - Co-applicant ID
+  - Co-borrower ID
+  reports:
+    Customer Master:
+      required: Y
+      scope: Advanced
+  used_in:
+  - FN-01
+  - RG-04
+holiday_date:
+  type: Date
+  description: Bank / public holiday date.
+  aliases:
+  - Holiday
+  - Holiday Dt
+  reports:
+    Holiday Calendar:
+      required: Key
+      scope: Both
+  used_in:
+  - DL-13
+  - IP-04
+holiday_name:
+  type: Text
+  description: Name of the holiday.
+  aliases:
+  - Occasion
+  reports:
+    Holiday Calendar:
+      required: N
+      scope: Basic
+  used_in:
+  - DL-13
+household_income:
+  type: Amount
+  description: Annual household income (MFI).
+  aliases:
+  - Household Income
+  - Annual Household Income
+  - Family Income
+  reports:
+    Customer Master:
+      required: N
+      scope: Advanced
+  used_in:
+  - RG-07
+instalment_no:
+  type: Integer
+  description: Instalment sequence number.
+  aliases:
+  - Inst No
+  - EMI No
+  - Seq
+  reports:
+    Repayment Schedule:
+      required: Key
+      scope: Basic
+  used_in:
+  - DCI-10
+insurance_amount:
+  type: Amount
+  description: Insurance premium collected at disbursement.
+  aliases:
+  - Insurance
+  - Insurance Premium
+  - Premium Collected
+  - Premium
+  reports:
+    Loan Master:
+      required: N
+      scope: Basic
+    KFS:
+      required: N
+      scope: Basic
+    Insurer / Dealer Statements:
+      required: Y
+      scope: Basic
+  used_in:
+  - AC-01
+  - RR-12
+insurance_remitted_amount:
+  type: Amount
+  description: Insurance premium remitted to the insurer.
+  aliases:
+  - Premium Remitted
+  - Remitted Amount
+  reports:
+    Insurer / Dealer Statements:
+      required: Y
+      scope: Basic
+  used_in:
+  - RR-12
+interest_accrued:
+  type: Amount
+  description: Interest accrued during period.
+  aliases:
+  - Interest Accrual
+  - Accrual Amt
+  reports:
+    Interest File:
+      required: N
+      scope: Basic
+  used_in:
+  - RR-06
+interest_allocated:
+  type: Amount
+  description: Part of a single receipt applied to interest (Collection Report).
+  aliases:
+  - Interest Paid
+  - Interest Component Received
+  reports:
+    Collection Report:
+      required: Y
+      scope: Basic
+  used_in:
+  - II-09
+  - NP-07
+interest_collected:
+  type: Amount
+  description: Total interest collected on the loan during the period (summary field in Interest
+    File).
+  aliases:
+  - Interest Received (period total)
+  - Int Collected
+  reports:
+    Interest File:
+      required: N
+      scope: Basic
+  used_in:
+  - RR-06
+interest_due:
+  type: Amount
+  description: Interest component of instalment.
+  aliases:
+  - Interest Component
+  - Interest Portion
+  reports:
+    Repayment Schedule:
+      required: Y
+      scope: Both
+  used_in:
+  - DCI-10
+  - RG-02
+interest_income:
+  type: Amount
+  description: Interest income recognised for the period.
+  aliases:
+  - Interest Amt
+  - Interest Booked
+  - Interest Income
+  - Income Booked
+  reports:
+    Interest File:
+      required: Y
+      scope: Both
+    Closed Loan List:
+      required: N
+      scope: Both
+    Repossession Register:
+      required: N
+      scope: Both
+    Assignment Register:
+      required: N
+      scope: Both
+  used_in:
+  - CR-05
+  - RR-08
+  - II-01
+  - II-03
+  - II-05
+  - II-06
+  - II-07
+  - II-10
+  - II-12
+  - NP-06
+  - CT-05
+  - EI-06
+  - DT-06
+  - SA-01
+interest_reversed:
+  type: Amount
+  description: Interest reversed (NPA, advance EMI, closure).
+  aliases:
+  - Interest Reversal
+  - Reversal
+  - Int Reversed
+  reports:
+    Interest File:
+      required: N
+      scope: Basic
+  used_in:
+  - RR-06
+  - II-08
+  - NP-06
+interest_start_date:
+  type: Date
+  description: Date from which interest is charged in the system.
+  aliases:
+  - Interest Start Dt
+  - Int From Date
+  reports:
+    Loan Master:
+      required: Y
+      scope: Basic
+  used_in:
+  - DL-04
+  - II-02
+investor_share_pct:
+  type: Rate
+  description: Investor share of pool collections.
+  aliases:
+  - Investor Share
+  - Assignee Share
+  reports:
+    Assignment Register:
+      required: N
+      scope: Advanced
+  used_in:
+  - DT-03
+investor_yield_pct:
+  type: Rate
+  description: Yield payable to investor / assignee.
+  aliases:
+  - Investor Yield
+  - Assignee Yield
+  - PTC Yield
+  reports:
+    Assignment Register:
+      required: N
+      scope: Advanced
+  used_in:
+  - DT-02
+invoice_date:
+  type: Date
+  description: Dealer invoice date.
+  aliases:
+  - Invoice Date
+  - Bill Date
+  reports:
+    Loan Master:
+      required: N
+      scope: Advanced
+  used_in:
+  - FN-09
+invoice_no:
+  type: Text
+  description: Dealer invoice number for the financed asset.
+  aliases:
+  - Invoice No
+  - Bill No
+  - Invoice Number
+  reports:
+    Loan Master:
+      required: N
+      scope: Advanced
+  used_in:
+  - FN-09
+kfs_apr_pct:
+  type: Rate
+  description: APR disclosed in Key Fact Statement.
+  aliases:
+  - APR
+  - KFS APR
+  reports:
+    KFS:
+      required: Y
+      scope: Basic
+  used_in:
+  - AC-13
+kfs_date:
+  type: Date
+  description: Date KFS was issued to the borrower.
+  aliases:
+  - KFS Issue Date
+  reports:
+    KFS:
+      required: N
+      scope: Basic
+  used_in:
+  - AC-13
+kyc_date:
+  type: Date
+  description: Date KYC was completed.
+  aliases:
+  - KYC Completion Date
+  - KYC Done Date
+  reports:
+    Customer Master:
+      required: Y
+      scope: Basic
+  used_in:
+  - DCI-12
+lan:
+  type: Text
+  description: Unique loan account number. Primary key linking all reports.
+  aliases:
+  - Loan Account No
+  - Loan No
+  - Account No
+  - Agreement No
+  - Contract No
+  - Loan ID
+  - LAN
+  reports:
+    Loan Master:
+      required: Key
+      scope: Both
+    Disbursement Report:
+      required: Key
+      scope: Both
+    Repayment Schedule:
+      required: Key
+      scope: Both
+    EAD:
+      required: Key
+      scope: Both
+    Interest File:
+      required: Key
+      scope: Both
+    Collection Report:
+      required: Y
+      scope: Both
+    NPA Report:
+      required: Key
+      scope: Both
+    Closed Loan List:
+      required: Key
+      scope: Both
+    Write-off Register:
+      required: Key
+      scope: Both
+    Repossession Register:
+      required: Key
+      scope: Both
+    Bank Statement:
+      required: N
+      scope: Both
+    GL Journals / Transaction Log:
+      required: N
+      scope: Both
+    Audit Trail / Change Log:
+      required: Key
+      scope: Both
+    Rate Reset Log:
+      required: Key
+      scope: Both
+    KFS:
+      required: Key
+      scope: Both
+    Penny-check Report:
+      required: Key
+      scope: Both
+    Assignment Register:
+      required: Key
+      scope: Both
+    CIC Submission File:
+      required: Key
+      scope: Both
+    Insurer / Dealer Statements:
+      required: Key
+      scope: Both
+    EIR Schedule:
+      required: Key
+      scope: Both
+    Application Data:
+      required: N
+      scope: Both
+    Event Log:
+      required: Key
+      scope: Both
+    Agent Collection Register:
+      required: N
+      scope: Both
+    NACH Presentation Report:
+      required: Key
+      scope: Both
+    Legal Tracker:
+      required: Key
+      scope: Both
+    DLG Register:
+      required: Key
+      scope: Both
+    Exception Log:
+      required: Key
+      scope: Both
+  used_in:
+  - DCI-01
+  - DCI-02
+  - DCI-03
+  - DCI-05
+  - DCI-06
+  - DCI-10
+  - DCI-11
+  - CR-01
+  - CR-02
+  - CR-03
+  - CR-04
+  - CR-05
+  - CR-06
+  - CR-07
+  - CR-08
+  - CR-09
+  - CR-10
+  - CR-11
+  - DL-08
+  - AC-02
+  - AC-03
+  - RR-09
+  - RR-10
+  - CL-01
+  - CL-02
+  - BR-10
+  - PB-01
+  - PB-02
+  - PB-03
+  - EC-01
+  - EC-02
+  - EC-03
+  - EC-04
+  - EC-05
+  - EC-06
+  - EC-10
+  - EI-01
+  - EI-02
+  - EI-03
+  - EI-04
+  - EI-05
+  - EI-06
+  - EI-07
+  - DT-01
+  - DT-03
+  - DT-04
+  - DT-05
+  - DT-06
+  - SA-03
+  - FN-03
+  - FN-04
+  - FN-05
+  - IP-01
+  - IP-03
+  - RE-01
+  - RE-02
+  - RE-03
+  - RE-04
+  - RE-05
+  - RG-03
+  - RG-08
+  - DS-01
+  - DS-03
+  - DS-05
+last_acknowledgement_date:
+  type: Date
+  description: Last acknowledgement of debt by borrower.
+  aliases:
+  - Acknowledgement Date
+  - Last Acknowledgement
+  reports:
+    Legal Tracker:
+      required: N
+      scope: Advanced
+  used_in:
+  - RE-05
+last_kyc_update_date:
+  type: Date
+  description: Date of last periodic KYC update.
+  aliases:
+  - Last KYC Update
+  - Re-KYC Date
+  reports:
+    Customer Master:
+      required: Y
+      scope: Basic
+  used_in:
+  - DCI-12
+legal_status:
+  type: Code
+  description: Stage of legal action (notice, SARFAESI, Sec 138, arbitration).
+  aliases:
+  - Legal Status
+  - Case Status
+  - Legal Stage
+  reports:
+    Legal Tracker:
+      required: N
+      scope: Advanced
+  used_in:
+  - RE-05
+lgd_pct:
+  type: Rate
+  description: Loss given default used in ECL.
+  aliases:
+  - LGD
+  reports:
+    ECL Model:
+      required: Y
+      scope: Both
+  used_in:
+  - NP-12
+  - EC-01
+  - EC-03
+  - EC-07
+  - EC-09
+loan_purpose:
+  type: Code
+  description: 'Purpose: Business / Non-business.'
+  aliases:
+  - Purpose
+  - End Use
+  - Loan Purpose
+  reports:
+    Loan Master:
+      required: Y
+      scope: Basic
+  used_in:
+  - CL-08
+loan_status:
+  type: Code
+  description: Status of loan (Active, Closed, NPA, Written-off).
+  aliases:
+  - Status
+  - Account Status
+  - Loan State
+  reports:
+    Loan Master:
+      required: Y
+      scope: Basic
+    EAD:
+      required: N
+      scope: Basic
+    NPA Report:
+      required: N
+      scope: Basic
+  used_in:
+  - CR-03
+  - DL-07
+  - II-07
+maker_id:
+  type: Text
+  description: User who created / changed the entry (maker).
+  aliases:
+  - User
+  - Created By
+  - Maker
+  - Posted By
+  - Changed By
+  - Modified By
+  reports:
+    GL Journals / Transaction Log:
+      required: Y
+      scope: Both
+    Audit Trail / Change Log:
+      required: Y
+      scope: Both
+    Event Log:
+      required: N
+      scope: Both
+    HR Master:
+      required: Key
+      scope: Both
+  used_in:
+  - DCI-11
+  - BR-09
+  - CT-08
+  - IP-01
+  - IP-03
+  - IP-04
+maturity_date:
+  type: Date
+  description: Contractual maturity date.
+  aliases:
+  - Maturity Dt
+  - Last EMI Date
+  - End Date
+  reports:
+    Loan Master:
+      required: Y
+      scope: Both
+  used_in:
+  - DL-05
+  - DL-12
+  - AC-07
+  - II-06
+  - RG-03
+max_age_at_maturity_years:
+  type: Integer
+  description: Maximum borrower age at maturity.
+  aliases:
+  - Max Age
+  - Exit Age
+  reports:
+    Product Master / Rate Grid:
+      required: N
+      scope: Basic
+  used_in:
+  - DL-12
+max_first_emi_gap_days:
+  type: Integer
+  description: Maximum days from disbursement to first EMI in policy.
+  aliases:
+  - Broken Period Limit
+  - First EMI Gap
+  reports:
+    Product Master / Rate Grid:
+      required: N
+      scope: Basic
+  used_in:
+  - DL-03
+max_foir_pct:
+  type: Rate
+  description: Maximum FOIR in credit policy (%).
+  aliases:
+  - FOIR Cap
+  - Max FOIR
+  reports:
+    Product Master / Rate Grid:
+      required: N
+      scope: Basic
+  used_in:
+  - BR-08
+max_ltv_pct:
+  type: Rate
+  description: Maximum LTV allowed for product (%).
+  aliases:
+  - LTV Cap
+  - Max LTV
+  reports:
+    Product Master / Rate Grid:
+      required: Y
+      scope: Basic
+  used_in:
+  - AC-04
+max_roi_pct:
+  type: Rate
+  description: Maximum ROI in rate grid.
+  aliases:
+  - Max Rate
+  - Rate Cap
+  reports:
+    Product Master / Rate Grid:
+      required: Y
+      scope: Basic
+  used_in:
+  - AC-06
+max_sanction_amount:
+  type: Amount
+  description: Maximum sanction limit of the approval level.
+  aliases:
+  - Authority Limit
+  - Delegation Limit
+  reports:
+    Authority Matrix:
+      required: Y
+      scope: Both
+  used_in:
+  - AC-11
+  - IP-02
+max_tenure_months:
+  type: Integer
+  description: Maximum tenure allowed for product.
+  aliases:
+  - Max Tenure
+  reports:
+    Product Master / Rate Grid:
+      required: Y
+      scope: Basic
+  used_in:
+  - AC-07
+min_age_years:
+  type: Integer
+  description: Minimum borrower age at sanction.
+  aliases:
+  - Min Age
+  reports:
+    Product Master / Rate Grid:
+      required: N
+      scope: Basic
+  used_in:
+  - DL-12
+min_roi_pct:
+  type: Rate
+  description: Minimum ROI in rate grid.
+  aliases:
+  - Min Rate
+  reports:
+    Product Master / Rate Grid:
+      required: Y
+      scope: Basic
+  used_in:
+  - AC-06
+min_tenure_months:
+  type: Integer
+  description: Minimum tenure allowed for product.
+  aliases:
+  - Min Tenure
+  reports:
+    Product Master / Rate Grid:
+      required: Y
+      scope: Basic
+  used_in:
+  - AC-07
+mobile_no:
+  type: Text
+  description: Borrower mobile number.
+  aliases:
+  - Mobile
+  - Phone
+  - Contact No
+  reports:
+    Customer Master:
+      required: N
+      scope: Both
+    Application Data:
+      required: N
+      scope: Both
+    HR Master:
+      required: N
+      scope: Both
+  used_in:
+  - DCI-06
+  - BR-02
+  - FN-01
+  - FN-04
+  - FN-08
+  - IP-05
+monthly_income:
+  type: Amount
+  description: Monthly income as assessed at sanction.
+  aliases:
+  - Income
+  - Net Income
+  - Gross Income
+  reports:
+    Loan Master:
+      required: N
+      scope: Both
+    Customer Master:
+      required: N
+      scope: Both
+  used_in:
+  - BR-08
+  - FN-06
+nach_bank:
+  type: Code
+  description: Sponsor / destination bank of the mandate.
+  aliases:
+  - Sponsor Bank
+  - Destination Bank
+  - Mandate Bank
+  reports:
+    NACH Presentation Report:
+      required: N
+      scope: Advanced
+  used_in:
+  - RE-04
+narration:
+  type: Text
+  description: Narration / description of the entry.
+  aliases:
+  - Description
+  - Particulars
+  - Remarks
+  reports:
+    Bank Statement:
+      required: Y
+      scope: Basic
+    GL Journals / Transaction Log:
+      required: N
+      scope: Basic
+  used_in:
+  - RR-09
+net_disbursed_amount:
+  type: Amount
+  description: Net amount actually paid to beneficiary.
+  aliases:
+  - Net Disb
+  - Net Amount Paid
+  reports:
+    Loan Master:
+      required: N
+      scope: Basic
+    Disbursement Report:
+      required: N
+      scope: Basic
+  used_in:
+  - AC-01
+new_value:
+  type: Text
+  description: Value after change.
+  aliases:
+  - New Value
+  - Revised Value
+  reports:
+    Audit Trail / Change Log:
+      required: Y
+      scope: Basic
+  used_in:
+  - DCI-11
+  - CL-08
+next_reset_date:
+  type: Date
+  description: Next repricing date for floating-rate loans.
+  aliases:
+  - Next Reset
+  - Repricing Date
+  - Next Repricing Date
+  reports:
+    Loan Master:
+      required: N
+      scope: Advanced
+  used_in:
+  - RG-03
+noc_date:
+  type: Date
+  description: Date NOC was issued.
+  aliases:
+  - NOC Dt
+  - NOC Issue Date
+  reports:
+    Closed Loan List:
+      required: Y
+      scope: Basic
+  used_in:
+  - CL-06
+  - CT-04
+npa_date:
+  type: Date
+  description: Date loan was classified NPA.
+  aliases:
+  - NPA Dt
+  - NPA Classification Date
+  reports:
+    NPA Report:
+      required: N
+      scope: Both
+    Write-off Register:
+      required: N
+      scope: Both
+    Assignment Register:
+      required: N
+      scope: Both
+    Legal Tracker:
+      required: N
+      scope: Both
+  used_in:
+  - DL-10
+  - DL-11
+  - NP-06
+  - EC-03
+  - DT-06
+  - RE-05
+npa_flag:
+  type: Flag
+  description: Y if loan is classified NPA.
+  aliases:
+  - NPA Status
+  - NPA Tag
+  - NPA Indicator
+  reports:
+    EAD:
+      required: N
+      scope: Both
+    NPA Report:
+      required: Y
+      scope: Both
+  used_in:
+  - CR-07
+  - NP-02
+  - NP-03
+  - NP-05
+  - NP-07
+  - BR-06
+  - CT-07
+  - RG-02
+  - RG-05
+  - RG-08
+  - DS-04
+old_value:
+  type: Text
+  description: Value before change.
+  aliases:
+  - Old Value
+  - Previous Value
+  reports:
+    Audit Trail / Change Log:
+      required: Y
+      scope: Basic
+  used_in:
+  - DCI-11
+  - CL-08
+opening_accrued_interest:
+  type: Amount
+  description: Accrued interest at start of period.
+  aliases:
+  - Opening Accrued Int
+  reports:
+    Interest File:
+      required: N
+      scope: Basic
+  used_in:
+  - RR-06
+opening_principal:
+  type: Amount
+  description: Principal outstanding at start of period.
+  aliases:
+  - Opening Balance
+  - Opening POS
+  reports:
+    EAD:
+      required: N
+      scope: Both
+    Interest File:
+      required: Y
+      scope: Both
+  used_in:
+  - AC-03
+  - RR-01
+  - II-01
+  - PB-04
+original_emi_amount:
+  type: Amount
+  description: EMI before restructuring.
+  aliases:
+  - Original EMI
+  reports:
+    Loan Master:
+      required: N
+      scope: Both
+  used_in:
+  - NP-09
+  - EI-05
+original_roi_pct:
+  type: Rate
+  description: ROI before restructuring (% p.a.).
+  aliases:
+  - Original ROI
+  - Pre-restructure ROI
+  reports:
+    Loan Master:
+      required: N
+      scope: Basic
+  used_in:
+  - NP-09
+original_tenure_months:
+  type: Integer
+  description: Tenure before restructuring.
+  aliases:
+  - Original Tenure
+  reports:
+    Loan Master:
+      required: N
+      scope: Basic
+  used_in:
+  - NP-09
+other_charges:
+  type: Amount
+  description: Other charges deducted at disbursement (documentation, stamp duty).
+  aliases:
+  - Documentation Charges
+  - Charges
+  - Other Fees
+  reports:
+    Loan Master:
+      required: N
+      scope: Basic
+    KFS:
+      required: N
+      scope: Basic
+  used_in:
+  - AC-01
+  - AC-13
+outstanding_at_closure:
+  type: Amount
+  description: Outstanding principal on closure date before settlement.
+  aliases:
+  - Closing Outstanding
+  reports:
+    Closed Loan List:
+      required: Y
+      scope: Both
+  used_in:
+  - CL-05
+  - RE-03
+outstanding_principal:
+  type: Amount
+  description: Principal outstanding as at as_on_date.
+  aliases:
+  - Outstanding
+  - POS
+  - Principal Outstanding
+  - Closing Principal
+  - Principal Balance
+  reports:
+    EAD:
+      required: Y
+      scope: Both
+    NPA Report:
+      required: N
+      scope: Both
+    Repossession Register:
+      required: N
+      scope: Both
+    Assignment Register:
+      required: N
+      scope: Both
+    CRILC Return:
+      required: N
+      scope: Both
+  used_in:
+  - DCI-01
+  - DCI-07
+  - CR-01
+  - CR-04
+  - CR-05
+  - CR-07
+  - CR-09
+  - CR-10
+  - CR-11
+  - AC-09
+  - RR-01
+  - RR-03
+  - RR-04
+  - RR-05
+  - RR-07
+  - II-04
+  - II-06
+  - II-07
+  - NP-11
+  - CL-07
+  - CL-09
+  - CL-10
+  - BR-05
+  - PB-02
+  - PB-04
+  - EC-04
+  - EI-05
+  - EI-06
+  - DT-01
+  - DT-02
+  - DT-05
+  - SA-01
+  - FN-01
+  - RE-02
+  - RG-01
+  - RG-02
+  - RG-03
+  - RG-04
+  - RG-05
+  - RG-07
+  - RG-08
+  - DS-01
+  - DS-02
+  - DS-03
+  - DS-04
+  - DS-05
+overdue_amount:
+  type: Amount
+  description: Total overdue (principal + interest + charges).
+  aliases:
+  - Overdue Amt
+  - Arrears
+  - Total Overdue
+  reports:
+    EAD:
+      required: N
+      scope: Basic
+    NPA Report:
+      required: N
+      scope: Basic
+  used_in:
+  - II-13
+  - NP-03
+overdue_interest:
+  type: Amount
+  description: Interest overdue as at as_on_date.
+  aliases:
+  - Interest Overdue
+  reports:
+    EAD:
+      required: N
+      scope: Basic
+    NPA Report:
+      required: N
+      scope: Basic
+  used_in:
+  - NP-13
+overdue_principal:
+  type: Amount
+  description: Principal overdue as at as_on_date.
+  aliases:
+  - Principal Overdue
+  - Overdue POS
+  reports:
+    EAD:
+      required: N
+      scope: Basic
+    NPA Report:
+      required: N
+      scope: Basic
+  used_in:
+  - NP-13
+overlay_amount:
+  type: Amount
+  description: Management overlay amount.
+  aliases:
+  - Management Overlay
+  - Overlay
+  - Post-model Adjustment
+  reports:
+    Overlay Register:
+      required: Y
+      scope: Advanced
+  used_in:
+  - EC-07
+pan:
+  type: Text
+  description: Permanent Account Number of borrower.
+  aliases:
+  - PAN No
+  - PAN Number
+  reports:
+    Customer Master:
+      required: Y
+      scope: Both
+    NPA Report:
+      required: N
+      scope: Both
+    Related Party List:
+      required: Key
+      scope: Both
+    Bureau Refresh File:
+      required: N
+      scope: Both
+  used_in:
+  - DCI-06
+  - DCI-12
+  - NP-05
+  - BR-02
+  - BR-03
+  - FN-02
+  - RG-04
+part_payment_amount:
+  type: Amount
+  description: Part-prepayment amount.
+  aliases:
+  - Part Payment
+  - Part Prepayment
+  reports:
+    Collection Report:
+      required: N
+      scope: Both
+  used_in:
+  - CL-08
+  - PB-04
+  - EI-04
+partner_share_pct:
+  type: Rate
+  description: Co-lending partner share.
+  aliases:
+  - Partner Share
+  - Co-lender Share
+  - Bank Share
+  reports:
+    Assignment Register:
+      required: N
+      scope: Advanced
+  used_in:
+  - DT-06
+party_name:
+  type: Text
+  description: Related party / employee name.
+  aliases:
+  - Employee Name
+  - Director Name
+  reports:
+    Related Party List:
+      required: Y
+      scope: Basic
+    HR Master:
+      required: N
+      scope: Basic
+  used_in:
+  - BR-03
+pd_pct:
+  type: Rate
+  description: Probability of default used in ECL.
+  aliases:
+  - PD
+  - Default Probability
+  reports:
+    ECL Model:
+      required: Y
+      scope: Both
+  used_in:
+  - NP-12
+  - EC-01
+  - EC-02
+  - EC-07
+  - EC-08
+  - EC-09
+penal_charge_amount:
+  type: Amount
+  description: Penal / late-payment charge levied.
+  aliases:
+  - Penal Charges
+  - Late Fee
+  - Overdue Charge
+  reports:
+    Interest File:
+      required: N
+      scope: Basic
+    Collection Report:
+      required: N
+      scope: Basic
+  used_in:
+  - II-13
+  - II-14
+penny_drop_status:
+  type: Code
+  description: Result of bank account verification (Success, Failed).
+  aliases:
+  - Penny Check Status
+  - Verification Status
+  reports:
+    Penny-check Report:
+      required: Y
+      scope: Basic
+  used_in:
+  - RR-10
+pin_code:
+  type: Text
+  description: Postal PIN code.
+  aliases:
+  - PIN
+  - Pincode
+  - Postal Code
+  - Zip
+  reports:
+    Customer Master:
+      required: N
+      scope: Both
+  used_in:
+  - DCI-06
+  - FN-06
+  - FN-07
+pool_id:
+  type: Text
+  description: Assignment / securitisation pool ID.
+  aliases:
+  - Pool ID
+  - Deal ID
+  - Transaction ID
+  reports:
+    Assignment Register:
+      required: N
+      scope: Advanced
+  used_in:
+  - DT-01
+  - DT-02
+  - DT-03
+prepayment_charge_amount:
+  type: Amount
+  description: Prepayment charge on part-payment.
+  aliases:
+  - Prepayment Fee
+  reports:
+    Collection Report:
+      required: N
+      scope: Basic
+  used_in:
+  - CL-08
+presentation_date:
+  type: Date
+  description: Date the mandate was presented.
+  aliases:
+  - Presentation Date
+  - NACH Date
+  - Debit Presentation Date
+  reports:
+    NACH Presentation Report:
+      required: Key
+      scope: Advanced
+  used_in:
+  - RE-04
+principal_allocated:
+  type: Amount
+  description: Receipt applied to principal.
+  aliases:
+  - Principal Collected
+  - Principal Paid
+  - Principal Component Received
+  reports:
+    Collection Report:
+      required: Y
+      scope: Basic
+  used_in:
+  - RR-01
+  - RR-03
+  - II-09
+  - NP-07
+principal_due:
+  type: Amount
+  description: Principal component of instalment.
+  aliases:
+  - Principal Component
+  - Principal Portion
+  reports:
+    Repayment Schedule:
+      required: Y
+      scope: Both
+  used_in:
+  - DCI-10
+  - PB-04
+  - RG-02
+  - DS-02
+processing_fee:
+  type: Amount
+  description: Processing fee collected at disbursement.
+  aliases:
+  - Proc Fee
+  - PF
+  - Processing Charges
+  reports:
+    Loan Master:
+      required: N
+      scope: Both
+    KFS:
+      required: N
+      scope: Both
+  used_in:
+  - AC-01
+  - AC-08
+  - AC-13
+  - EI-01
+  - EI-02
+processing_fee_pct:
+  type: Rate
+  description: Policy processing fee (%).
+  aliases:
+  - PF %
+  - Fee Rate
+  reports:
+    Product Master / Rate Grid:
+      required: N
+      scope: Both
+  used_in:
+  - AC-08
+  - SA-02
+product_code:
+  type: Code
+  description: Product code (e.g. TWL, PL, MSME).
+  aliases:
+  - Product
+  - Product Type
+  - Scheme Type
+  reports:
+    Loan Master:
+      required: Y
+      scope: Both
+    Disbursement Report:
+      required: N
+      scope: Both
+    EAD:
+      required: N
+      scope: Both
+    Interest File:
+      required: N
+      scope: Both
+    GL/TB:
+      required: N
+      scope: Both
+    Product Master / Rate Grid:
+      required: Key
+      scope: Both
+    Authority Matrix:
+      required: N
+      scope: Both
+    ECL Model:
+      required: Key
+      scope: Both
+    Overlay Register:
+      required: Key
+      scope: Both
+  used_in:
+  - DCI-02
+  - DCI-08
+  - CR-08
+  - AC-06
+  - AC-07
+  - II-10
+  - II-12
+  - PB-01
+  - PB-04
+  - PB-06
+  - EC-01
+  - EC-02
+  - EC-08
+  - SA-01
+  - RE-04
+  - RG-05
+  - RG-06
+  - DS-04
+product_launch_date:
+  type: Date
+  description: Date the product was launched.
+  aliases:
+  - Launch Date
+  - Product Start Date
+  reports:
+    Product Master / Rate Grid:
+      required: N
+      scope: Basic
+  used_in:
+  - DL-06
+provision_amount:
+  type: Amount
+  description: Provision / ECL held on the loan.
+  aliases:
+  - Provision
+  - ECL
+  - Impairment Allowance
+  reports:
+    EAD:
+      required: Y
+      scope: Both
+    NPA Report:
+      required: N
+      scope: Both
+  used_in:
+  - RR-05
+  - NP-12
+  - PB-03
+  - EC-01
+  - EC-10
+  - EI-06
+  - DT-05
+  - SA-03
+  - RG-05
+  - DS-01
+  - DS-03
+  - DS-04
+query_parameters:
+  type: Text
+  description: Filters / query / parameters used to extract the report.
+  aliases:
+  - Report Parameters
+  - Filter
+  - Query
+  reports:
+    Data Extraction Log:
+      required: Y
+      scope: Basic
+  used_in:
+  - DCI-00
+rate_type:
+  type: Code
+  description: Fixed or Floating.
+  aliases:
+  - Interest Type
+  - Rate Type
+  reports:
+    Loan Master:
+      required: Y
+      scope: Both
+  used_in:
+  - AC-12
+  - CL-08
+  - RG-03
+receipt_amount:
+  type: Amount
+  description: Amount received.
+  aliases:
+  - Receipt Amt
+  - Collection Amt
+  - Amount Received
+  reports:
+    Collection Report:
+      required: Y
+      scope: Both
+    Assignment Register:
+      required: N
+      scope: Both
+    Agent Collection Register:
+      required: N
+      scope: Both
+  used_in:
+  - CR-06
+  - RR-11
+  - II-09
+  - NP-01
+  - NP-03
+  - NP-07
+  - CL-01
+  - CL-02
+  - CL-03
+  - CL-04
+  - CL-05
+  - CL-10
+  - CT-03
+  - EC-03
+  - DT-03
+  - DT-06
+  - SA-04
+  - FN-04
+  - FN-05
+  - FN-10
+receipt_date:
+  type: Date
+  description: Date of receipt as per system.
+  aliases:
+  - Receipt Dt
+  - Collection Date
+  - Payment Date
+  reports:
+    Collection Report:
+      required: Y
+      scope: Both
+    Agent Collection Register:
+      required: N
+      scope: Both
+  used_in:
+  - DL-09
+  - II-08
+  - NP-01
+  - CL-02
+  - CL-03
+  - CL-04
+  - CL-06
+  - CT-02
+  - CT-03
+  - CT-04
+  - EC-03
+  - EC-06
+  - FN-05
+  - FN-10
+receipt_mode:
+  type: Code
+  description: Mode of receipt (cash, NACH, UPI, cheque, online).
+  aliases:
+  - Mode
+  - Payment Mode
+  - Collection Mode
+  reports:
+    Collection Report:
+      required: Y
+      scope: Both
+    Agent Collection Register:
+      required: N
+      scope: Both
+  used_in:
+  - RR-11
+  - CL-03
+  - FN-10
+receipt_no:
+  type: Text
+  description: Receipt number.
+  aliases:
+  - Receipt ID
+  - Receipt Ref
+  - Collection ID
+  reports:
+    Collection Report:
+      required: Key
+      scope: Both
+    Agent Collection Register:
+      required: Key
+      scope: Both
+  used_in:
+  - CL-01
+  - FN-10
+receipt_status:
+  type: Code
+  description: Cleared, Bounced or Reversed.
+  aliases:
+  - Receipt Status
+  - Instrument Status
+  - Realisation Status
+  reports:
+    Collection Report:
+      required: Y
+      scope: Both
+    NACH Presentation Report:
+      required: N
+      scope: Both
+  used_in:
+  - CL-04
+  - RE-04
+record_count:
+  type: Integer
+  description: Record count printed by the system for the report.
+  aliases:
+  - Total Records
+  - Row Count
+  reports:
+    Data Extraction Log:
+      required: Y
+      scope: Basic
+  used_in:
+  - DCI-00
+  - DCI-01
+recovery_amount:
+  type: Amount
+  description: Amount recovered on NPA / written-off loan.
+  aliases:
+  - Recovery
+  - Recoveries
+  - Bad Debt Recovery
+  reports:
+    NPA Report:
+      required: N
+      scope: Both
+    Write-off Register:
+      required: N
+      scope: Both
+    Legal Tracker:
+      required: N
+      scope: Both
+  used_in:
+  - NP-04
+  - NP-08
+  - CT-07
+  - PB-03
+  - SA-03
+  - RE-05
+relationship:
+  type: Text
+  description: Relationship with NBFC (employee, director, relative).
+  aliases:
+  - Relation
+  - Party Type
+  reports:
+    Related Party List:
+      required: N
+      scope: Basic
+  used_in:
+  - BR-03
+remittance_date:
+  type: Date
+  description: Date amount was remitted to third party.
+  aliases:
+  - Remittance Dt
+  - Remitted On
+  reports:
+    Assignment Register:
+      required: N
+      scope: Both
+    Insurer / Dealer Statements:
+      required: Y
+      scope: Both
+  used_in:
+  - RR-12
+  - DT-03
+report_name:
+  type: Text
+  description: Name of the system report extracted.
+  aliases:
+  - Report
+  - Report Title
+  reports:
+    Data Extraction Log:
+      required: Key
+      scope: Basic
+  used_in:
+  - DCI-00
+reported_asset_class:
+  type: Code
+  description: Asset class reported to credit bureau.
+  aliases:
+  - CIC Asset Class
+  reports:
+    CIC Submission File:
+      required: Y
+      scope: Basic
+  used_in:
+  - CR-11
+reported_dpd:
+  type: Integer
+  description: DPD reported to credit bureau.
+  aliases:
+  - CIC DPD
+  reports:
+    CIC Submission File:
+      required: Y
+      scope: Both
+  used_in:
+  - CR-11
+  - RG-01
+reported_outstanding:
+  type: Amount
+  description: Outstanding reported to credit bureau.
+  aliases:
+  - CIC Outstanding
+  - Reported Balance
+  reports:
+    CIC Submission File:
+      required: Y
+      scope: Basic
+  used_in:
+  - CR-11
+reported_status:
+  type: Code
+  description: Account status reported to CIC (Open, Closed, Written-off).
+  aliases:
+  - CIC Status
+  - Account Status Reported
+  reports:
+    CIC Submission File:
+      required: N
+      scope: Basic
+  used_in:
+  - CR-11
+repossession_date:
+  type: Date
+  description: Date asset was repossessed.
+  aliases:
+  - Repo Date
+  - Repossession Dt
+  reports:
+    Repossession Register:
+      required: Y
+      scope: Both
+  used_in:
+  - DL-11
+  - II-05
+  - RE-02
+reset_date:
+  type: Date
+  description: Date of rate reset.
+  aliases:
+  - Reset Dt
+  - Rate Change Date
+  reports:
+    Rate Reset Log:
+      required: Key
+      scope: Both
+  used_in:
+  - AC-12
+  - EI-04
+restructure_date:
+  type: Date
+  description: Date of restructuring / moratorium.
+  aliases:
+  - Restructure Dt
+  - Moratorium Date
+  reports:
+    Loan Master:
+      required: N
+      scope: Both
+  used_in:
+  - NP-09
+  - EI-05
+restructure_flag:
+  type: Flag
+  description: Y if restructured / moratorium loan.
+  aliases:
+  - Restructured
+  - Moratorium Flag
+  reports:
+    Loan Master:
+      required: N
+      scope: Both
+    EAD:
+      required: N
+      scope: Both
+    NPA Report:
+      required: N
+      scope: Both
+  used_in:
+  - NP-09
+  - EC-05
+  - DS-04
+retained_pct:
+  type: Rate
+  description: Share retained on book (%).
+  aliases:
+  - MRR
+  - Retained Share
+  reports:
+    Assignment Register:
+      required: N
+      scope: Both
+  used_in:
+  - CR-10
+  - DT-01
+  - DT-04
+return_line_item:
+  type: Text
+  description: Line item of the RBI return.
+  aliases:
+  - Line Item
+  - Return Item
+  - Return Particulars
+  reports:
+    Regulatory Returns:
+      required: Key
+      scope: Advanced
+  used_in:
+  - RG-05
+return_value:
+  type: Amount
+  description: Value reported in the return.
+  aliases:
+  - Reported Value
+  - Return Amount
+  reports:
+    Regulatory Returns:
+      required: Y
+      scope: Advanced
+  used_in:
+  - RG-05
+reversal_date:
+  type: Date
+  description: Date receipt was reversed / bounced.
+  aliases:
+  - Bounce Date
+  - Reversal Dt
+  reports:
+    Collection Report:
+      required: N
+      scope: Both
+  used_in:
+  - CL-04
+  - FN-10
+  - RE-01
+risk_category:
+  type: Code
+  description: KYC / AML risk category (Low, Medium, High).
+  aliases:
+  - Customer Risk
+  - Risk Rating
+  - AML Risk
+  reports:
+    Customer Master:
+      required: Y
+      scope: Basic
+  used_in:
+  - DCI-12
+risk_grade:
+  type: Code
+  description: Internal risk grade used for pricing.
+  aliases:
+  - Risk Grade
+  - Internal Rating
+  - Risk Band
+  reports:
+    Loan Master:
+      required: Y
+      scope: Advanced
+  used_in:
+  - RG-06
+roi_after_pct:
+  type: Rate
+  description: ROI after reset.
+  aliases:
+  - New ROI
+  reports:
+    Rate Reset Log:
+      required: Y
+      scope: Both
+  used_in:
+  - AC-12
+  - EI-04
+roi_before_pct:
+  type: Rate
+  description: ROI before reset.
+  aliases:
+  - Old ROI
+  reports:
+    Rate Reset Log:
+      required: Y
+      scope: Basic
+  used_in:
+  - AC-12
+roi_pct:
+  type: Rate
+  description: Contractual interest rate, % per annum.
+  aliases:
+  - ROI
+  - Interest Rate
+  - Rate of Interest
+  - Int Rate
+  reports:
+    Loan Master:
+      required: Y
+      scope: Both
+    EAD:
+      required: N
+      scope: Both
+    Interest File:
+      required: Y
+      scope: Both
+  used_in:
+  - DCI-02
+  - DCI-07
+  - CR-08
+  - DL-04
+  - AC-05
+  - AC-06
+  - RR-07
+  - II-01
+  - II-02
+  - II-04
+  - II-13
+  - NP-09
+  - DT-02
+  - SA-01
+  - FN-06
+  - RG-06
+run_date:
+  type: Date
+  description: Date and time the report was generated.
+  aliases:
+  - Generated On
+  - Extraction Date
+  - Run Dt
+  reports:
+    Data Extraction Log:
+      required: Y
+      scope: Basic
+  used_in:
+  - DCI-00
+  - DCI-09
+sale_date:
+  type: Date
+  description: Date the repossessed asset was sold.
+  aliases:
+  - Sale Date
+  - Auction Date
+  reports:
+    Repossession Register:
+      required: N
+      scope: Advanced
+  used_in:
+  - RE-02
+sale_proceeds_amount:
+  type: Amount
+  description: Sale proceeds of repossessed asset.
+  aliases:
+  - Sale Value
+  - Auction Proceeds
+  reports:
+    Repossession Register:
+      required: Y
+      scope: Both
+    Assignment Register:
+      required: N
+      scope: Both
+  used_in:
+  - II-05
+  - EC-03
+  - DT-05
+  - RE-02
+sanction_amount:
+  type: Amount
+  description: Sanctioned loan amount.
+  aliases:
+  - Sanction Amt
+  - Approved Amount
+  - Loan Amount Sanctioned
+  reports:
+    Loan Master:
+      required: Y
+      scope: Both
+    Disbursement Report:
+      required: N
+      scope: Both
+  used_in:
+  - CR-08
+  - AC-01
+  - AC-02
+  - AC-08
+  - AC-10
+  - AC-11
+  - EC-04
+  - IP-02
+sanction_approver_id:
+  type: Text
+  description: User ID / name of the sanctioning authority.
+  aliases:
+  - Approver
+  - Sanctioned By
+  - Sanction Authority
+  reports:
+    Loan Master:
+      required: N
+      scope: Both
+  used_in:
+  - AC-11
+  - BR-09
+  - IP-02
+sanction_date:
+  type: Date
+  description: Date of sanction.
+  aliases:
+  - Sanction Dt
+  - Approval Date
+  reports:
+    Loan Master:
+      required: Y
+      scope: Basic
+  used_in:
+  - DCI-02
+  - DL-01
+  - DL-02
+  - DL-06
+scenario_name:
+  type: Code
+  description: Macro scenario (Base, Upside, Downside).
+  aliases:
+  - Scenario
+  - Macro Scenario
+  reports:
+    ECL Model:
+      required: Y
+      scope: Advanced
+  used_in:
+  - EC-07
+scenario_weight_pct:
+  type: Rate
+  description: Probability weight of the scenario.
+  aliases:
+  - Scenario Weight
+  - Probability Weight
+  reports:
+    ECL Model:
+      required: Y
+      scope: Advanced
+  used_in:
+  - EC-07
+  - EC-09
+scheme_code:
+  type: Code
+  description: Scheme code within the product.
+  aliases:
+  - Scheme
+  - Scheme Name
+  reports:
+    Loan Master:
+      required: N
+      scope: Basic
+    Product Master / Rate Grid:
+      required: N
+      scope: Basic
+  used_in:
+  - DCI-08
+security_type:
+  type: Code
+  description: Secured / Unsecured.
+  aliases:
+  - Secured Flag
+  - Security Type
+  - Collateral Type
+  reports:
+    Loan Master:
+      required: Y
+      scope: Advanced
+  used_in:
+  - DS-03
+servicing_fee_pct:
+  type: Rate
+  description: Servicing fee retained.
+  aliases:
+  - Servicing Fee
+  - Servicer Fee
+  reports:
+    Assignment Register:
+      required: N
+      scope: Advanced
+  used_in:
+  - DT-02
+settlement_amount:
+  type: Amount
+  description: Amount accepted under one-time settlement.
+  aliases:
+  - OTS Amount
+  - Settlement Amt
+  reports:
+    Closed Loan List:
+      required: N
+      scope: Both
+  used_in:
+  - CL-07
+  - EC-03
+  - RE-03
+sma_status:
+  type: Code
+  description: SMA status reported (SMA-0/1/2).
+  aliases:
+  - SMA Status
+  - SMA Class
+  reports:
+    CRILC Return:
+      required: Y
+      scope: Advanced
+  used_in:
+  - RG-01
+spread_pct:
+  type: Rate
+  description: Spread over benchmark.
+  aliases:
+  - Spread
+  - Margin
+  reports:
+    Rate Reset Log:
+      required: Y
+      scope: Basic
+  used_in:
+  - AC-12
+sr_value_amount:
+  type: Amount
+  description: Value of security receipts held.
+  aliases:
+  - SR Value
+  - Security Receipts
+  reports:
+    Assignment Register:
+      required: N
+      scope: Advanced
+  used_in:
+  - DT-05
+stage:
+  type: Code
+  description: Ind AS 109 stage (1, 2, 3).
+  aliases:
+  - Stage
+  - ECL Stage
+  - Staging
+  reports:
+    EAD:
+      required: Y
+      scope: Both
+    NPA Report:
+      required: Y
+      scope: Both
+    ECL Model:
+      required: Key
+      scope: Both
+    Overlay Register:
+      required: N
+      scope: Both
+  used_in:
+  - NP-02
+  - NP-11
+  - NP-12
+  - PB-03
+  - EC-01
+  - EC-02
+  - EC-05
+  - EC-06
+  - EC-08
+  - EC-09
+  - EI-06
+  - SA-03
+  - DS-01
+state:
+  type: Text
+  description: State of borrower or branch.
+  aliases:
+  - State Name
+  reports:
+    Customer Master:
+      required: N
+      scope: Both
+    Holiday Calendar:
+      required: N
+      scope: Both
+    Branch Master:
+      required: N
+      scope: Both
+  used_in:
+  - BR-05
+  - PB-05
+  - FN-07
+subvention_amount:
+  type: Amount
+  description: Subvention receivable from dealer / OEM.
+  aliases:
+  - Subvention
+  - Subvention Amt
+  reports:
+    Loan Master:
+      required: N
+      scope: Both
+  used_in:
+  - AC-01
+  - EI-01
+  - EI-07
+subvention_pct:
+  type: Rate
+  description: Subvention scheme rate (%).
+  aliases:
+  - Subvention %
+  - Subvention Rate
+  reports:
+    Loan Master:
+      required: N
+      scope: Basic
+  used_in:
+  - II-11
+suspense_amount:
+  type: Amount
+  description: Unapplied receipts held in suspense.
+  aliases:
+  - Suspense
+  - Unapplied Receipts
+  reports:
+    Collection Report:
+      required: N
+      scope: Basic
+    GL/TB:
+      required: N
+      scope: Basic
+  used_in:
+  - RR-11
+tenure_months:
+  type: Integer
+  description: Contractual tenure in months.
+  aliases:
+  - Tenure
+  - Term
+  - No of Instalments
+  reports:
+    Loan Master:
+      required: Y
+      scope: Both
+  used_in:
+  - DCI-02
+  - DCI-07
+  - DCI-10
+  - CR-08
+  - DL-05
+  - AC-05
+  - AC-07
+  - AC-12
+  - AC-13
+  - NP-09
+  - CL-08
+  - PB-05
+  - EI-05
+  - DT-04
+  - FN-06
+  - RG-06
+total_obligation_amount:
+  type: Amount
+  description: Total monthly repayment obligations, all lenders.
+  aliases:
+  - Total EMI Obligation
+  - Total Monthly Obligation
+  - All Lender EMI
+  reports:
+    Bureau Refresh File:
+      required: N
+      scope: Advanced
+  used_in:
+  - RG-07
+tranche_amount:
+  type: Amount
+  description: Amount disbursed in the tranche.
+  aliases:
+  - Tranche Amt
+  - Partial Disb Amt
+  reports:
+    Disbursement Report:
+      required: N
+      scope: Both
+  used_in:
+  - AC-02
+  - EC-04
+tranche_date:
+  type: Date
+  description: Date of the tranche disbursement.
+  aliases:
+  - Tranche Dt
+  reports:
+    Disbursement Report:
+      required: N
+      scope: Basic
+  used_in:
+  - AC-02
+tranche_no:
+  type: Integer
+  description: Tranche sequence number for staged disbursement.
+  aliases:
+  - Tranche
+  - Disb Seq
+  reports:
+    Disbursement Report:
+      required: Key
+      scope: Basic
+  used_in:
+  - AC-02
+transaction_amount:
+  type: Amount
+  description: Amount of the transaction / journal.
+  aliases:
+  - Amount
+  - Txn Amount
+  reports:
+    GL Journals / Transaction Log:
+      required: Y
+      scope: Both
+  used_in:
+  - BR-09
+  - CT-08
+  - IP-04
+transaction_type:
+  type: Code
+  description: Type of transaction / journal.
+  aliases:
+  - Txn Type
+  - Entry Type
+  - Voucher Type
+  reports:
+    GL Journals / Transaction Log:
+      required: Y
+      scope: Both
+  used_in:
+  - BR-09
+  - CT-08
+  - IP-04
+txn_date:
+  type: Date
+  description: Transaction date in bank statement.
+  aliases:
+  - Transaction Date
+  - Txn Date
+  - Tran Date
+  reports:
+    Bank Statement:
+      required: Key
+      scope: Basic
+  used_in:
+  - RR-09
+  - RR-11
+unamortised_fee_amount:
+  type: Amount
+  description: Unamortised fees net of costs at period end.
+  aliases:
+  - Unamortised Fee
+  - Deferred Income Balance
+  - Unamortised Cost
+  reports:
+    EIR Schedule:
+      required: Y
+      scope: Advanced
+  used_in:
+  - EI-02
+  - EI-03
+  - EI-04
+upgrade_date:
+  type: Date
+  description: Date NPA loan was upgraded to standard.
+  aliases:
+  - Upgrade Dt
+  reports:
+    NPA Report:
+      required: N
+      scope: Basic
+  used_in:
+  - NP-03
+  - NP-04
+user_status:
+  type: Code
+  description: Active / Disabled system user.
+  aliases:
+  - User Status
+  - Login Status
+  - Account Active
+  reports:
+    HR Master:
+      required: Y
+      scope: Advanced
+  used_in:
+  - IP-03
+utr_no:
+  type: Text
+  description: Bank reference (UTR / cheque / transaction) number.
+  aliases:
+  - UTR
+  - Ref No
+  - Transaction Ref
+  - Cheque No
+  - RRN
+  reports:
+    Disbursement Report:
+      required: Y
+      scope: Both
+    Collection Report:
+      required: N
+      scope: Both
+    Bank Statement:
+      required: Key
+      scope: Both
+  used_in:
+  - RR-09
+  - CL-02
+  - FN-05
+valuation_amount:
+  type: Amount
+  description: Valuation of the repossessed asset.
+  aliases:
+  - Valuation
+  - Valuer Value
+  - Market Value
+  reports:
+    Repossession Register:
+      required: N
+      scope: Advanced
+  used_in:
+  - RE-02
+value_date:
+  type: Date
+  description: Value date of transaction.
+  aliases:
+  - Value Dt
+  - Effective Date
+  reports:
+    Bank Statement:
+      required: N
+      scope: Basic
+    GL Journals / Transaction Log:
+      required: Y
+      scope: Basic
+  used_in:
+  - CT-08
+verification_date:
+  type: Date
+  description: Date of penny-drop verification.
+  aliases:
+  - Penny Check Date
+  reports:
+    Penny-check Report:
+      required: N
+      scope: Basic
+  used_in:
+  - RR-10
+voucher_no:
+  type: Text
+  description: Journal / voucher number.
+  aliases:
+  - Voucher No
+  - JV No
+  - Entry No
+  - Document No
+  reports:
+    GL Journals / Transaction Log:
+      required: Key
+      scope: Basic
+  used_in:
+  - CT-08
+waiver_amount:
+  type: Amount
+  description: Principal / interest waived.
+  aliases:
+  - Waiver
+  - Waiver Amt
+  - Concession
+  reports:
+    Closed Loan List:
+      required: N
+      scope: Both
+  used_in:
+  - CL-07
+  - RE-03
+write_off_amount:
+  type: Amount
+  description: Amount written off.
+  aliases:
+  - Write-off Amt
+  - WO Amount
+  - Write-off
+  reports:
+    Write-off Register:
+      required: Y
+      scope: Both
+  used_in:
+  - RR-01
+  - NP-04
+  - NP-08
+  - PB-01
+  - PB-02
+  - PB-03
+  - EC-10
+  - SA-03
+  - DS-01
+write_off_date:
+  type: Date
+  description: Date of write-off.
+  aliases:
+  - Write-off Dt
+  - WO Date
+  reports:
+    Write-off Register:
+      required: Key
+      scope: Both
+  used_in:
+  - CR-09
+  - DL-11
+  - NP-08
+  - CT-07
+  - EC-02
+  - EC-08
+  - EC-10
+  - EI-03
+write_off_type:
+  type: Code
+  description: Technical or Actual write-off.
+  aliases:
+  - WO Type
+  - Write-off Category
+  reports:
+    Write-off Register:
+      required: Y
+      scope: Basic
+  used_in:
+  - CR-09
+  - NP-08

@@ -1,0 +1,40 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: NP-22
+source_sheet: A20
+source_row: 119
+group: 7. NPA & Staging
+group_code: NP
+title: Provision Fell While DPD / Stage Worsened
+procedure: >-
+  At loan level, compare previous and current tapes. Flag loans where provision fell while
+  DPD rose or stage worsened.
+priority: Core
+frequency: Quarterly
+assertions:
+- VAL
+reports:
+- name: EAD
+  periods:
+  - previous
+  - current
+- name: ECL Model
+data_source_raw: EAD (previous and current), ECL Model
+columns:
+- lan
+- dpd
+- stage
+- provision_amount
+builds_on: []
+params: {}
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/np_22_provision_fell_while_dpd_stage_worsened.sql
+  status: planned
+entity: lan
+amount_at_risk: provision_amount
+judgment:
+  required: false
+  automation: full
+  reasons: []
+spec_status: draft

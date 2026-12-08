@@ -1,0 +1,41 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: RR-08
+source_sheet: A20
+source_row: 76
+group: 5. Roll-forward & Reconciliation
+group_code: RR
+title: Interest to GL
+procedure: Agree the monthly interest income in the Interest File to income in the GL, by
+  product.
+priority: Core
+frequency: Monthly
+assertions:
+- COM
+- ACC
+reports:
+- name: Interest File
+- name: GL/TB
+data_source_raw: Interest File, GL/TB
+columns:
+- interest_income
+- gl_balance
+builds_on: []
+params:
+  tolerance_abs:
+    default: null
+    unit: INR
+    source: materiality
+    note: Set from performance materiality.
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/rr_08_interest_to_gl.sql
+  status: planned
+entity: product
+amount_at_risk: interest_income
+judgment:
+  required: false
+  automation: parameterised
+  reasons:
+  - materiality
+spec_status: draft

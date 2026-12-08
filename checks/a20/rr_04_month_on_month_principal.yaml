@@ -1,0 +1,33 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: RR-04
+source_sheet: A20
+source_row: 72
+group: 5. Roll-forward & Reconciliation
+group_code: RR
+title: Month-on-Month Principal
+procedure: >-
+  Compare closing principal of the previous month with the current month per LAN. Flag unexplained
+  increases (no disbursement or capitalisation) and decreases without a receipt.
+priority: Optional
+frequency: Monthly
+assertions:
+- VAL
+reports:
+- name: EAD
+data_source_raw: EAD
+columns:
+- outstanding_principal
+builds_on: []
+params: {}
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/rr_04_month_on_month_principal.sql
+  status: planned
+entity: lan
+amount_at_risk: outstanding_principal
+judgment:
+  required: false
+  automation: full
+  reasons: []
+spec_status: draft

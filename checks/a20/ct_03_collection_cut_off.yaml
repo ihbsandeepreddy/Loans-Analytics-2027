@@ -1,0 +1,41 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: CT-03
+source_sheet: A20
+source_row: 145
+group: 10. Cut-off & Trend
+group_code: CT
+title: Collection Cut-off
+procedure: >-
+  Cut-off for collections. Compare receipt date with the bank clearing date for receipts around
+  the period end.
+priority: Core
+frequency: Year-end
+assertions:
+- COF
+reports:
+- name: Collection Report
+- name: Bank Statement
+data_source_raw: Collection Report, Bank Statement
+columns:
+- receipt_date
+- clearing_date
+- receipt_amount
+builds_on: []
+params:
+  cutoff_window_days:
+    default: 5
+    unit: days
+    source: auditor
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/ct_03_collection_cut_off.sql
+  status: planned
+entity: receipt
+amount_at_risk: receipt_amount
+judgment:
+  required: false
+  automation: parameterised
+  reasons:
+  - policy_threshold
+spec_status: draft

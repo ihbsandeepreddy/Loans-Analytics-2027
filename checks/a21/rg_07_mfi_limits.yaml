@@ -1,0 +1,52 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: RG-07
+source_sheet: A21
+source_row: 68
+group: 9. Regulatory Analytics
+group_code: RG
+title: MFI Limits
+procedure: >-
+  NBFC-MFI limits. Check household income is within the limit, total repayment obligations
+  (including other lenders from the bureau) do not exceed 50% of monthly household income,
+  and qualifying assets meet the share required by the MFI Directions.
+priority: Optional
+frequency: Quarterly
+assertions:
+- OCC
+- CLS
+reports:
+- name: Customer Master
+- name: Bureau Refresh File
+- name: EAD
+data_source_raw: Customer Master, Bureau Refresh File, EAD
+columns:
+- customer_id
+- household_income
+- total_obligation_amount
+- emi_amount
+- outstanding_principal
+builds_on:
+- BR-08
+params:
+  household_income_limit_inr:
+    default: null
+    unit: INR
+    source: regulation
+    note: Per the MFI Directions.
+  max_obligation_pct:
+    default: 50
+    unit: pct
+    source: workbook
+severity: {}
+impl:
+  kind: sql
+  file: checks/a21/rg_07_mfi_limits.sql
+  status: planned
+entity: customer
+amount_at_risk: outstanding_principal
+judgment:
+  required: false
+  automation: parameterised
+  reasons:
+  - regulatory_interpretation
+spec_status: draft

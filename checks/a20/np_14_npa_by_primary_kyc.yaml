@@ -1,0 +1,41 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: NP-14
+source_sheet: A20
+source_row: 111
+group: 7. NPA & Staging
+group_code: NP
+title: NPA by Primary KYC
+procedure: >-
+  Group loans by Customer ID built from the primary borrower's KYC (PAN / CKYC). If any loan
+  of the borrower is NPA, confirm all other loans of the same borrower are also tagged NPA
+  (borrower-level classification, IRACP). List LANs tagged standard.
+priority: Core
+frequency: Quarterly
+assertions:
+- CLS
+reports:
+- name: Loan Master
+- name: Customer Master
+- name: NPA Report
+data_source_raw: Loan Master, Customer Master, NPA Report
+columns:
+- customer_id
+- pan
+- ckyc_no
+- npa_flag
+- dpd
+- outstanding_principal
+builds_on: []
+params: {}
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/np_14_npa_by_primary_kyc.sql
+  status: planned
+entity: customer
+amount_at_risk: outstanding_principal
+judgment:
+  required: false
+  automation: full
+  reasons: []
+spec_status: draft

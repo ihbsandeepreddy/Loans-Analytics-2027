@@ -1,0 +1,47 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: DL-06
+source_sheet: A20
+source_row: 40
+group: 3. Date Logic
+group_code: DL
+title: Impossible Dates
+procedure: >-
+  Flag impossible dates: a disbursement or sanction after the report date, or before the product
+  launch date or before 2000.
+priority: Optional
+frequency: Quarterly - new loans
+assertions:
+- OCC
+reports:
+- name: Loan Master
+data_source_raw: Loan Master
+columns:
+- disbursement_date
+- sanction_date
+- as_on_date
+supporting_columns:
+- product_launch_date
+builds_on: []
+params:
+  min_valid_date:
+    default: '2000-01-01'
+    unit: date
+    source: workbook
+  product_launch_date:
+    default: null
+    unit: date
+    source: policy
+    note: From the Product Master.
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/dl_06_impossible_dates.sql
+  status: planned
+entity: lan
+amount_at_risk: null
+judgment:
+  required: false
+  automation: parameterised
+  reasons:
+  - policy_threshold
+spec_status: draft

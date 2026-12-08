@@ -1,0 +1,44 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: DL-03
+source_sheet: A20
+source_row: 37
+group: 3. Date Logic
+group_code: DL
+title: First EMI Gap
+procedure: >-
+  Compare First EMI Date and Disbursement Date. Flag First EMI on or before disbursement.
+  Separately list a gap above the product norm (about 30 to 45 days), which suggests unbilled
+  interest.
+priority: Core
+frequency: Quarterly - new loans
+assertions:
+- OCC
+- ACC
+reports:
+- name: Loan Master
+data_source_raw: Loan Master
+columns:
+- first_emi_date
+- disbursement_date
+supporting_columns:
+- max_first_emi_gap_days
+builds_on: []
+params:
+  first_emi_gap_max_days:
+    default: 45
+    unit: days
+    source: workbook
+    note: Workbook says about 30 to 45 days; set the product norm.
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/dl_03_first_emi_gap.sql
+  status: planned
+entity: lan
+amount_at_risk: null
+judgment:
+  required: false
+  automation: parameterised
+  reasons:
+  - policy_threshold
+spec_status: draft

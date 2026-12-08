@@ -1,0 +1,46 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: NP-12
+source_sheet: A20
+source_row: 109
+group: 7. NPA & Staging
+group_code: NP
+title: Provision Coverage
+procedure: >-
+  Compute provision / EAD by stage and product and compare with the ECL model rates. For Ind
+  AS entities, compare ECL with the IRACP provision per loan; where ECL is lower, check the
+  difference is appropriated to the Impairment Reserve.
+priority: Core
+frequency: Quarterly
+assertions:
+- VAL
+reports:
+- name: EAD
+- name: ECL Model
+data_source_raw: EAD, ECL Model
+columns:
+- stage
+- ead_amount
+- provision_amount
+- pd_pct
+- lgd_pct
+supporting_columns:
+- ecl_pct
+builds_on: []
+params: {}
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/np_12_provision_coverage.sql
+  status: planned
+entity: segment
+amount_at_risk: ead_amount
+judgment:
+  required: true
+  automation: assisted
+  reasons:
+  - model_assumptions
+  - accounting_judgment
+  note: >-
+    Comparing coverage with model rates and the IRACP floor (Impairment Reserve) involves
+    model and accounting judgment.
+spec_status: draft

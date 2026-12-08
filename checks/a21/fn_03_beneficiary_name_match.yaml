@@ -1,0 +1,47 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: FN-03
+source_sheet: A21
+source_row: 44
+group: 6. Fraud Networks & Anomalies
+group_code: FN
+title: Beneficiary Name Match
+procedure: >-
+  Beneficiary name match. Fuzzy-compare the beneficiary name on each disbursement with the
+  customer and dealer names. Flag low similarity scores and beneficiary accounts linked to
+  employees or DSAs.
+priority: Core
+frequency: Quarterly
+assertions:
+- OCC
+reports:
+- name: Disbursement Report
+- name: Customer Master
+- name: HR Master
+data_source_raw: Disbursement Report, Customer Master, HR Master
+columns:
+- lan
+- beneficiary_name
+- customer_name
+- dealer_code
+- bank_account_no
+builds_on:
+- BR-01
+params:
+  name_similarity_min:
+    default: null
+    unit: score
+    source: auditor
+severity: {}
+impl:
+  kind: python
+  file: checks/a21/fn_03_beneficiary_name_match.py
+  status: planned
+entity: transaction
+amount_at_risk: null
+judgment:
+  required: true
+  automation: assisted
+  reasons:
+  - investigative_review
+  note: Low name similarity needs review; many have benign causes.
+spec_status: draft

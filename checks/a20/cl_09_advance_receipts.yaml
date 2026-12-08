@@ -1,0 +1,37 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: CL-09
+source_sheet: A20
+source_row: 130
+group: 8. Collections & Closure
+group_code: CL
+title: Advance Receipts
+procedure: >-
+  Check advance receipts. Confirm they are held as a liability, adjusted against the EMI when
+  due, and reduce outstanding principal correctly.
+priority: Optional
+frequency: Monthly
+assertions:
+- VAL
+- COF
+reports:
+- name: Collection Report
+- name: EAD
+data_source_raw: Collection Report, EAD
+columns:
+- advance_receipt_amount
+- advance_adjusted_date
+- outstanding_principal
+builds_on: []
+params: {}
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/cl_09_advance_receipts.sql
+  status: planned
+entity: lan
+amount_at_risk: outstanding_principal
+judgment:
+  required: false
+  automation: full
+  reasons: []
+spec_status: draft

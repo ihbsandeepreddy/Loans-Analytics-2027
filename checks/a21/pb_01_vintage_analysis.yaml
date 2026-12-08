@@ -1,0 +1,65 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: PB-01
+source_sheet: A21
+source_row: 9
+group: 1. Portfolio Behaviour
+group_code: PB
+title: Vintage Analysis
+procedure: >-
+  Vintage analysis. Group loans into cohorts by product and disbursement month. For each cohort
+  compute the % of disbursed amount at 30+, 60+ and 90+ DPD and written off at month-on-book
+  (MOB) 3, 6, 9, 12, 18 and 24. Plot the curves and flag cohorts worse than the average of
+  earlier cohorts by more than the threshold; link the spikes to policy changes, dealers or
+  branches.
+priority: Core
+frequency: Quarterly
+assertions:
+- VAL
+- CLS
+reports:
+- name: EAD
+  periods:
+  - history
+- name: Loan Master
+- name: Write-off Register
+data_source_raw: EAD (monthly history), Loan Master, Write-off Register
+columns:
+- lan
+- product_code
+- disbursement_date
+- disbursed_amount
+- as_on_date
+- dpd
+- write_off_amount
+builds_on:
+- NP-01
+params:
+  mob_points:
+    default:
+    - 3
+    - 6
+    - 9
+    - 12
+    - 18
+    - 24
+    unit: months
+    source: workbook
+  cohort_threshold_pct:
+    default: null
+    unit: pct
+    source: auditor
+severity: {}
+impl:
+  kind: python
+  file: checks/a21/pb_01_vintage_analysis.py
+  status: planned
+entity: cohort
+amount_at_risk: disbursed_amount
+judgment:
+  required: true
+  automation: assisted
+  reasons:
+  - investigative_review
+  - model_assumptions
+  note: Flagging worse cohorts needs a threshold and linking spikes to causes is investigative.
+spec_status: draft

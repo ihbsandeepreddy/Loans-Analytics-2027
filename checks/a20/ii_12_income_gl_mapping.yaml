@@ -1,0 +1,40 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: II-12
+source_sheet: A20
+source_row: 94
+group: 6. Interest Income
+group_code: II
+title: Income GL Mapping
+procedure: >-
+  Map interest income by product to the GL / sub-ledger. Flag income booked to the wrong GL
+  (for example NPA recovery shown as interest).
+priority: Core
+frequency: Quarterly
+assertions:
+- CLS
+reports:
+- name: Interest File
+- name: GL/TB
+data_source_raw: Interest File, GL/TB
+columns:
+- product_code
+- gl_code
+- interest_income
+builds_on: []
+params: {}
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/ii_12_income_gl_mapping.sql
+  status: planned
+entity: gl_account
+amount_at_risk: interest_income
+judgment:
+  required: true
+  automation: assisted
+  reasons:
+  - accounting_judgment
+  note: >-
+    Whether income sits in the right GL (for example NPA recovery booked as interest) is a
+    classification judgment.
+spec_status: draft

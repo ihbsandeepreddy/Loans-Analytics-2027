@@ -1,0 +1,53 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: SA-01
+source_sheet: A21
+source_row: 38
+group: 5. Substantive Analytical Models
+group_code: SA
+title: Interest Income Proof
+procedure: >-
+  Interest income proof (SA 520). Build an expectation = sum of monthly average principal
+  x weighted ROI by product and branch, plus EIR amortisation. Set the threshold from performance
+  materiality. Compare with income booked and investigate branches/products outside the threshold,
+  or outside a regression prediction interval.
+priority: Core
+frequency: Quarterly
+assertions:
+- OCC
+- ACC
+- COM
+reports:
+- name: EAD
+  periods:
+  - history
+- name: EIR Schedule
+- name: Interest File
+data_source_raw: EAD (monthly history), EIR Schedule, Interest File
+columns:
+- as_on_date
+- outstanding_principal
+- roi_pct
+- product_code
+- branch_code
+- eir_amortisation_amount
+- interest_income
+builds_on:
+- II-10
+params: {}
+severity: {}
+impl:
+  kind: python
+  file: checks/a21/sa_01_interest_income_proof.py
+  status: planned
+entity: segment
+amount_at_risk: outstanding_principal
+judgment:
+  required: true
+  automation: assisted
+  reasons:
+  - materiality
+  - model_assumptions
+  note: >-
+    Substantive analytical procedure: expectation precision and the threshold come from performance
+    materiality, and differences need explanation (SA 520).
+spec_status: draft

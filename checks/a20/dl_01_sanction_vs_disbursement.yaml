@@ -1,0 +1,40 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: DL-01
+source_sheet: A20
+source_row: 35
+group: 3. Date Logic
+group_code: DL
+title: Sanction vs Disbursement
+procedure: >-
+  Compare Sanction Date and Disbursement Date. Flag disbursement before sanction. Separately
+  list sanctions that were disbursed after a long gap (stale sanction).
+priority: Core
+frequency: Quarterly - new loans
+assertions:
+- OCC
+reports:
+- name: Loan Master
+data_source_raw: Loan Master
+columns:
+- sanction_date
+- disbursement_date
+builds_on: []
+params:
+  stale_sanction_days:
+    default: null
+    unit: days
+    source: policy
+    note: Sanction validity period.
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/dl_01_sanction_vs_disbursement.sql
+  status: planned
+entity: lan
+amount_at_risk: null
+judgment:
+  required: false
+  automation: parameterised
+  reasons:
+  - policy_threshold
+spec_status: draft

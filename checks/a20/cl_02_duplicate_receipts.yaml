@@ -1,0 +1,36 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: CL-02
+source_sheet: A20
+source_row: 123
+group: 8. Collections & Closure
+group_code: CL
+title: Duplicate Receipts
+procedure: >-
+  Flag duplicate receipts: same LAN, date and amount, or the same UTR / receipt number used
+  on more than one LAN.
+priority: Core
+frequency: Monthly
+assertions:
+- OCC
+reports:
+- name: Collection Report
+data_source_raw: Collection Report
+columns:
+- lan
+- receipt_date
+- receipt_amount
+- utr_no
+builds_on: []
+params: {}
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/cl_02_duplicate_receipts.sql
+  status: planned
+entity: receipt
+amount_at_risk: receipt_amount
+judgment:
+  required: false
+  automation: full
+  reasons: []
+spec_status: draft

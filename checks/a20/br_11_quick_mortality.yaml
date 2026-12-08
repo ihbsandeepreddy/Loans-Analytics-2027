@@ -1,0 +1,50 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: BR-11
+source_sheet: A20
+source_row: 142
+group: 9. Disbursement & Borrower Red Flags
+group_code: BR
+title: Quick Mortality
+procedure: >-
+  List loans that became NPA within 365 days of disbursement (quick mortality). Group by branch,
+  dealer, DSA and product to identify clusters, and review the sanction files for the highest-risk
+  ones. Extends BR-04 (first-EMI / early DPD) to a 12-month window.
+priority: Core
+frequency: Quarterly
+assertions:
+- OCC
+- EXS
+reports:
+- name: Loan Master
+- name: NPA Report
+data_source_raw: Loan Master, NPA Report
+columns:
+- lan
+- disbursement_date
+- npa_date
+- branch_code
+- dealer_code
+- product_code
+builds_on: []
+related:
+- BR-04
+params:
+  quick_mortality_days:
+    default: 365
+    unit: days
+    source: workbook
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/br_11_quick_mortality.sql
+  status: planned
+entity: lan
+amount_at_risk: null
+judgment:
+  required: true
+  automation: assisted
+  reasons:
+  - investigative_review
+  note: >-
+    Quick-mortality clusters point to sanction files to review; the conclusion is the auditor's.
+spec_status: draft

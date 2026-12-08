@@ -1,0 +1,38 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: BR-06
+source_sheet: A20
+source_row: 137
+group: 9. Disbursement & Borrower Red Flags
+group_code: BR
+title: Dealer/DSA Risk
+procedure: >-
+  Analyse disbursements, NPA % and early defaults by dealer / DSA. Flag the highest-risk ones
+  for file review.
+priority: Optional
+frequency: Quarterly
+assertions:
+- OCC
+reports:
+- name: Loan Master
+- name: NPA Report
+data_source_raw: Loan Master, NPA Report
+columns:
+- dealer_code
+- disbursed_amount
+- npa_flag
+builds_on: []
+params: {}
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/br_06_dealer_dsa_risk.sql
+  status: planned
+entity: dealer
+amount_at_risk: disbursed_amount
+judgment:
+  required: true
+  automation: assisted
+  reasons:
+  - investigative_review
+  note: Ranking dealers / DSAs by risk is a basis for file review, not a finding.
+spec_status: draft

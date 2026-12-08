@@ -1,0 +1,467 @@
+{
+  "$defs": {
+    "Assertion": {
+      "enum": [
+        "OCC",
+        "COM",
+        "ACC",
+        "COF",
+        "CLS",
+        "EXS",
+        "R&O",
+        "VAL"
+      ],
+      "title": "Assertion",
+      "type": "string"
+    },
+    "Automation": {
+      "enum": [
+        "full",
+        "parameterised",
+        "assisted",
+        "manual_heavy"
+      ],
+      "title": "Automation",
+      "type": "string"
+    },
+    "Entity": {
+      "enum": [
+        "lan",
+        "customer",
+        "customer_group",
+        "asset",
+        "receipt",
+        "transaction",
+        "report",
+        "user",
+        "agent",
+        "dealer",
+        "branch",
+        "product",
+        "segment",
+        "cohort",
+        "cluster",
+        "pool",
+        "gl_account",
+        "counterparty",
+        "scenario",
+        "return_line",
+        "portfolio"
+      ],
+      "title": "Entity",
+      "type": "string"
+    },
+    "Frequency": {
+      "enum": [
+        "Each data cut",
+        "Monthly",
+        "Quarterly",
+        "Quarterly - new loans",
+        "Year-end",
+        "Annual"
+      ],
+      "title": "Frequency",
+      "type": "string"
+    },
+    "Impl": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/ImplKind"
+        },
+        "file": {
+          "title": "File",
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/$defs/ImplStatus",
+          "default": "planned"
+        }
+      },
+      "required": [
+        "kind",
+        "file"
+      ],
+      "title": "Impl",
+      "type": "object"
+    },
+    "ImplKind": {
+      "enum": [
+        "sql",
+        "python"
+      ],
+      "title": "ImplKind",
+      "type": "string"
+    },
+    "ImplStatus": {
+      "enum": [
+        "planned",
+        "implemented"
+      ],
+      "title": "ImplStatus",
+      "type": "string"
+    },
+    "Judgment": {
+      "additionalProperties": false,
+      "properties": {
+        "required": {
+          "title": "Required",
+          "type": "boolean"
+        },
+        "automation": {
+          "$ref": "#/$defs/Automation"
+        },
+        "reasons": {
+          "items": {
+            "$ref": "#/$defs/JudgmentReason"
+          },
+          "title": "Reasons",
+          "type": "array"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Note"
+        }
+      },
+      "required": [
+        "required",
+        "automation"
+      ],
+      "title": "Judgment",
+      "type": "object"
+    },
+    "JudgmentReason": {
+      "enum": [
+        "policy_threshold",
+        "materiality",
+        "external_evidence",
+        "documentary_approval",
+        "accounting_judgment",
+        "model_assumptions",
+        "investigative_review",
+        "regulatory_interpretation"
+      ],
+      "title": "JudgmentReason",
+      "type": "string"
+    },
+    "Param": {
+      "additionalProperties": false,
+      "properties": {
+        "default": {
+          "default": null,
+          "title": "Default"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unit"
+        },
+        "source": {
+          "$ref": "#/$defs/ParamSource"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Note"
+        }
+      },
+      "required": [
+        "source"
+      ],
+      "title": "Param",
+      "type": "object"
+    },
+    "ParamSource": {
+      "enum": [
+        "workbook",
+        "regulation",
+        "policy",
+        "materiality",
+        "auditor",
+        "dictionary"
+      ],
+      "title": "ParamSource",
+      "type": "string"
+    },
+    "Period": {
+      "enum": [
+        "current",
+        "previous",
+        "history"
+      ],
+      "title": "Period",
+      "type": "string"
+    },
+    "Priority": {
+      "enum": [
+        "Core",
+        "Optional"
+      ],
+      "title": "Priority",
+      "type": "string"
+    },
+    "ReportRef": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "periods": {
+          "items": {
+            "$ref": "#/$defs/Period"
+          },
+          "title": "Periods",
+          "type": "array"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "ReportRef",
+      "type": "object"
+    },
+    "Severity": {
+      "additionalProperties": false,
+      "properties": {
+        "high": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "High"
+        },
+        "medium": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Medium"
+        },
+        "low": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Low"
+        }
+      },
+      "title": "Severity",
+      "type": "object"
+    },
+    "SourceSheet": {
+      "enum": [
+        "A20",
+        "A21"
+      ],
+      "title": "SourceSheet",
+      "type": "string"
+    },
+    "SpecStatus": {
+      "enum": [
+        "draft",
+        "reviewed",
+        "ready"
+      ],
+      "title": "SpecStatus",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "ref": {
+      "title": "Ref",
+      "type": "string"
+    },
+    "source_sheet": {
+      "$ref": "#/$defs/SourceSheet"
+    },
+    "source_row": {
+      "exclusiveMinimum": 0,
+      "title": "Source Row",
+      "type": "integer"
+    },
+    "group": {
+      "title": "Group",
+      "type": "string"
+    },
+    "group_code": {
+      "title": "Group Code",
+      "type": "string"
+    },
+    "title": {
+      "title": "Title",
+      "type": "string"
+    },
+    "procedure": {
+      "title": "Procedure",
+      "type": "string"
+    },
+    "priority": {
+      "$ref": "#/$defs/Priority"
+    },
+    "frequency": {
+      "$ref": "#/$defs/Frequency"
+    },
+    "assertions": {
+      "items": {
+        "$ref": "#/$defs/Assertion"
+      },
+      "minItems": 1,
+      "title": "Assertions",
+      "type": "array"
+    },
+    "reports": {
+      "items": {
+        "$ref": "#/$defs/ReportRef"
+      },
+      "minItems": 1,
+      "title": "Reports",
+      "type": "array"
+    },
+    "data_source_raw": {
+      "title": "Data Source Raw",
+      "type": "string"
+    },
+    "columns": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Columns",
+      "type": "array"
+    },
+    "supporting_columns": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Supporting Columns",
+      "type": "array"
+    },
+    "derived_columns": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Derived Columns",
+      "type": "array"
+    },
+    "new_columns": {
+      "items": {
+        "type": "string"
+      },
+      "title": "New Columns",
+      "type": "array"
+    },
+    "column_selectors": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Column Selectors",
+      "type": "array"
+    },
+    "builds_on": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Builds On",
+      "type": "array"
+    },
+    "related": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Related",
+      "type": "array"
+    },
+    "params": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Param"
+      },
+      "title": "Params",
+      "type": "object"
+    },
+    "severity": {
+      "$ref": "#/$defs/Severity"
+    },
+    "impl": {
+      "$ref": "#/$defs/Impl"
+    },
+    "entity": {
+      "$ref": "#/$defs/Entity"
+    },
+    "amount_at_risk": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Amount At Risk"
+    },
+    "judgment": {
+      "$ref": "#/$defs/Judgment"
+    },
+    "spec_status": {
+      "$ref": "#/$defs/SpecStatus",
+      "default": "draft"
+    }
+  },
+  "required": [
+    "ref",
+    "source_sheet",
+    "source_row",
+    "group",
+    "group_code",
+    "title",
+    "procedure",
+    "priority",
+    "frequency",
+    "assertions",
+    "reports",
+    "data_source_raw",
+    "impl",
+    "entity",
+    "judgment"
+  ],
+  "title": "CheckSpec",
+  "type": "object"
+}

@@ -1,0 +1,44 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: DS-02
+source_sheet: A21
+source_row: 71
+group: 10. Disclosures & Risk-based Sampling
+group_code: DS
+title: Maturity Analysis
+procedure: >-
+  Maturity analysis. Recompute current / non-current split and the maturity pattern of loans
+  from repayment schedules; agree to the Ind AS 107 and Schedule III notes.
+priority: Core
+frequency: Year-end
+assertions:
+- CLS
+reports:
+- name: Repayment Schedule
+- name: EAD
+data_source_raw: Repayment Schedule, EAD
+columns:
+- due_date
+- principal_due
+- outstanding_principal
+- as_on_date
+builds_on:
+- RG-02
+params:
+  tolerance_abs:
+    default: null
+    unit: INR
+    source: materiality
+    note: Set from performance materiality.
+severity: {}
+impl:
+  kind: sql
+  file: checks/a21/ds_02_maturity_analysis.sql
+  status: planned
+entity: portfolio
+amount_at_risk: outstanding_principal
+judgment:
+  required: false
+  automation: parameterised
+  reasons:
+  - materiality
+spec_status: draft

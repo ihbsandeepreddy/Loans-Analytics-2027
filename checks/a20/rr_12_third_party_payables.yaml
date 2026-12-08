@@ -1,0 +1,47 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: RR-12
+source_sheet: A20
+source_row: 80
+group: 5. Roll-forward & Reconciliation
+group_code: RR
+title: Third-party Payables
+procedure: >-
+  Reconcile amounts collected on behalf of others (insurance premium, dealer payments, GST).
+  Roll forward the payable: collected - remitted = closing, and age the balances not yet remitted.
+priority: Optional
+frequency: Quarterly
+assertions:
+- COM
+- EXS
+reports:
+- name: Collection Report
+- name: GL/TB
+- name: Insurer / Dealer Statements
+data_source_raw: Collection Report, GL/TB, Insurer / Dealer Statements
+columns:
+- insurance_amount
+- dealer_payable_amount
+- gst_amount
+- remittance_date
+supporting_columns:
+- insurance_remitted_amount
+builds_on: []
+params:
+  tolerance_abs:
+    default: null
+    unit: INR
+    source: materiality
+    note: Set from performance materiality.
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/rr_12_third_party_payables.sql
+  status: planned
+entity: counterparty
+amount_at_risk: insurance_amount
+judgment:
+  required: false
+  automation: parameterised
+  reasons:
+  - materiality
+spec_status: draft

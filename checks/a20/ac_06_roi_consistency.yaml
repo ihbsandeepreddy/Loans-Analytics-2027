@@ -1,0 +1,44 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: AC-06
+source_sheet: A20
+source_row: 58
+group: 4. Amount & Terms Consistency
+group_code: AC
+title: ROI Consistency
+procedure: >-
+  Compare ROI across Sanction, Loan Master, Interest File and EAD. Flag mismatches and ROI
+  outside the product rate grid or the rate shown in the Key Fact Statement.
+priority: Core
+frequency: Quarterly - new loans
+assertions:
+- ACC
+reports:
+- name: Loan Master
+- name: Interest File
+- name: Product Master / Rate Grid
+data_source_raw: Loan Master, Interest File, Rate Grid
+columns:
+- roi_pct
+- product_code
+supporting_columns:
+- max_roi_pct
+- min_roi_pct
+builds_on: []
+params:
+  roi_tolerance_pct:
+    default: 0.0
+    unit: pct points
+    source: policy
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/ac_06_roi_consistency.sql
+  status: planned
+entity: lan
+amount_at_risk: null
+judgment:
+  required: false
+  automation: parameterised
+  reasons:
+  - policy_threshold
+spec_status: draft

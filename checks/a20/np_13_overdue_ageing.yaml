@@ -1,0 +1,39 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: NP-13
+source_sheet: A20
+source_row: 110
+group: 7. NPA & Staging
+group_code: NP
+title: Overdue Ageing
+procedure: >-
+  Build the overdue ageing (0, 1-30, 31-60, 61-90, above 90 days) for principal and interest.
+  Agree the total overdue to the NPA Report and the stage buckets, and compare with the previous
+  period.
+priority: Optional
+frequency: Quarterly
+assertions:
+- CLS
+- VAL
+reports:
+- name: Repayment Schedule
+- name: NPA Report
+- name: EAD
+data_source_raw: Repayment Schedule, NPA Report, EAD
+columns:
+- overdue_principal
+- overdue_interest
+- dpd
+builds_on: []
+params: {}
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/np_13_overdue_ageing.sql
+  status: planned
+entity: portfolio
+amount_at_risk: overdue_principal
+judgment:
+  required: false
+  automation: full
+  reasons: []
+spec_status: draft

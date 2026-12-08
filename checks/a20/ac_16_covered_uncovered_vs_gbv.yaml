@@ -1,0 +1,44 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: AC-16
+source_sheet: A20
+source_row: 68
+group: 4. Amount & Terms Consistency
+group_code: AC
+title: Covered + Uncovered vs GBV
+procedure: >-
+  Per LAN, test that covered (secured) + uncovered (unsecured) exposure equals gross book
+  value. List differences above tolerance.
+priority: Optional
+frequency: Quarterly
+assertions:
+- ACC
+- VAL
+reports:
+- name: EAD
+data_source_raw: EAD
+columns:
+- lan
+new_columns:
+- covered_amount
+- uncovered_amount
+- gross_book_value
+builds_on: []
+params:
+  tolerance_abs:
+    default: null
+    unit: INR
+    source: materiality
+    note: Set from performance materiality.
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/ac_16_covered_uncovered_vs_gbv.sql
+  status: planned
+entity: lan
+amount_at_risk: null
+judgment:
+  required: false
+  automation: parameterised
+  reasons:
+  - materiality
+spec_status: draft

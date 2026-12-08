@@ -1,0 +1,45 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: RE-02
+source_sheet: A21
+source_row: 58
+group: 8. Collections & Recovery Effectiveness
+group_code: RE
+title: Repossession to Sale
+procedure: >-
+  Repossession to sale. Measure days from repossession to sale, sale value against valuation
+  and outstanding, and loss on sale. List assets held beyond the policy period and check their
+  valuation.
+priority: Optional
+frequency: Quarterly
+assertions:
+- VAL
+reports:
+- name: Repossession Register
+data_source_raw: Repossession Register
+columns:
+- lan
+- repossession_date
+- sale_date
+- sale_proceeds_amount
+- valuation_amount
+- outstanding_principal
+builds_on:
+- II-05
+params:
+  max_holding_days:
+    default: null
+    unit: days
+    source: policy
+severity: {}
+impl:
+  kind: sql
+  file: checks/a21/re_02_repossession_to_sale.sql
+  status: planned
+entity: lan
+amount_at_risk: outstanding_principal
+judgment:
+  required: false
+  automation: parameterised
+  reasons:
+  - policy_threshold
+spec_status: draft

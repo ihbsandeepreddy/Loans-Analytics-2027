@@ -1,0 +1,40 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: NP-06
+source_sheet: A20
+source_row: 103
+group: 7. NPA & Staging
+group_code: NP
+title: NPA Income Reversal
+procedure: >-
+  Check income on NPA loans. For IRACP: interest accrued and not collected must be reversed
+  at the NPA date, and later interest recognised only on receipt. For Ind AS: Stage 3 interest
+  is recognised on the net carrying amount (gross less ECL). Flag interest recognised outside
+  these rules.
+priority: Core
+frequency: Quarterly
+assertions:
+- OCC
+- ACC
+reports:
+- name: NPA Report
+- name: Interest File
+data_source_raw: NPA Report, Interest File
+columns:
+- npa_date
+- interest_income
+- interest_reversed
+builds_on: []
+params: {}
+severity: {}
+impl:
+  kind: python
+  file: checks/a20/np_06_npa_income_reversal.py
+  status: planned
+entity: lan
+amount_at_risk: interest_income
+judgment:
+  required: false
+  automation: parameterised
+  reasons:
+  - accounting_judgment
+spec_status: draft

@@ -1,0 +1,45 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: EC-07
+source_sheet: A21
+source_row: 21
+group: 2. ECL Model Validation
+group_code: EC
+title: Forward-looking Overlays
+procedure: >-
+  Forward-looking information and overlays. Recompute ECL under each macro scenario with its
+  probability weight; check the weights total 100% and the scenarios were updated for the
+  period. Roll forward management overlays (opening + created - released = closing) and check
+  each has a documented basis and approval.
+priority: Core
+frequency: Year-end
+assertions:
+- VAL
+reports:
+- name: ECL Model
+- name: Overlay Register
+data_source_raw: ECL Model, Overlay Register
+columns:
+- scenario_name
+- scenario_weight_pct
+- pd_pct
+- lgd_pct
+- ead_amount
+- overlay_amount
+builds_on:
+- NP-12
+params: {}
+severity: {}
+impl:
+  kind: python
+  file: checks/a21/ec_07_forward_looking_overlays.py
+  status: planned
+entity: scenario
+amount_at_risk: ead_amount
+judgment:
+  required: true
+  automation: manual_heavy
+  reasons:
+  - model_assumptions
+  - documentary_approval
+  note: Macro scenarios, weights and overlays need review of their basis and approvals.
+spec_status: draft

@@ -1,0 +1,41 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: AC-15
+source_sheet: A20
+source_row: 67
+group: 4. Amount & Terms Consistency
+group_code: AC
+title: Collateral Consistency
+procedure: >-
+  Check collateral fields against the product. Flag secured loans with no collateral ID /
+  value, collateral value below the loan amount, and unsecured products carrying collateral.
+priority: Optional
+frequency: Quarterly
+assertions:
+- VAL
+- ACC
+reports:
+- name: Loan Master
+- name: Collateral Register
+data_source_raw: Loan Master, Collateral Register
+columns:
+- lan
+- product_code
+- disbursed_amount
+new_columns:
+- collateral_id
+- collateral_value
+builds_on: []
+params: {}
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/ac_15_collateral_consistency.sql
+  status: planned
+entity: lan
+amount_at_risk: disbursed_amount
+judgment:
+  required: false
+  automation: parameterised
+  reasons:
+  - policy_threshold
+spec_status: draft

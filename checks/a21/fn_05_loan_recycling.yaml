@@ -1,0 +1,52 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: FN-05
+source_sheet: A21
+source_row: 46
+group: 6. Fraud Networks & Anomalies
+group_code: FN
+title: Loan Recycling
+procedure: >-
+  Loan recycling through the bank trail. Match receipts that close or regularise a loan (UTR,
+  amount, date) to disbursements of other LANs within a few days. Flag funds traced from a
+  new disbursement into repayment of an older or overdue loan.
+priority: Core
+frequency: Quarterly
+assertions:
+- CLS
+- OCC
+reports:
+- name: Collection Report
+- name: Disbursement Report
+- name: Bank Statement
+data_source_raw: Collection Report, Disbursement Report, Bank Statement
+columns:
+- lan
+- receipt_date
+- receipt_amount
+- utr_no
+- disbursement_date
+- disbursed_amount
+- bank_account_no
+- dpd
+builds_on:
+- NP-10
+params:
+  trace_window_days:
+    default: null
+    unit: days
+    source: auditor
+    note: Workbook says 'a few days'.
+severity: {}
+impl:
+  kind: python
+  file: checks/a21/fn_05_loan_recycling.py
+  status: planned
+entity: lan
+amount_at_risk: disbursed_amount
+judgment:
+  required: true
+  automation: assisted
+  reasons:
+  - investigative_review
+  note: Traced fund flows are recycling leads that need investigation.
+spec_status: draft

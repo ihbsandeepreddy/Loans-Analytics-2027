@@ -1,0 +1,39 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: BR-01
+source_sheet: A20
+source_row: 132
+group: 9. Disbursement & Borrower Red Flags
+group_code: BR
+title: Beneficiary Match
+procedure: >-
+  Compare the disbursement beneficiary account and name with the customer or dealer account.
+  Flag unknown beneficiaries and one account receiving many loans.
+priority: Core
+frequency: Quarterly
+assertions:
+- OCC
+reports:
+- name: Disbursement Report
+- name: Bank Statement
+data_source_raw: Disbursement Report, Bank Statement
+columns:
+- bank_account_no
+- beneficiary_name
+- customer_name
+- dealer_account_no
+builds_on: []
+params: {}
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/br_01_beneficiary_match.sql
+  status: planned
+entity: transaction
+amount_at_risk: null
+judgment:
+  required: true
+  automation: assisted
+  reasons:
+  - investigative_review
+  note: Unknown beneficiaries and many-loans-to-one-account are red flags to investigate.
+spec_status: draft

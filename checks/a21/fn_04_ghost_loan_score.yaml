@@ -1,0 +1,47 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: FN-04
+source_sheet: A21
+source_row: 45
+group: 6. Fraud Networks & Anomalies
+group_code: FN
+title: Ghost-loan Score
+procedure: >-
+  Ghost-loan score. Combine indicators per loan: no EMI ever paid, no customer contact, contact
+  details shared with others, disbursed to a non-customer account, address unverified. Rank
+  loans by score and send the top ones for confirmation or field verification.
+priority: Core
+frequency: Quarterly
+assertions:
+- EXS
+- OCC
+reports:
+- name: Collection Report
+- name: Disbursement Report
+- name: Customer Master
+data_source_raw: Collection Report, Disbursement Report, Customer Master
+columns:
+- lan
+- receipt_amount
+- disbursement_date
+- mobile_no
+- bank_account_no
+- beneficiary_name
+- dpd
+builds_on:
+- BR-04
+params: {}
+severity: {}
+impl:
+  kind: python
+  file: checks/a21/fn_04_ghost_loan_score.py
+  status: planned
+entity: lan
+amount_at_risk: receipt_amount
+judgment:
+  required: true
+  automation: assisted
+  reasons:
+  - investigative_review
+  - external_evidence
+  note: Ghost-loan scores rank loans for confirmation or field verification.
+spec_status: draft

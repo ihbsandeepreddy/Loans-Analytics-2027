@@ -1,0 +1,41 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: DCI-05
+source_sheet: A20
+source_row: 14
+group: 1. Data Completeness & Integrity
+group_code: DCI
+title: Sequence Gaps
+procedure: >-
+  Sort LANs by series (product / branch) and list gaps in the sequence. Adjust for lag in
+  booking and for cancelled or rejected applications, then ask for support for the remaining
+  gaps.
+priority: Core
+frequency: Monthly
+assertions:
+- COM
+reports:
+- name: Disbursement Report
+data_source_raw: Disbursement Report
+columns:
+- lan
+supporting_columns:
+- cancelled_flag
+builds_on: []
+params: {}
+severity: {}
+impl:
+  kind: python
+  file: checks/a20/dci_05_sequence_gaps.py
+  status: planned
+entity: lan
+amount_at_risk: null
+judgment:
+  required: true
+  automation: assisted
+  reasons:
+  - investigative_review
+  - external_evidence
+  note: >-
+    Gaps must be adjusted for booking lag and cancelled or rejected applications, which are
+    not in the standard data; the remaining gaps need client support.
+spec_status: draft

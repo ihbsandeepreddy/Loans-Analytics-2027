@@ -1,0 +1,52 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: NP-10
+source_sheet: A20
+source_row: 107
+group: 7. NPA & Staging
+group_code: NP
+title: Evergreening Test
+procedure: >-
+  Test evergreening. Flag a new loan or top-up to a borrower within a set period of an overdue
+  loan, loans closed from the proceeds of another loan, and fresh loans to settled borrowers
+  within the cooling period.
+priority: Core
+frequency: Quarterly
+assertions:
+- CLS
+- OCC
+reports:
+- name: Loan Master
+- name: Closed Loan List
+- name: NPA Report
+data_source_raw: Loan Master, Closed Loan List, NPA Report
+columns:
+- customer_id
+- disbursement_date
+- closure_date
+- dpd
+builds_on: []
+params:
+  evergreening_period_days:
+    default: null
+    unit: days
+    source: policy
+    note: A20 note 4.
+  cooling_period_days:
+    default: null
+    unit: days
+    source: policy
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/np_10_evergreening_test.sql
+  status: planned
+entity: lan
+amount_at_risk: null
+judgment:
+  required: true
+  automation: assisted
+  reasons:
+  - policy_threshold
+  - investigative_review
+  note: Evergreening patterns are indicative; tracing proceeds and judging intent needs review.
+spec_status: draft

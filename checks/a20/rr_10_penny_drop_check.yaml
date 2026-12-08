@@ -1,0 +1,39 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: RR-10
+source_sheet: A20
+source_row: 78
+group: 5. Roll-forward & Reconciliation
+group_code: RR
+title: Penny-drop Check
+procedure: >-
+  Agree the penny-drop (bank verification) result to the bank account used for disbursement.
+  List failed or missing verifications.
+priority: Optional
+frequency: Quarterly
+assertions:
+- COM
+- EXS
+reports:
+- name: Disbursement Report
+- name: Penny-check Report
+data_source_raw: Disbursement Report, Penny-check Report
+columns:
+- lan
+- bank_account_no
+- penny_drop_status
+supporting_columns:
+- verification_date
+builds_on: []
+params: {}
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/rr_10_penny_drop_check.sql
+  status: planned
+entity: lan
+amount_at_risk: null
+judgment:
+  required: false
+  automation: full
+  reasons: []
+spec_status: draft

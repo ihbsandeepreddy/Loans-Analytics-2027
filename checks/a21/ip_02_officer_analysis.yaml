@@ -1,0 +1,45 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: IP-02
+source_sheet: A21
+source_row: 53
+group: 7. Insider & Process Analytics
+group_code: IP
+title: Officer Analysis
+procedure: >-
+  Sanctioning officer analysis. Per officer: volume, average ticket, policy deviations approved,
+  early-default %, approvals just below the authority limit, after-hours and holiday approvals.
+  Flag officers who are outliers against peers.
+priority: Core
+frequency: Annual
+assertions:
+- OCC
+reports:
+- name: Loan Master
+- name: Authority Matrix
+- name: Event Log
+- name: NPA Report
+data_source_raw: Loan Master, Authority Matrix, Event Log, NPA Report
+columns:
+- sanction_approver_id
+- sanction_amount
+- max_sanction_amount
+- approval_timestamp
+- deviation_flag
+- dpd
+builds_on:
+- AC-11
+params: {}
+severity: {}
+impl:
+  kind: python
+  file: checks/a21/ip_02_officer_analysis.py
+  status: planned
+entity: user
+amount_at_risk: sanction_amount
+judgment:
+  required: true
+  automation: assisted
+  reasons:
+  - investigative_review
+  note: Officer outliers against peers are leads for review.
+spec_status: draft

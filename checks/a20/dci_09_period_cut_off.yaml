@@ -1,0 +1,36 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: DCI-09
+source_sheet: A20
+source_row: 18
+group: 1. Data Completeness & Integrity
+group_code: DCI
+title: Period Cut-off
+procedure: >-
+  Check that each report holds only records for the right period. Flag disbursements outside
+  the period, and flag reports with a different as-on date from the others.
+priority: Optional
+frequency: Monthly
+assertions:
+- COF
+reports:
+- name: ALL
+data_source_raw: All reports
+columns:
+- disbursement_date
+- as_on_date
+supporting_columns:
+- run_date
+builds_on: []
+params: {}
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/dci_09_period_cut_off.sql
+  status: planned
+entity: report
+amount_at_risk: null
+judgment:
+  required: false
+  automation: full
+  reasons: []
+spec_status: draft

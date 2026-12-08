@@ -1,0 +1,44 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: CL-06
+source_sheet: A20
+source_row: 127
+group: 8. Collections & Closure
+group_code: CL
+title: NOC Timing
+procedure: >-
+  Compare the NOC date and the date of release of original property / security documents with
+  the date of full repayment. Flag NOCs issued before full settlement, closed loans without
+  an NOC, and documents released after 30 days (compensation payable under RBC).
+priority: Core
+frequency: Quarterly
+assertions:
+- R&O
+reports:
+- name: Closed Loan List
+data_source_raw: Closed Loan List
+columns:
+- noc_date
+- receipt_date
+- closure_date
+supporting_columns:
+- doc_release_date
+builds_on: []
+params:
+  document_release_days:
+    default: 30
+    unit: days
+    source: regulation
+    note: RBI responsible business conduct; compensation after 30 days.
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/cl_06_noc_timing.sql
+  status: planned
+entity: lan
+amount_at_risk: null
+judgment:
+  required: false
+  automation: parameterised
+  reasons:
+  - regulatory_interpretation
+spec_status: draft

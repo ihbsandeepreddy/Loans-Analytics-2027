@@ -1,0 +1,48 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: RR-07
+source_sheet: A20
+source_row: 75
+group: 5. Roll-forward & Reconciliation
+group_code: RR
+title: Accrued Interest
+procedure: >-
+  Recompute accrued-but-not-due interest from the last due date to the period end: Outstanding
+  x ROI x Days / 365. Compare with the accrued-but-not-due amount reported, per LAN.
+priority: Core
+frequency: Monthly
+assertions:
+- COM
+- ACC
+- COF
+reports:
+- name: EAD
+data_source_raw: EAD
+columns:
+- outstanding_principal
+- roi_pct
+- due_date
+- accrued_not_due_interest
+builds_on: []
+params:
+  day_count_basis:
+    default: 365
+    unit: days
+    source: workbook
+  tolerance_abs:
+    default: null
+    unit: INR
+    source: materiality
+    note: Set from performance materiality.
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/rr_07_accrued_interest.sql
+  status: planned
+entity: lan
+amount_at_risk: outstanding_principal
+judgment:
+  required: false
+  automation: parameterised
+  reasons:
+  - materiality
+spec_status: draft

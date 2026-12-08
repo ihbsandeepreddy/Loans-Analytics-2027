@@ -1,0 +1,46 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: DCI-01
+source_sheet: A20
+source_row: 10
+group: 1. Data Completeness & Integrity
+group_code: DCI
+title: Control Totals
+procedure: >-
+  Count records and total the key amounts in each report; agree to the control totals printed
+  in the report and to the GL/TB. Flag any difference.
+priority: Core
+frequency: Monthly
+assertions:
+- COM
+- EXS
+reports:
+- name: ALL
+- name: GL/TB
+data_source_raw: All reports, GL/TB
+columns:
+- lan
+- disbursed_amount
+- outstanding_principal
+supporting_columns:
+- control_total_amount
+- record_count
+builds_on: []
+params:
+  tolerance_abs:
+    default: null
+    unit: INR
+    source: materiality
+    note: Set from performance materiality.
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/dci_01_control_totals.sql
+  status: planned
+entity: report
+amount_at_risk: outstanding_principal
+judgment:
+  required: false
+  automation: parameterised
+  reasons:
+  - materiality
+spec_status: draft

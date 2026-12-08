@@ -1,0 +1,48 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: DT-06
+source_sheet: A21
+source_row: 37
+group: 4. Transfers & Derecognition
+group_code: DT
+title: Co-lending Shares
+procedure: >-
+  Co-lending. Check partner shares of disbursement, collections and interest follow the agreement
+  ratio, and that the partner and NBFC tag NPA on the same date.
+priority: Optional
+frequency: Quarterly
+assertions:
+- R&O
+- ACC
+reports:
+- name: Assignment Register
+- name: Collection Report
+- name: NPA Report
+data_source_raw: Assignment Register, Collection Report, NPA Report
+columns:
+- lan
+- disbursed_amount
+- receipt_amount
+- interest_income
+- partner_share_pct
+- npa_date
+builds_on:
+- CR-10
+params:
+  partner_share_pct:
+    default: null
+    unit: pct
+    source: policy
+    note: Per the co-lending agreement.
+severity: {}
+impl:
+  kind: python
+  file: checks/a21/dt_06_co_lending_shares.py
+  status: planned
+entity: lan
+amount_at_risk: disbursed_amount
+judgment:
+  required: false
+  automation: parameterised
+  reasons:
+  - external_evidence
+spec_status: draft

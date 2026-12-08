@@ -1,0 +1,37 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: CR-04
+source_sheet: A20
+source_row: 25
+group: 2. Cross-Report Completeness
+group_code: CR
+title: Closed vs EAD
+procedure: >-
+  Compare the Closed Loan List with the EAD. Flag closed LANs still showing outstanding in
+  the EAD, and LANs with zero outstanding that are missing from the Closed Loan List.
+priority: Core
+frequency: Monthly
+assertions:
+- EXS
+- COF
+reports:
+- name: Closed Loan List
+- name: EAD
+data_source_raw: Closed Loan List, EAD
+columns:
+- lan
+- closure_date
+- outstanding_principal
+builds_on: []
+params: {}
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/cr_04_closed_vs_ead.sql
+  status: planned
+entity: lan
+amount_at_risk: outstanding_principal
+judgment:
+  required: false
+  automation: full
+  reasons: []
+spec_status: draft

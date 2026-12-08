@@ -1,0 +1,46 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: RE-01
+source_sheet: A21
+source_row: 57
+group: 8. Collections & Recovery Effectiveness
+group_code: RE
+title: Bucket Resolution
+procedure: >-
+  Bucket resolution by branch and agency. For each DPD bucket at the start of the month, compute
+  % normalised, stabilised and rolled forward. Compare trends; investigate sharp improvements
+  at quarter-end against receipts reversed after the period.
+priority: Optional
+frequency: Monthly
+assertions:
+- CLS
+- EXS
+reports:
+- name: EAD
+  periods:
+  - history
+- name: Collection Report
+data_source_raw: EAD (monthly history), Collection Report
+columns:
+- lan
+- as_on_date
+- dpd
+- branch_code
+- agent_id
+- reversal_date
+builds_on:
+- CT-03
+params: {}
+severity: {}
+impl:
+  kind: sql
+  file: checks/a21/re_01_bucket_resolution.sql
+  status: planned
+entity: branch
+amount_at_risk: null
+judgment:
+  required: true
+  automation: assisted
+  reasons:
+  - investigative_review
+  note: Quarter-end improvements need review against receipts reversed after the period.
+spec_status: draft

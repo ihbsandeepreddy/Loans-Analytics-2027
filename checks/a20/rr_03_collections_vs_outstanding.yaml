@@ -1,0 +1,42 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: RR-03
+source_sheet: A20
+source_row: 71
+group: 5. Roll-forward & Reconciliation
+group_code: RR
+title: Collections vs Outstanding
+procedure: >-
+  Per LAN, compare the principal portion of collections with the fall in outstanding principal
+  in the EAD. List LANs with a difference.
+priority: Optional
+frequency: Monthly
+assertions:
+- VAL
+- ACC
+reports:
+- name: Collection Report
+- name: EAD
+data_source_raw: Collection Report, EAD
+columns:
+- principal_allocated
+- outstanding_principal
+builds_on: []
+params:
+  tolerance_abs:
+    default: null
+    unit: INR
+    source: materiality
+    note: Set from performance materiality.
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/rr_03_collections_vs_outstanding.sql
+  status: planned
+entity: lan
+amount_at_risk: outstanding_principal
+judgment:
+  required: false
+  automation: parameterised
+  reasons:
+  - materiality
+spec_status: draft

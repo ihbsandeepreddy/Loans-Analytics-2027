@@ -1,0 +1,48 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: AC-12
+source_sheet: A20
+source_row: 64
+group: 4. Amount & Terms Consistency
+group_code: AC
+title: Rate Resets
+procedure: >-
+  For floating-rate loans, check each rate reset. Compare the new ROI with the benchmark plus
+  spread, confirm the revised EMI or tenure was applied from the reset date, and that the
+  customer was informed.
+priority: Optional
+frequency: Quarterly
+assertions:
+- ACC
+reports:
+- name: Loan Master
+- name: Rate Reset Log
+data_source_raw: Loan Master, Rate Reset Log
+columns:
+- benchmark_pct
+- spread_pct
+- roi_before_pct
+- roi_after_pct
+- reset_date
+- emi_amount
+- tenure_months
+supporting_columns:
+- rate_type
+builds_on: []
+params: {}
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/ac_12_rate_resets.sql
+  status: planned
+entity: lan
+amount_at_risk: emi_amount
+judgment:
+  required: true
+  automation: assisted
+  reasons:
+  - external_evidence
+  - policy_threshold
+  note: >-
+    Benchmark plus spread can be recomputed, but evidence that the customer was informed lies
+    outside the data.
+spec_status: draft

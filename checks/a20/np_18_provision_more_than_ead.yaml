@@ -1,0 +1,39 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: NP-18
+source_sheet: A20
+source_row: 115
+group: 7. NPA & Staging
+group_code: NP
+title: Provision more than EAD
+procedure: >-
+  At loan level, flag provision (ECL) above EAD. Investigate model or input errors and confirm
+  any excess is not double-counted in the coverage ratio (NP-12).
+priority: Core
+frequency: Quarterly
+assertions:
+- VAL
+reports:
+- name: EAD
+- name: ECL Model
+data_source_raw: EAD, ECL Model
+columns:
+- lan
+- ead_amount
+- provision_amount
+- stage
+builds_on: []
+related:
+- NP-12
+params: {}
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/np_18_provision_more_than_ead.sql
+  status: planned
+entity: lan
+amount_at_risk: ead_amount
+judgment:
+  required: false
+  automation: full
+  reasons: []
+spec_status: draft

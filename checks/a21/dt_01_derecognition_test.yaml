@@ -1,0 +1,47 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: DT-01
+source_sheet: A21
+source_row: 32
+group: 4. Transfers & Derecognition
+group_code: DT
+title: Derecognition Test
+procedure: >-
+  Derecognition test. For each assigned or securitised pool, assess whether substantially
+  all risks and rewards passed: credit enhancement, cash collateral, first-loss support, recourse,
+  MRR and servicing. Pools with significant retained risk stay on book; compare with the accounting.
+priority: Optional
+frequency: Year-end
+assertions:
+- R&O
+- EXS
+reports:
+- name: Assignment Register
+- name: Pool Agreements
+data_source_raw: Assignment Register, Pool Agreements
+columns:
+- pool_id
+- lan
+- assignment_type
+- retained_pct
+- credit_enhancement_amount
+- outstanding_principal
+builds_on:
+- CR-10
+params: {}
+severity: {}
+impl:
+  kind: python
+  file: checks/a21/dt_01_derecognition_test.py
+  status: planned
+entity: pool
+amount_at_risk: outstanding_principal
+judgment:
+  required: true
+  automation: manual_heavy
+  reasons:
+  - accounting_judgment
+  - documentary_approval
+  note: >-
+    Risks-and-rewards assessment reads the pool agreements; it is an accounting judgment,
+    not a data test.
+spec_status: draft

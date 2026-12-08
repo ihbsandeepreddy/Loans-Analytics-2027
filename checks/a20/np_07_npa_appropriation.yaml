@@ -1,0 +1,43 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: NP-07
+source_sheet: A20
+source_row: 104
+group: 7. NPA & Staging
+group_code: NP
+title: NPA Appropriation
+procedure: >-
+  Map each collection on NPA loans to its appropriation (principal, interest, charges). Confirm
+  the treatment as recovery or income, and the bad-debt recovery presentation.
+priority: Optional
+frequency: Quarterly
+assertions:
+- COM
+- CLS
+reports:
+- name: Collection Report
+- name: NPA Report
+data_source_raw: Collection Report, NPA Report
+columns:
+- npa_flag
+- receipt_amount
+- principal_allocated
+- interest_allocated
+- charges_allocated
+builds_on: []
+params: {}
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/np_07_npa_appropriation.sql
+  status: planned
+entity: lan
+amount_at_risk: receipt_amount
+judgment:
+  required: true
+  automation: assisted
+  reasons:
+  - accounting_judgment
+  note: >-
+    Whether a collection on an NPA loan is recovery or income, and its presentation, is an
+    accounting judgment.
+spec_status: draft

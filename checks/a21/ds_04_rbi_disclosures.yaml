@@ -1,0 +1,49 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: DS-04
+source_sheet: A21
+source_row: 73
+group: 10. Disclosures & Risk-based Sampling
+group_code: DS
+title: RBI Disclosures
+procedure: >-
+  RBI disclosures in the financial statements. Recompute sector exposure, concentration of
+  advances and NPAs (top 20), NPA movement and restructured accounts; agree to the notes required
+  by the Financial Statements Directions.
+priority: Core
+frequency: Year-end
+assertions:
+- CLS
+- ACC
+reports:
+- name: EAD
+- name: NPA Report
+- name: Loan Master
+data_source_raw: EAD, NPA Report, Loan Master
+columns:
+- customer_id
+- product_code
+- outstanding_principal
+- npa_flag
+- restructure_flag
+- provision_amount
+builds_on:
+- NP-04
+params:
+  tolerance_abs:
+    default: null
+    unit: INR
+    source: materiality
+    note: Set from performance materiality.
+severity: {}
+impl:
+  kind: sql
+  file: checks/a21/ds_04_rbi_disclosures.sql
+  status: planned
+entity: portfolio
+amount_at_risk: outstanding_principal
+judgment:
+  required: false
+  automation: parameterised
+  reasons:
+  - materiality
+spec_status: draft
