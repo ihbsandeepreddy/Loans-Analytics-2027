@@ -91,6 +91,8 @@ def read_workbook(path: str | Path) -> Dictionary:
             )
         )
 
+    _add_extensions(cols_by_report, {r[0] for r in reports})
+
     known = {r[0] for r in reports}
     unknown = sorted(set(cols_by_report) - known)
     if unknown:
@@ -109,6 +111,38 @@ def read_workbook(path: str | Path) -> Dictionary:
     d = Dictionary(source=Path(path).name, reports=specs)
     validate(d)
     return d
+
+
+EXTENSIONS_PATH = Path(__file__).parent / "data" / "extensions.yaml"
+
+
+def _add_extensions(cols_by_report: dict[str, list[ColumnSpec]], reports: set[str]) -> None:
+    """Append the hand-kept columns of ``data/extensions.yaml`` (not in A25 yet)."""
+    if not EXTENSIONS_PATH.exists():
+        return
+    doc = yaml.safe_load(EXTENSIONS_PATH.read_text(encoding="utf-8")) or {}
+    for report, cols in (doc.get("reports") or {}).items():
+        if report not in reports:
+            raise DictionaryError(f"extensions.yaml names a report missing from A24: {report}")
+        have = {c.name for c in cols_by_report[report]}
+        for c in cols:
+            if c["name"] in have:
+                raise DictionaryError(
+                    f"{report}.{c['name']} is now in A25; remove it from extensions.yaml"
+                )
+            cols_by_report[report].append(
+                ColumnSpec(
+                    name=c["name"],
+                    data_type=c["data_type"],
+                    description=c.get("description", ""),
+                    aliases=tuple(c.get("aliases") or ()),
+                    required=c.get("required", "N"),
+                    scope=c.get("scope", "Both"),
+                    procedure_refs=tuple(c.get("procedure_refs") or ()),
+                    pii=c["name"] in PII_COLUMNS,
+                    origin="extension",
+                )
+            )
 
 
 def validate(d: Dictionary) -> None:
@@ -163,6 +197,7 @@ def to_yaml(d: Dictionary) -> str:
                         "aliases": list(c.aliases),
                         "procedure_refs": list(c.procedure_refs),
                         "description": c.description,
+                        **({"origin": c.origin} if c.origin != "A25" else {}),
                     }
                     for c in r.columns
                 ],
@@ -171,7 +206,8 @@ def to_yaml(d: Dictionary) -> str:
         ],
     }
     header = (
-        "# Generated from the audit-program workbook (sheets A24, A25) by\n"
+        "# Generated from the audit-program workbook (sheets A24, A25) plus\n"
+        "# dictionary/data/extensions.yaml (columns A25 lacks, origin: extension) by\n"
         "#   lekha dictionary build --workbook <xlsx>\n"
         "# Do not edit by hand: change the workbook and rebuild. physical_type is derived\n"
         "# (see lekha.types) and ignored on load.\n"

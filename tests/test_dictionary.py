@@ -15,9 +15,10 @@ from lekha.dictionary.builder import DictionaryError, read_workbook, to_yaml, va
 def test_committed_dictionary_matches_workbook_counts(dictionary):
     """Counts taken from sheets A24 and A25 of the audit-program workbook."""
     assert len(dictionary.reports) == 42
-    rows = [c for r in dictionary.reports for c in r.columns]
+    every = [c for r in dictionary.reports for c in r.columns]
+    rows = [c for c in every if c.origin == "A25"]
     assert len(rows) == 397
-    assert len(dictionary.standard_columns) == 240
+    assert len({c.name for c in rows}) == 240
     assert Counter(c.data_type.value for c in rows) == {
         "Amount": 106,
         "Text": 105,
@@ -153,6 +154,47 @@ def test_builder_rejects_unknown_report(tmp_path):
         read_workbook(_workbook(tmp_path / "w.xlsx", bad))
 
 
+def test_extension_columns(dictionary):
+    """Columns A25 lacks, kept in data/extensions.yaml, so DL-16, DL-17 and AC-16 can run."""
+    ext = {(r.name, c.name) for r in dictionary.reports for c in r.columns if c.origin != "A25"}
+    assert ext == {
+        ("EAD", "mob"),
+        ("EAD", "covered_amount"),
+        ("EAD", "uncovered_amount"),
+        ("EAD", "gross_book_value"),
+    }
+    ead = dictionary.report("EAD")
+    assert ead.column("mob").data_type.value == "Integer"
+    assert ead.column("gross_book_value").physical_type == "DECIMAL(18,2)"
+    assert dictionary.alias_index["gbv"] == "gross_book_value"
+
+
+def test_builder_adds_extensions_and_rejects_duplicates(tmp_path):
+    d = read_workbook(_workbook(tmp_path / "w.xlsx", GOOD))
+    assert d.report("EAD").column("mob").origin == "extension"
+    dup = [*GOOD, ("EAD", "mob", "Integer", "MOB", "Months on Book", "N", "Basic", "DL-16")]
+    with pytest.raises(DictionaryError, match="now in A25"):
+        read_workbook(_workbook(tmp_path / "w2.xlsx", dup))
+
+
 @pytest.mark.skipif(not os.environ.get("LEKHA_WORKBOOK"), reason="set LEKHA_WORKBOOK to run")
 def test_committed_yaml_is_up_to_date_with_workbook(dictionary):
     assert read_workbook(os.environ["LEKHA_WORKBOOK"]).reports == dictionary.reports
+
+
+def test_generator_extension_copy_matches():
+    """synthetic/ keeps a JSON copy of extensions.yaml; the two must agree."""
+    import json
+    from pathlib import Path
+
+    import yaml
+
+    root = Path(__file__).resolve().parents[1]
+    src = yaml.safe_load((root / "src/lekha/dictionary/data/extensions.yaml").read_text())
+    copy = json.loads((root / "synthetic/lekha_synth/spec/a25_extensions.json").read_text())
+    want = [
+        (rep, c["name"], c["data_type"], tuple(c["aliases"]))
+        for rep, cols in src["reports"].items()
+        for c in cols
+    ]
+    assert [(c["report"], c["column"], c["type"], tuple(c["aliases"])) for c in copy] == want

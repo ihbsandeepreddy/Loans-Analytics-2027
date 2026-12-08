@@ -84,6 +84,16 @@ def build_reports(w: World) -> dict[str, pd.DataFrame]:
 
     # ---------------- EAD / NPA / Interest
     ead = tapes.copy()
+    # extension columns (not in A25): months on book, GBV and its covered / uncovered split
+    disb = pd.to_datetime(ead.disbursement_date)
+    asof = pd.to_datetime(ead.as_on_date)
+    ead["mob"] = (asof.dt.year - disb.dt.year) * 12 + asof.dt.month - disb.dt.month
+    ead["gross_book_value"] = ead.ead_amount
+    by_lan = loans.set_index("lan")
+    secured = ead.lan.map(by_lan.security_type).fillna("UNSECURED") != "UNSECURED"
+    security = ead.lan.map(by_lan.asset_cost).fillna(0.0).astype(float)
+    ead["covered_amount"] = np.where(secured, np.minimum(ead.gross_book_value, security), 0.0).round(2)
+    ead["uncovered_amount"] = (ead.gross_book_value - ead.covered_amount).round(2)
     out["EAD"] = ead
     npa = ead[(ead.dpd > 0) | ead.npa_flag | ead.upgrade_date.notna()].copy()
     npa["pan"] = npa.customer_id.map(cust_by_id.pan)

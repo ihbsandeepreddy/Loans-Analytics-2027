@@ -8,7 +8,8 @@ entry points.
 ## 1. Dictionary (A24 + A25)
 
 Source: sheets A24 and A25 of the audit-program workbook, compiled into
-`src/lekha/dictionary/data/dictionary.yaml` (generated, committed).
+`src/lekha/dictionary/data/dictionary.yaml` (generated, committed), plus the columns A25
+lacks from `dictionary/data/extensions.yaml` (open question 3).
 
 | Fact | Value |
 |---|---|
@@ -275,5 +276,7 @@ a table view.
 1. `birth_date` is tokenised. Age checks (DL-12) read the raw date from Bronze inside the
    query (section 5a); deriving age at Silver would remove that need.
 2. A25 cites `DC-xx`, A20 uses `DCI-xx`.
-3. A25 has no months-on-book column and no covered / uncovered / gross-book-value columns,
-   so DL-16, DL-17 and AC-16 report *Not run, data not received* until A25 gains them.
+3. A25 has no months-on-book column and no covered / uncovered / gross-book-value columns.
+   They are kept in `dictionary/data/extensions.yaml` (EAD: `mob`, `covered_amount`,
+   `uncovered_amount`, `gross_book_value`; `origin: extension`) so DL-16, DL-17 and AC-16 run.
+   The build fails once A25 defines one of them; then drop it from the extensions file.

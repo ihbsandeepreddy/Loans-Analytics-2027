@@ -77,6 +77,7 @@ class ColumnSpec(BaseModel):
     scope: Scope
     procedure_refs: tuple[str, ...] = ()
     pii: bool = False
+    origin: str = Field("A25", description="A25, or extension (dictionary/data/extensions.yaml).")
 
     @property
     def physical_type(self) -> str:

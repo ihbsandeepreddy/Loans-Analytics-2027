@@ -15,7 +15,9 @@ def reports() -> list[dict]:
 
 @lru_cache
 def columns() -> list[dict]:
-    return json.loads((_DIR / "a25_columns.json").read_text())
+    """A25 columns plus the extensions (a copy of lekha's dictionary/data/extensions.yaml)."""
+    a25 = json.loads((_DIR / "a25_columns.json").read_text())
+    return a25 + json.loads((_DIR / "a25_extensions.json").read_text())
 
 
 @lru_cache

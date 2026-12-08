@@ -1,0 +1,36 @@
+# Columns the checks need that the workbook's A25 sheet does not define yet.
+#
+# `lekha dictionary build` appends these to the named A24 report after reading A25, so the
+# generated dictionary.yaml carries them like any A25 column (with `origin: extension`).
+# Edit this file by hand; when the workbook gains a column, delete it here (the build
+# refuses a column that is in both).
+reports:
+  EAD:
+    - name: mob
+      data_type: Integer
+      description: Months on book - whole months from disbursement to as_on_date.
+      aliases: [MOB, Months on Book, Months On Book, Vintage Months, Seasoning Months]
+      required: "N"
+      scope: Basic
+      procedure_refs: [DL-16, DL-17]
+    - name: covered_amount
+      data_type: Amount
+      description: Part of the gross book value covered by eligible security (secured exposure).
+      aliases: [Covered Amount, Covered Exposure, Secured Exposure, Secured Portion]
+      required: "N"
+      scope: Basic
+      procedure_refs: [AC-16]
+    - name: uncovered_amount
+      data_type: Amount
+      description: Part of the gross book value not covered by security (unsecured exposure).
+      aliases: [Uncovered Amount, Uncovered Exposure, Unsecured Exposure, Unsecured Portion]
+      required: "N"
+      scope: Basic
+      procedure_refs: [AC-16]
+    - name: gross_book_value
+      data_type: Amount
+      description: Gross book value (gross carrying amount before ECL) of the loan.
+      aliases: [GBV, Gross Book Value, Gross Carrying Amount, Gross Carrying Value]
+      required: "N"
+      scope: Basic
+      procedure_refs: [AC-16]
