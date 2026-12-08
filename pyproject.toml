@@ -20,6 +20,8 @@ dependencies = [
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.5"]
 ui = ["streamlit>=1.49", "altair>=5.4", "pandas>=2.2"]
+pdf = ["reportlab>=4.0"]
+all = ["lekhaparikhsa[ui,pdf]"]
 
 [project.scripts]
 lekha = "lekha.cli:main"

@@ -17,7 +17,13 @@ import streamlit as st
 
 from lekha import review
 from lekha.checks import run_checks
-from lekha.reporting import check_table, list_runs, load_run, write_working_papers
+from lekha.reporting import (
+    check_table,
+    list_runs,
+    load_run,
+    write_summary_pdf,
+    write_working_papers,
+)
 from lekha.reporting import portfolio as pf
 from lekha.schemas import Disposition
 from lekha.storage import Engagement
@@ -209,16 +215,28 @@ def check_runs() -> None:
     if not _need_run():
         return
     run, checks, _ = _run(root, run_id, _review_stamp(root))
-    if st.button("Export working papers (Excel)"):
+    xl, pdf = st.columns(2)
+    if xl.button("Export working papers (Excel)"):
         with st.spinner("Writing the workbook..."):
             out = write_working_papers(E, run_id)
-        st.download_button(
+        xl.download_button(
             "Download " + out.name,
             out.read_bytes(),
             file_name=out.name,
             mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         )
-        st.caption(f"Saved to {out}")
+        xl.caption(f"Saved to {out}")
+    if pdf.button("Export summary (PDF, with A27 checklist)"):
+        try:
+            with st.spinner("Writing the PDF..."):
+                out = write_summary_pdf(E, run_id)
+        except RuntimeError as exc:  # ReportLab not installed
+            pdf.error(str(exc))
+        else:
+            pdf.download_button(
+                "Download " + out.name, out.read_bytes(), file_name=out.name, mime="application/pdf"
+            )
+            pdf.caption(f"Saved to {out}")
     c = st.columns(3)
     groups = c[0].multiselect("Group", sorted(checks.group.unique()))
     statuses = c[1].multiselect("Status", sorted(checks.status.unique()))

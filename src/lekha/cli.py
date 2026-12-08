@@ -11,6 +11,8 @@
     lekha check run <engagement> [--refs DCI-03,CR-01] [--sheet a20|a21]
                     [--period-start YYYY-MM-DD] [--period-end YYYY-MM-DD]
     lekha export <engagement> [--run-id ID] [--out <xlsx>] [--max-rows N]
+    lekha demo <engagement> [--loans 1000] [--seed 2027]   (synthetic book, no client data)
+    lekha summary <engagement> [--run-id ID] [--out <pdf>]   (needs: pip install -e ".[pdf]")
     lekha ui <engagement> [--port 8501]          (needs: pip install -e ".[ui]")
 
 The PII key for tokenisation is read from the ``LEKHA_PII_KEY`` environment variable.
@@ -155,6 +157,52 @@ def _cmd_export(a: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_summary(a: argparse.Namespace) -> int:
+    from lekha.reporting import write_summary_pdf
+
+    out = write_summary_pdf(a.engagement, a.run_id, Path(a.out) if a.out else None)
+    print(f"summary: {out}")
+    return 0
+
+
+def _cmd_demo(a: argparse.Namespace) -> int:
+    """Generate a synthetic loan book, load it, run the A20 checks and export the papers."""
+    repo_synth = Path(__file__).resolve().parents[2] / "synthetic"
+    if repo_synth.is_dir() and str(repo_synth) not in sys.path:
+        sys.path.insert(0, str(repo_synth))
+    try:
+        from lekha_synth.config import Config
+        from lekha_synth.generate import generate
+    except ImportError as exc:
+        print(f"the demo needs the repository's synthetic/ folder and its requirements: {exc}")
+        return 2
+    from lekha.checks import run_checks
+    from lekha.checks.golden import ingest_synthetic
+    from lekha.reporting import write_working_papers
+
+    e = Engagement.create(a.engagement)
+    book = e.root.parent / f"{e.root.name}-synthetic-book"
+    print(f"generating {a.loans:,} synthetic loans into {book} ...")
+    generate(Config(n_loans=a.loans, seed=a.seed, plant=True), book)
+    print("loading the client files ...")
+    recs = ingest_synthetic(book, e, b"synthetic-demo-key")
+    bad = [r for r in recs if r.status != "silver"]
+    print(f"{len(recs)} files loaded, {len(bad)} not standardised")
+    print("running the A20 checks ...")
+    s = run_checks(e, sheets=("a20",))
+    print(f"run {s.run_id}: {s.by_status()}")
+    print(f"working papers: {write_working_papers(e, s.run_id)}")
+    try:
+        from lekha.reporting import write_summary_pdf
+
+        print(f"summary: {write_summary_pdf(e, s.run_id)}")
+    except RuntimeError as exc:
+        print(f"PDF skipped: {exc}")
+    print(f"planted answers: {book / 'truth' / 'anomalies.csv'}")
+    print(f"next: lekha ui {e.root}")
+    return 0
+
+
 def _cmd_ui(a: argparse.Namespace) -> int:
     import subprocess
 
@@ -226,6 +274,18 @@ def build_parser() -> argparse.ArgumentParser:
     ex.add_argument("--out", help="output .xlsx (default: exports/run_id=<id>/)")
     ex.add_argument("--max-rows", type=int, default=50_000, help="rows per tab")
     ex.set_defaults(fn=_cmd_export)
+
+    dm = sub.add_parser("demo", help="try everything on a synthetic book (no client data)")
+    dm.add_argument("engagement")
+    dm.add_argument("--loans", type=int, default=1000, help="at least 1,000")
+    dm.add_argument("--seed", type=int, default=2027)
+    dm.set_defaults(fn=_cmd_demo)
+
+    sm = sub.add_parser("summary", help="write the PDF run summary with the A27 checklist")
+    sm.add_argument("engagement")
+    sm.add_argument("--run-id", help="default: the newest run")
+    sm.add_argument("--out", help="output .pdf (default: exports/run_id=<id>/)")
+    sm.set_defaults(fn=_cmd_summary)
 
     u = sub.add_parser("ui", help="open the dashboards (Streamlit, local only)")
     u.add_argument("engagement")

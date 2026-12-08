@@ -5,6 +5,8 @@ One workbook per export, written once to
 
 * **Run** - engagement, period, code version, and every client file the run read
   (name, tape, SHA-256, rows), so each number traces back to its source.
+* **A27 Closure** - the closure deliverables checklist (sheet A27), with Working Paper,
+  Data Status and Analytics filled from this run; Status keeps the workbook's formula.
 * **A20** / **A21** - the procedures in the workbook's layout, grouped, with the Status
   column filled from the run and the review log, plus population, exceptions by
   severity, amount at risk, open items and the parameters used.
@@ -29,6 +31,8 @@ from openpyxl import Workbook
 from openpyxl.cell import WriteOnlyCell
 from openpyxl.styles import Alignment, Font, PatternFill
 
+from lekha.reporting.closure import COLUMNS as A27_COLUMNS
+from lekha.reporting.closure import closure_checklist
 from lekha.reporting.results import RunData, _eng, check_table, load_run
 from lekha.storage import Engagement
 from lekha.storage.parquet import LayerWriteError
@@ -196,6 +200,48 @@ def _run_sheet(wb: Workbook, run: RunData, e: Engagement) -> None:
         )
 
 
+_PO_FILL = {
+    "P": PatternFill("solid", fgColor="E2EFDA"),
+    "O": PatternFill("solid", fgColor="FCE4D6"),
+    "N/A": PatternFill("solid", fgColor="EDEDED"),
+}
+_A27_WIDTHS = (7, 40, 13, 12, 11, 9, 11, 12, 9, 14, 14, 70)
+
+
+def _closure_sheet(wb: Workbook, run: RunData) -> None:
+    ws = wb.create_sheet("A27 Closure")
+    for i, w in enumerate(_A27_WIDTHS):
+        ws.column_dimensions[_col_letter(i)].width = w
+    ws.append(
+        [_cell(ws, "Limited Review Closure Deliverables Checklist", Font(bold=True, size=13))]
+    )
+    ws.append(
+        [
+            _cell(
+                ws,
+                "P = done, O = open. Working Paper, Data Status and Analytics are filled from "
+                f"run {run.run_id}; Ind AS, TOC & TOD and Sample Docs are for the auditor.",
+                _NOTE,
+            )
+        ]
+    )
+    ws.append([])
+    head = [h for h, _ in A27_COLUMNS] + ["Analytics basis"]
+    ws.append([_cell(ws, h, _HEAD_FONT, _HEAD_FILL, align=_WRAP) for h in head])
+    first = 5  # first data row (1-based), after title, note, blank and header rows
+    for n, r in enumerate(closure_checklist(run, working_papers=True)):
+        x = first + n
+        cells = []
+        for _, k in A27_COLUMNS:
+            if k == "status":
+                v = f'=IF(AND(C{x}="P",OR(E{x}="P",E{x}="N/A"),F{x}="P",G{x}="P",H{x}="P"),"P","O")'
+                cells.append(_cell(ws, v, _BOLD))
+            else:
+                cells.append(_cell(ws, r[k], fill=_PO_FILL.get(r[k]), align=_TOP))
+        cells.append(_cell(ws, r["basis"], align=_WRAP))
+        ws.append(cells)
+
+
 def _checks_sheet(wb: Workbook, name: str, rows: list[dict]) -> None:
     ws = wb.create_sheet(name)
     _header(ws, _CHECK_COLS)
@@ -311,12 +357,13 @@ def write_working_papers(
     exc = _sorted_exceptions(run.exceptions.to_pylist())
     wb = Workbook(write_only=True)
     _run_sheet(wb, run, e)
+    _closure_sheet(wb, run)
     for sheet in ("A20", "A21"):
         part = [r for r in rows if r["sheet"] == sheet]
         if part:
             _checks_sheet(wb, sheet, part)
     _log_sheet(wb, exc, cap)
-    used = {"Run", "A20", "A21", "Exception Log"}
+    used = {"Run", "A27 Closure", "A20", "A21", "Exception Log"}
     by_ref: dict[str, list[dict]] = {}
     for r in exc:
         by_ref.setdefault(r["check_ref"], []).append(r)

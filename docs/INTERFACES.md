@@ -87,6 +87,7 @@ expected tokens. The key comes from `LEKHA_PII_KEY`.
   results/run_id=<uuid>/exceptions.parquet, check_runs.parquet, run.json   (check engine)
   review/dispositions/part-<stamp>-<id>.parquet                    auditor decisions, append-only
   exports/run_id=<uuid>/working_papers_<stamp>-<id>.xlsx           Excel working papers
+  exports/run_id=<uuid>/summary_<stamp>-<id>.pdf                   PDF summary (A27 included)
   mappings/<report>.yaml                                           header mapping, auditor-edited
   manifest.json                                                    every load
   catalog.duckdb                                                   views; safe to delete
@@ -200,9 +201,18 @@ misstatement; Misstatement; Control deficiency; Follow up with client. The lates
 `check_table(run)` (one row per check with spec fields, counts by severity, open items;
 status becomes *Reviewed* when no exception of the check is Open).
 `write_working_papers(e, run_id=None, out=None, max_rows=50_000)` writes the workbook: Run
-manifest, A20/A21 in the workbook layout grouped by section with Status filled, Exception
-Log, and one tab per check with exceptions (details as columns). Exports are never
+manifest, A27 Closure, A20/A21 in the workbook layout grouped by section with Status filled,
+Exception Log, and one tab per check with exceptions (details as columns). Exports are never
 overwritten.
+`closure_checklist(run, working_papers)` returns the 19 A27 rows with `P` / `O` / `N/A`
+cells: Working Paper (exported), Data Status (no check in scope *Not run*) and Analytics
+(all ran, none Open) come from the run through the area-to-group map in
+`reporting/closure.py`; Ind AS, TOC & TOD and Sample Docs stay `O` for the auditor; Status
+follows the workbook rule. `write_summary_pdf(e, run_id=None, out=None)` (extra `pdf`,
+ReportLab) writes the PDF: run facts, headline figures, results by group, top checks by
+amount at risk, checks not run, the A27 checklist, portfolio by product and the files read.
+`lekha demo <engagement>` generates a synthetic book next to the engagement, loads it, runs
+A20 and writes both exports.
 
 ## 5a. Check engine (`lekha.checks`)
 
