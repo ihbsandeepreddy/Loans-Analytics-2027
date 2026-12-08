@@ -1,0 +1,9040 @@
+# Generated from the audit-program workbook (sheets A24, A25) by
+#   lekha dictionary build --workbook <xlsx>
+# Do not edit by hand: change the workbook and rebuild. physical_type is derived
+# (see lekha.types) and ignored on load.
+source: V2_NBFCs_Enagagement_AuditProgram_MasterFile.xlsx
+reports:
+- name: Data Extraction Log
+  slug: data_extraction_log
+  purpose: 'One line per report received: proves data reliability before analytics (SA 500)'
+  name_variants:
+  - IPE Log
+  - Data Receipt Log
+  columns:
+  - name: report_name
+    data_type: Text
+    physical_type: VARCHAR
+    required: Key
+    scope: Basic
+    pii: false
+    aliases:
+    - Report
+    - Report Title
+    procedure_refs:
+    - DC-00
+    description: Name of the system report extracted.
+  - name: as_on_date
+    data_type: Date
+    physical_type: DATE
+    required: Key
+    scope: Both
+    pii: false
+    aliases:
+    - Report Date
+    - As On Date
+    - Month End
+    - Period End
+    procedure_refs:
+    - DC-09
+    - DL-06
+    - PB-01
+    - PB-02
+    - EC-02
+    - EC-06
+    - EC-10
+    - SA-01
+    - SA-03
+    - RE-01
+    - RG-02
+    - DS-01
+    - DS-02
+    description: Reporting date of the snapshot.
+  - name: run_date
+    data_type: Date
+    physical_type: DATE
+    required: Y
+    scope: Basic
+    pii: false
+    aliases:
+    - Generated On
+    - Extraction Date
+    - Run Dt
+    procedure_refs:
+    - DC-00
+    - DC-09
+    description: Date and time the report was generated.
+  - name: query_parameters
+    data_type: Text
+    physical_type: VARCHAR
+    required: Y
+    scope: Basic
+    pii: false
+    aliases:
+    - Report Parameters
+    - Filter
+    - Query
+    procedure_refs:
+    - DC-00
+    description: Filters / query / parameters used to extract the report.
+  - name: record_count
+    data_type: Integer
+    physical_type: BIGINT
+    required: Y
+    scope: Basic
+    pii: false
+    aliases:
+    - Total Records
+    - Row Count
+    procedure_refs:
+    - DC-00
+    - DC-01
+    description: Record count printed by the system for the report.
+  - name: control_total_amount
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: Y
+    scope: Basic
+    pii: false
+    aliases:
+    - Report Total
+    - Grand Total
+    procedure_refs:
+    - DC-00
+    - DC-01
+    description: Control total printed by the system for the report.
+  - name: extracted_by
+    data_type: Text
+    physical_type: VARCHAR
+    required: N
+    scope: Basic
+    pii: false
+    aliases:
+    - Extracted By
+    - Witnessed By
+    procedure_refs:
+    - DC-00
+    description: Person who extracted / witnessed the extraction.
+- name: Loan Master
+  slug: loan_master
+  purpose: Static terms of every loan
+  name_variants:
+  - Loan Book
+  - Loan Details
+  - Contract Master
+  - Loan Static Data
+  columns:
+  - name: lan
+    data_type: Text
+    physical_type: VARCHAR
+    required: Key
+    scope: Both
+    pii: false
+    aliases:
+    - Loan Account No
+    - Loan No
+    - Account No
+    - Agreement No
+    - Contract No
+    - Loan ID
+    - LAN
+    procedure_refs:
+    - DC-01
+    - DC-02
+    - DC-03
+    - DC-05
+    - DC-06
+    - DC-10
+    - DC-11
+    - CR-01
+    - CR-02
+    - CR-03
+    - CR-04
+    - CR-05
+    - CR-06
+    - CR-07
+    - CR-08
+    - CR-09
+    - CR-10
+    - CR-11
+    - DL-08
+    - AC-02
+    - AC-03
+    - RR-09
+    - RR-10
+    - CL-01
+    - CL-02
+    - BR-10
+    - PB-01
+    - PB-02
+    - PB-03
+    - EC-01
+    - EC-02
+    - EC-03
+    - EC-04
+    - EC-05
+    - EC-06
+    - EC-10
+    - EI-01
+    - EI-02
+    - EI-03
+    - EI-04
+    - EI-05
+    - EI-06
+    - EI-07
+    - DT-01
+    - DT-03
+    - DT-04
+    - DT-05
+    - DT-06
+    - SA-03
+    - FN-03
+    - FN-04
+    - FN-05
+    - IP-01
+    - IP-03
+    - RE-01
+    - RE-02
+    - RE-03
+    - RE-04
+    - RE-05
+    - RG-03
+    - RG-08
+    - DS-01
+    - DS-03
+    - DS-05
+    description: Unique loan account number. Primary key linking all reports.
+  - name: customer_id
+    data_type: Text
+    physical_type: VARCHAR
+    required: Y
+    scope: Both
+    pii: false
+    aliases:
+    - Cust ID
+    - CIF
+    - UCIC
+    - Customer No
+    - Borrower ID
+    procedure_refs:
+    - DC-02
+    - DC-04
+    - CR-08
+    - NP-05
+    - NP-10
+    - CL-03
+    - BR-05
+    - EC-05
+    - DT-05
+    - FN-01
+    - FN-02
+    - IP-05
+    - RG-01
+    - RG-04
+    - RG-07
+    - DS-04
+    description: Unique customer / borrower ID.
+  - name: product_code
+    data_type: Code
+    physical_type: VARCHAR
+    required: Y
+    scope: Both
+    pii: false
+    aliases:
+    - Product
+    - Product Type
+    - Scheme Type
+    procedure_refs:
+    - DC-02
+    - DC-08
+    - CR-08
+    - AC-06
+    - AC-07
+    - II-10
+    - II-12
+    - PB-01
+    - PB-04
+    - PB-06
+    - EC-01
+    - EC-02
+    - EC-08
+    - SA-01
+    - RE-04
+    - RG-05
+    - RG-06
+    - DS-04
+    description: Product code (e.g. TWL, PL, MSME).
+  - name: branch_code
+    data_type: Code
+    physical_type: VARCHAR
+    required: Y
+    scope: Both
+    pii: false
+    aliases:
+    - Branch
+    - Branch ID
+    - Branch Name
+    procedure_refs:
+    - DC-02
+    - DC-08
+    - BR-04
+    - BR-05
+    - SA-01
+    - FN-07
+    - RE-01
+    - RE-03
+    description: Branch code.
+  - name: sanction_date
+    data_type: Date
+    physical_type: DATE
+    required: Y
+    scope: Basic
+    pii: false
+    aliases:
+    - Sanction Dt
+    - Approval Date
+    procedure_refs:
+    - DC-02
+    - DL-01
+    - DL-02
+    - DL-06
+    description: Date of sanction.
+  - name: sanction_amount
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: Y
+    scope: Both
+    pii: false
+    aliases:
+    - Sanction Amt
+    - Approved Amount
+    - Loan Amount Sanctioned
+    procedure_refs:
+    - CR-08
+    - AC-01
+    - AC-02
+    - AC-08
+    - AC-10
+    - AC-11
+    - EC-04
+    - IP-02
+    description: Sanctioned loan amount.
+  - name: disbursement_date
+    data_type: Date
+    physical_type: DATE
+    required: Y
+    scope: Both
+    pii: false
+    aliases:
+    - Disb Date
+    - Disbursement Dt
+    - Loan Start Date
+    - Disbursal Date
+    procedure_refs:
+    - DC-02
+    - DC-03
+    - DC-04
+    - DC-09
+    - DC-12
+    - CR-01
+    - CR-02
+    - CR-08
+    - DL-01
+    - DL-03
+    - DL-04
+    - DL-06
+    - DL-07
+    - DL-09
+    - DL-11
+    - DL-12
+    - DL-13
+    - RR-09
+    - NP-10
+    - BR-04
+    - BR-07
+    - CT-01
+    - PB-01
+    - PB-03
+    - PB-05
+    - DT-04
+    - SA-03
+    - FN-04
+    - FN-05
+    - FN-09
+    - DS-01
+    description: Date of disbursement as per system.
+  - name: disbursed_amount
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: Y
+    scope: Both
+    pii: false
+    aliases:
+    - Disbursed Amt
+    - Loan Amount
+    - Principal Disbursed
+    procedure_refs:
+    - DC-01
+    - DC-03
+    - DC-04
+    - DC-07
+    - DC-10
+    - DL-04
+    - AC-01
+    - AC-03
+    - AC-04
+    - AC-05
+    - AC-09
+    - AC-10
+    - AC-13
+    - RR-01
+    - RR-02
+    - RR-09
+    - II-02
+    - II-11
+    - BR-06
+    - BR-07
+    - BR-10
+    - CT-05
+    - CT-06
+    - PB-01
+    - PB-03
+    - PB-05
+    - PB-06
+    - EI-01
+    - DT-06
+    - SA-02
+    - FN-05
+    - FN-06
+    - RG-06
+    description: Gross principal disbursed (before deductions).
+  - name: roi_pct
+    data_type: Rate
+    physical_type: DECIMAL(9,4)
+    required: Y
+    scope: Both
+    pii: false
+    aliases:
+    - ROI
+    - Interest Rate
+    - Rate of Interest
+    - Int Rate
+    procedure_refs:
+    - DC-02
+    - DC-07
+    - CR-08
+    - DL-04
+    - AC-05
+    - AC-06
+    - RR-07
+    - II-01
+    - II-02
+    - II-04
+    - II-13
+    - NP-09
+    - DT-02
+    - SA-01
+    - FN-06
+    - RG-06
+    description: Contractual interest rate, % per annum.
+  - name: tenure_months
+    data_type: Integer
+    physical_type: INTEGER
+    required: Y
+    scope: Both
+    pii: false
+    aliases:
+    - Tenure
+    - Term
+    - No of Instalments
+    procedure_refs:
+    - DC-02
+    - DC-07
+    - DC-10
+    - CR-08
+    - DL-05
+    - AC-05
+    - AC-07
+    - AC-12
+    - AC-13
+    - NP-09
+    - CL-08
+    - PB-05
+    - EI-05
+    - DT-04
+    - FN-06
+    - RG-06
+    description: Contractual tenure in months.
+  - name: emi_amount
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: Y
+    scope: Both
+    pii: false
+    aliases:
+    - EMI
+    - Instalment Amount
+    - Monthly Instalment
+    procedure_refs:
+    - DC-02
+    - DC-07
+    - DC-10
+    - AC-05
+    - AC-12
+    - AC-13
+    - NP-09
+    - CL-08
+    - BR-08
+    - CT-06
+    - EI-01
+    - EI-05
+    - SA-04
+    - RG-07
+    description: Contractual EMI.
+  - name: first_emi_date
+    data_type: Date
+    physical_type: DATE
+    required: Y
+    scope: Basic
+    pii: false
+    aliases:
+    - First EMI Dt
+    - First Due Date
+    - Repayment Start Date
+    procedure_refs:
+    - DC-02
+    - DL-03
+    - DL-05
+    - DL-10
+    - AC-07
+    description: Due date of first EMI.
+  - name: interest_start_date
+    data_type: Date
+    physical_type: DATE
+    required: Y
+    scope: Basic
+    pii: false
+    aliases:
+    - Interest Start Dt
+    - Int From Date
+    procedure_refs:
+    - DL-04
+    - II-02
+    description: Date from which interest is charged in the system.
+  - name: maturity_date
+    data_type: Date
+    physical_type: DATE
+    required: Y
+    scope: Both
+    pii: false
+    aliases:
+    - Maturity Dt
+    - Last EMI Date
+    - End Date
+    procedure_refs:
+    - DL-05
+    - DL-12
+    - AC-07
+    - II-06
+    - RG-03
+    description: Contractual maturity date.
+  - name: loan_status
+    data_type: Code
+    physical_type: VARCHAR
+    required: Y
+    scope: Basic
+    pii: false
+    aliases:
+    - Status
+    - Account Status
+    - Loan State
+    procedure_refs:
+    - CR-03
+    - DL-07
+    - II-07
+    description: Status of loan (Active, Closed, NPA, Written-off).
+  - name: scheme_code
+    data_type: Code
+    physical_type: VARCHAR
+    required: N
+    scope: Basic
+    pii: false
+    aliases:
+    - Scheme
+    - Scheme Name
+    procedure_refs:
+    - DC-08
+    description: Scheme code within the product.
+  - name: application_date
+    data_type: Date
+    physical_type: DATE
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - Application Dt
+    - Login Date
+    procedure_refs:
+    - DL-02
+    - FN-08
+    description: Date of loan application.
+  - name: rate_type
+    data_type: Code
+    physical_type: VARCHAR
+    required: Y
+    scope: Both
+    pii: false
+    aliases:
+    - Interest Type
+    - Rate Type
+    procedure_refs:
+    - AC-12
+    - CL-08
+    - RG-03
+    description: Fixed or Floating.
+  - name: asset_id
+    data_type: Text
+    physical_type: VARCHAR
+    required: N
+    scope: Basic
+    pii: false
+    aliases:
+    - Chassis No
+    - Engine No
+    - Asset ID
+    - Registration No
+    procedure_refs:
+    - DC-04
+    description: Chassis / engine / asset identification number.
+  - name: asset_cost
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - Asset Value
+    - Invoice Value
+    - Vehicle Cost
+    procedure_refs:
+    - AC-04
+    - PB-05
+    - PB-06
+    - FN-06
+    - FN-09
+    - RG-06
+    description: Cost / invoice value of financed asset.
+  - name: processing_fee
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - Proc Fee
+    - PF
+    - Processing Charges
+    procedure_refs:
+    - AC-01
+    - AC-08
+    - AC-13
+    - EI-01
+    - EI-02
+    description: Processing fee collected at disbursement.
+  - name: insurance_amount
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: N
+    scope: Basic
+    pii: false
+    aliases:
+    - Insurance
+    - Insurance Premium
+    - Premium Collected
+    - Premium
+    procedure_refs:
+    - AC-01
+    - RR-12
+    description: Insurance premium collected at disbursement.
+  - name: other_charges
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: N
+    scope: Basic
+    pii: false
+    aliases:
+    - Documentation Charges
+    - Charges
+    - Other Fees
+    procedure_refs:
+    - AC-01
+    - AC-13
+    description: Other charges deducted at disbursement (documentation, stamp duty).
+  - name: advance_emi_deducted
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: N
+    scope: Basic
+    pii: false
+    aliases:
+    - Advance EMI
+    - Advance Instalment
+    - Upfront EMI
+    procedure_refs:
+    - AC-01
+    description: EMI(s) deducted upfront from the disbursement.
+  - name: subvention_amount
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - Subvention
+    - Subvention Amt
+    procedure_refs:
+    - AC-01
+    - EI-01
+    - EI-07
+    description: Subvention receivable from dealer / OEM.
+  - name: subvention_pct
+    data_type: Rate
+    physical_type: DECIMAL(9,4)
+    required: N
+    scope: Basic
+    pii: false
+    aliases:
+    - Subvention %
+    - Subvention Rate
+    procedure_refs:
+    - II-11
+    description: Subvention scheme rate (%).
+  - name: net_disbursed_amount
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: N
+    scope: Basic
+    pii: false
+    aliases:
+    - Net Disb
+    - Net Amount Paid
+    procedure_refs:
+    - AC-01
+    description: Net amount actually paid to beneficiary.
+  - name: dealer_code
+    data_type: Code
+    physical_type: VARCHAR
+    required: Y
+    scope: Both
+    pii: false
+    aliases:
+    - Dealer
+    - DSA
+    - Dealer ID
+    - Channel Code
+    - Agent Code
+    procedure_refs:
+    - BR-04
+    - BR-05
+    - BR-06
+    - PB-06
+    - FN-03
+    - FN-06
+    - FN-08
+    - FN-09
+    description: Dealer / DSA / agent code.
+  - name: sanction_approver_id
+    data_type: Text
+    physical_type: VARCHAR
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - Approver
+    - Sanctioned By
+    - Sanction Authority
+    procedure_refs:
+    - AC-11
+    - BR-09
+    - IP-02
+    description: User ID / name of the sanctioning authority.
+  - name: approval_level
+    data_type: Code
+    physical_type: VARCHAR
+    required: N
+    scope: Basic
+    pii: false
+    aliases:
+    - Authority Level
+    - Approval Tier
+    - Sanction Level
+    procedure_refs:
+    - AC-10
+    description: Approval level / authority tier of sanction.
+  - name: restructure_flag
+    data_type: Flag
+    physical_type: BOOLEAN
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - Restructured
+    - Moratorium Flag
+    procedure_refs:
+    - NP-09
+    - EC-05
+    - DS-04
+    description: Y if restructured / moratorium loan.
+  - name: assignment_flag
+    data_type: Flag
+    physical_type: BOOLEAN
+    required: N
+    scope: Basic
+    pii: false
+    aliases:
+    - Assignment Flag
+    - Co-lending Flag
+    - DA Flag
+    - PTC Flag
+    procedure_refs:
+    - CR-10
+    description: Y if the loan is assigned, securitised or co-lent.
+  - name: bureau_score
+    data_type: Integer
+    physical_type: INTEGER
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - CIBIL Score
+    - Credit Score
+    procedure_refs:
+    - BR-08
+    - PB-05
+    - PB-06
+    - EC-05
+    - RG-06
+    description: Credit bureau score at sanction.
+  - name: monthly_income
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - Income
+    - Net Income
+    - Gross Income
+    procedure_refs:
+    - BR-08
+    - FN-06
+    description: Monthly income as assessed at sanction.
+  - name: foir_pct
+    data_type: Rate
+    physical_type: DECIMAL(9,4)
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - FOIR %
+    - Obligation Ratio
+    procedure_refs:
+    - BR-08
+    - PB-05
+    - PB-06
+    description: Fixed obligation to income ratio at sanction (%).
+  - name: closure_date
+    data_type: Date
+    physical_type: DATE
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - Closed Date
+    - Closure Dt
+    - Foreclosure Date
+    procedure_refs:
+    - CR-04
+    - CR-11
+    - DL-07
+    - DL-09
+    - II-03
+    - II-04
+    - NP-10
+    - CL-05
+    - CL-06
+    - BR-07
+    - CT-04
+    - PB-02
+    - EI-02
+    - EI-03
+    description: Date loan was closed.
+  - name: booking_date
+    data_type: Date
+    physical_type: DATE
+    required: N
+    scope: Basic
+    pii: false
+    aliases:
+    - Booking Dt
+    - Loan Booking Date
+    procedure_refs:
+    - CT-01
+    description: Date the loan was booked in the system.
+  - name: loan_purpose
+    data_type: Code
+    physical_type: VARCHAR
+    required: Y
+    scope: Basic
+    pii: false
+    aliases:
+    - Purpose
+    - End Use
+    - Loan Purpose
+    procedure_refs:
+    - CL-08
+    description: 'Purpose: Business / Non-business.'
+  - name: borrower_type
+    data_type: Code
+    physical_type: VARCHAR
+    required: Y
+    scope: Both
+    pii: false
+    aliases:
+    - Constitution
+    - Borrower Category
+    - Customer Type
+    procedure_refs:
+    - CL-08
+    - DS-03
+    description: Individual, MSE or Non-individual.
+  - name: cancelled_flag
+    data_type: Flag
+    physical_type: BOOLEAN
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - Cancelled
+    - Rejected
+    - Cancellation Flag
+    procedure_refs:
+    - DC-05
+    - FN-09
+    description: Y if the LAN was cancelled / rejected after being allotted.
+  - name: restructure_date
+    data_type: Date
+    physical_type: DATE
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - Restructure Dt
+    - Moratorium Date
+    procedure_refs:
+    - NP-09
+    - EI-05
+    description: Date of restructuring / moratorium.
+  - name: original_roi_pct
+    data_type: Rate
+    physical_type: DECIMAL(9,4)
+    required: N
+    scope: Basic
+    pii: false
+    aliases:
+    - Original ROI
+    - Pre-restructure ROI
+    procedure_refs:
+    - NP-09
+    description: ROI before restructuring (% p.a.).
+  - name: original_tenure_months
+    data_type: Integer
+    physical_type: INTEGER
+    required: N
+    scope: Basic
+    pii: false
+    aliases:
+    - Original Tenure
+    procedure_refs:
+    - NP-09
+    description: Tenure before restructuring.
+  - name: original_emi_amount
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - Original EMI
+    procedure_refs:
+    - NP-09
+    - EI-05
+    description: EMI before restructuring.
+  - name: dsa_commission_amount
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: Y
+    scope: Advanced
+    pii: false
+    aliases:
+    - DSA Commission
+    - Dealer Commission
+    - Sourcing Cost
+    - Payout
+    procedure_refs:
+    - EI-01
+    - EI-02
+    - EI-07
+    description: DSA / dealer commission directly attributable to the loan.
+  - name: invoice_no
+    data_type: Text
+    physical_type: VARCHAR
+    required: N
+    scope: Advanced
+    pii: false
+    aliases:
+    - Invoice No
+    - Bill No
+    - Invoice Number
+    procedure_refs:
+    - FN-09
+    description: Dealer invoice number for the financed asset.
+  - name: invoice_date
+    data_type: Date
+    physical_type: DATE
+    required: N
+    scope: Advanced
+    pii: false
+    aliases:
+    - Invoice Date
+    - Bill Date
+    procedure_refs:
+    - FN-09
+    description: Dealer invoice date.
+  - name: security_type
+    data_type: Code
+    physical_type: VARCHAR
+    required: Y
+    scope: Advanced
+    pii: false
+    aliases:
+    - Secured Flag
+    - Security Type
+    - Collateral Type
+    procedure_refs:
+    - DS-03
+    description: Secured / Unsecured.
+  - name: deviation_flag
+    data_type: Flag
+    physical_type: BOOLEAN
+    required: Y
+    scope: Advanced
+    pii: false
+    aliases:
+    - Deviation
+    - Policy Deviation
+    - Exception Flag
+    procedure_refs:
+    - IP-02
+    description: Y if sanctioned with a credit-policy deviation.
+  - name: risk_grade
+    data_type: Code
+    physical_type: VARCHAR
+    required: Y
+    scope: Advanced
+    pii: false
+    aliases:
+    - Risk Grade
+    - Internal Rating
+    - Risk Band
+    procedure_refs:
+    - RG-06
+    description: Internal risk grade used for pricing.
+  - name: next_reset_date
+    data_type: Date
+    physical_type: DATE
+    required: N
+    scope: Advanced
+    pii: false
+    aliases:
+    - Next Reset
+    - Repricing Date
+    - Next Repricing Date
+    procedure_refs:
+    - RG-03
+    description: Next repricing date for floating-rate loans.
+- name: Customer Master
+  slug: customer_master
+  purpose: Borrower KYC and identity data
+  name_variants:
+  - CIF Master
+  - Borrower Master
+  - KYC Master
+  columns:
+  - name: customer_id
+    data_type: Text
+    physical_type: VARCHAR
+    required: Key
+    scope: Both
+    pii: false
+    aliases:
+    - Cust ID
+    - CIF
+    - UCIC
+    - Customer No
+    - Borrower ID
+    procedure_refs:
+    - DC-02
+    - DC-04
+    - CR-08
+    - NP-05
+    - NP-10
+    - CL-03
+    - BR-05
+    - EC-05
+    - DT-05
+    - FN-01
+    - FN-02
+    - IP-05
+    - RG-01
+    - RG-04
+    - RG-07
+    - DS-04
+    description: Unique customer / borrower ID.
+  - name: customer_name
+    data_type: Text
+    physical_type: VARCHAR
+    required: Y
+    scope: Both
+    pii: true
+    aliases:
+    - Borrower Name
+    - Applicant Name
+    - Name
+    procedure_refs:
+    - BR-01
+    - BR-03
+    - FN-02
+    - FN-03
+    description: Name of borrower.
+  - name: pan
+    data_type: Text
+    physical_type: VARCHAR
+    required: Y
+    scope: Both
+    pii: true
+    aliases:
+    - PAN No
+    - PAN Number
+    procedure_refs:
+    - DC-06
+    - DC-12
+    - NP-05
+    - BR-02
+    - BR-03
+    - FN-02
+    - RG-04
+    description: Permanent Account Number of borrower.
+  - name: birth_date
+    data_type: Date
+    physical_type: VARCHAR
+    required: Y
+    scope: Both
+    pii: true
+    aliases:
+    - Date of Birth
+    - Birth Date
+    - DOB
+    procedure_refs:
+    - DL-12
+    - FN-02
+    description: Date of birth of borrower.
+  - name: mobile_no
+    data_type: Text
+    physical_type: VARCHAR
+    required: N
+    scope: Both
+    pii: true
+    aliases:
+    - Mobile
+    - Phone
+    - Contact No
+    procedure_refs:
+    - DC-06
+    - BR-02
+    - FN-01
+    - FN-04
+    - FN-08
+    - IP-05
+    description: Borrower mobile number.
+  - name: email
+    data_type: Text
+    physical_type: VARCHAR
+    required: N
+    scope: Both
+    pii: true
+    aliases:
+    - Email ID
+    - E-mail
+    procedure_refs:
+    - BR-02
+    - FN-01
+    - FN-08
+    description: Borrower e-mail.
+  - name: address
+    data_type: Text
+    physical_type: VARCHAR
+    required: N
+    scope: Both
+    pii: true
+    aliases:
+    - Address Line
+    - Current Address
+    procedure_refs:
+    - BR-02
+    - FN-01
+    - FN-02
+    - FN-07
+    - FN-08
+    - IP-05
+    description: Residential / business address.
+  - name: pin_code
+    data_type: Text
+    physical_type: VARCHAR
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - PIN
+    - Pincode
+    - Postal Code
+    - Zip
+    procedure_refs:
+    - DC-06
+    - FN-06
+    - FN-07
+    description: Postal PIN code.
+  - name: state
+    data_type: Text
+    physical_type: VARCHAR
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - State Name
+    procedure_refs:
+    - BR-05
+    - PB-05
+    - FN-07
+    description: State of borrower or branch.
+  - name: bank_account_no
+    data_type: Text
+    physical_type: VARCHAR
+    required: N
+    scope: Both
+    pii: true
+    aliases:
+    - Bank A/c
+    - Account Number
+    - Beneficiary A/c
+    procedure_refs:
+    - RR-10
+    - BR-01
+    - BR-02
+    - FN-01
+    - FN-03
+    - FN-04
+    - FN-05
+    - IP-05
+    description: Bank account number of customer or beneficiary.
+  - name: kyc_date
+    data_type: Date
+    physical_type: DATE
+    required: Y
+    scope: Basic
+    pii: false
+    aliases:
+    - KYC Completion Date
+    - KYC Done Date
+    procedure_refs:
+    - DC-12
+    description: Date KYC was completed.
+  - name: ckyc_no
+    data_type: Text
+    physical_type: VARCHAR
+    required: Y
+    scope: Basic
+    pii: false
+    aliases:
+    - CKYC Number
+    - CKYC ID
+    procedure_refs:
+    - DC-12
+    description: Central KYC registry number.
+  - name: risk_category
+    data_type: Code
+    physical_type: VARCHAR
+    required: Y
+    scope: Basic
+    pii: false
+    aliases:
+    - Customer Risk
+    - Risk Rating
+    - AML Risk
+    procedure_refs:
+    - DC-12
+    description: KYC / AML risk category (Low, Medium, High).
+  - name: last_kyc_update_date
+    data_type: Date
+    physical_type: DATE
+    required: Y
+    scope: Basic
+    pii: false
+    aliases:
+    - Last KYC Update
+    - Re-KYC Date
+    procedure_refs:
+    - DC-12
+    description: Date of last periodic KYC update.
+  - name: monthly_income
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - Income
+    - Net Income
+    - Gross Income
+    procedure_refs:
+    - BR-08
+    - FN-06
+    description: Monthly income as assessed at sanction.
+  - name: bureau_score
+    data_type: Integer
+    physical_type: INTEGER
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - CIBIL Score
+    - Credit Score
+    procedure_refs:
+    - BR-08
+    - PB-05
+    - PB-06
+    - EC-05
+    - RG-06
+    description: Credit bureau score at sanction.
+  - name: father_name
+    data_type: Text
+    physical_type: VARCHAR
+    required: Y
+    scope: Advanced
+    pii: true
+    aliases:
+    - Father Name
+    - Father's Name
+    - Spouse Name
+    procedure_refs:
+    - FN-02
+    description: Father's / spouse's name.
+  - name: employer_name
+    data_type: Text
+    physical_type: VARCHAR
+    required: Y
+    scope: Advanced
+    pii: false
+    aliases:
+    - Employer
+    - Company Name
+    - Organisation
+    procedure_refs:
+    - FN-01
+    description: Employer of salaried borrower.
+  - name: guarantor_id
+    data_type: Text
+    physical_type: VARCHAR
+    required: Y
+    scope: Advanced
+    pii: false
+    aliases:
+    - Guarantor
+    - Co-applicant ID
+    - Co-borrower ID
+    procedure_refs:
+    - FN-01
+    - RG-04
+    description: Customer ID / PAN of guarantor or co-applicant.
+  - name: group_id
+    data_type: Code
+    physical_type: VARCHAR
+    required: N
+    scope: Advanced
+    pii: false
+    aliases:
+    - Group ID
+    - Group Code
+    - Borrower Group
+    procedure_refs:
+    - RG-04
+    description: Borrower group identifier.
+  - name: household_income
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: N
+    scope: Advanced
+    pii: false
+    aliases:
+    - Household Income
+    - Annual Household Income
+    - Family Income
+    procedure_refs:
+    - RG-07
+    description: Annual household income (MFI).
+- name: Disbursement Report
+  slug: disbursement_report
+  purpose: All disbursements in the period
+  name_variants:
+  - Disbursal Report
+  - Disb Register
+  - Payout Report
+  columns:
+  - name: lan
+    data_type: Text
+    physical_type: VARCHAR
+    required: Key
+    scope: Both
+    pii: false
+    aliases:
+    - Loan Account No
+    - Loan No
+    - Account No
+    - Agreement No
+    - Contract No
+    - Loan ID
+    - LAN
+    procedure_refs:
+    - DC-01
+    - DC-02
+    - DC-03
+    - DC-05
+    - DC-06
+    - DC-10
+    - DC-11
+    - CR-01
+    - CR-02
+    - CR-03
+    - CR-04
+    - CR-05
+    - CR-06
+    - CR-07
+    - CR-08
+    - CR-09
+    - CR-10
+    - CR-11
+    - DL-08
+    - AC-02
+    - AC-03
+    - RR-09
+    - RR-10
+    - CL-01
+    - CL-02
+    - BR-10
+    - PB-01
+    - PB-02
+    - PB-03
+    - EC-01
+    - EC-02
+    - EC-03
+    - EC-04
+    - EC-05
+    - EC-06
+    - EC-10
+    - EI-01
+    - EI-02
+    - EI-03
+    - EI-04
+    - EI-05
+    - EI-06
+    - EI-07
+    - DT-01
+    - DT-03
+    - DT-04
+    - DT-05
+    - DT-06
+    - SA-03
+    - FN-03
+    - FN-04
+    - FN-05
+    - IP-01
+    - IP-03
+    - RE-01
+    - RE-02
+    - RE-03
+    - RE-04
+    - RE-05
+    - RG-03
+    - RG-08
+    - DS-01
+    - DS-03
+    - DS-05
+    description: Unique loan account number. Primary key linking all reports.
+  - name: tranche_no
+    data_type: Integer
+    physical_type: INTEGER
+    required: Key
+    scope: Basic
+    pii: false
+    aliases:
+    - Tranche
+    - Disb Seq
+    procedure_refs:
+    - AC-02
+    description: Tranche sequence number for staged disbursement.
+  - name: disbursement_date
+    data_type: Date
+    physical_type: DATE
+    required: Y
+    scope: Both
+    pii: false
+    aliases:
+    - Disb Date
+    - Disbursement Dt
+    - Loan Start Date
+    - Disbursal Date
+    procedure_refs:
+    - DC-02
+    - DC-03
+    - DC-04
+    - DC-09
+    - DC-12
+    - CR-01
+    - CR-02
+    - CR-08
+    - DL-01
+    - DL-03
+    - DL-04
+    - DL-06
+    - DL-07
+    - DL-09
+    - DL-11
+    - DL-12
+    - DL-13
+    - RR-09
+    - NP-10
+    - BR-04
+    - BR-07
+    - CT-01
+    - PB-01
+    - PB-03
+    - PB-05
+    - DT-04
+    - SA-03
+    - FN-04
+    - FN-05
+    - FN-09
+    - DS-01
+    description: Date of disbursement as per system.
+  - name: disbursed_amount
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: Y
+    scope: Both
+    pii: false
+    aliases:
+    - Disbursed Amt
+    - Loan Amount
+    - Principal Disbursed
+    procedure_refs:
+    - DC-01
+    - DC-03
+    - DC-04
+    - DC-07
+    - DC-10
+    - DL-04
+    - AC-01
+    - AC-03
+    - AC-04
+    - AC-05
+    - AC-09
+    - AC-10
+    - AC-13
+    - RR-01
+    - RR-02
+    - RR-09
+    - II-02
+    - II-11
+    - BR-06
+    - BR-07
+    - BR-10
+    - CT-05
+    - CT-06
+    - PB-01
+    - PB-03
+    - PB-05
+    - PB-06
+    - EI-01
+    - DT-06
+    - SA-02
+    - FN-05
+    - FN-06
+    - RG-06
+    description: Gross principal disbursed (before deductions).
+  - name: bank_debit_date
+    data_type: Date
+    physical_type: DATE
+    required: Y
+    scope: Basic
+    pii: false
+    aliases:
+    - Debit Date
+    - Bank Date
+    procedure_refs:
+    - DL-13
+    - II-02
+    - CT-01
+    description: Date of bank debit for disbursement.
+  - name: utr_no
+    data_type: Text
+    physical_type: VARCHAR
+    required: Y
+    scope: Both
+    pii: false
+    aliases:
+    - UTR
+    - Ref No
+    - Transaction Ref
+    - Cheque No
+    - RRN
+    procedure_refs:
+    - RR-09
+    - CL-02
+    - FN-05
+    description: Bank reference (UTR / cheque / transaction) number.
+  - name: bank_account_no
+    data_type: Text
+    physical_type: VARCHAR
+    required: Y
+    scope: Both
+    pii: true
+    aliases:
+    - Bank A/c
+    - Account Number
+    - Beneficiary A/c
+    procedure_refs:
+    - RR-10
+    - BR-01
+    - BR-02
+    - FN-01
+    - FN-03
+    - FN-04
+    - FN-05
+    - IP-05
+    description: Bank account number of customer or beneficiary.
+  - name: tranche_amount
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - Tranche Amt
+    - Partial Disb Amt
+    procedure_refs:
+    - AC-02
+    - EC-04
+    description: Amount disbursed in the tranche.
+  - name: tranche_date
+    data_type: Date
+    physical_type: DATE
+    required: N
+    scope: Basic
+    pii: false
+    aliases:
+    - Tranche Dt
+    procedure_refs:
+    - AC-02
+    description: Date of the tranche disbursement.
+  - name: sanction_amount
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - Sanction Amt
+    - Approved Amount
+    - Loan Amount Sanctioned
+    procedure_refs:
+    - CR-08
+    - AC-01
+    - AC-02
+    - AC-08
+    - AC-10
+    - AC-11
+    - EC-04
+    - IP-02
+    description: Sanctioned loan amount.
+  - name: net_disbursed_amount
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: N
+    scope: Basic
+    pii: false
+    aliases:
+    - Net Disb
+    - Net Amount Paid
+    procedure_refs:
+    - AC-01
+    description: Net amount actually paid to beneficiary.
+  - name: disbursement_mode
+    data_type: Code
+    physical_type: VARCHAR
+    required: Y
+    scope: Basic
+    pii: false
+    aliases:
+    - Disb Mode
+    - Disbursement Mode
+    - Payout Mode
+    procedure_refs:
+    - BR-10
+    description: Mode of disbursement (NEFT, RTGS, cheque, cash).
+  - name: beneficiary_name
+    data_type: Text
+    physical_type: VARCHAR
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - Payee Name
+    - Beneficiary
+    procedure_refs:
+    - BR-01
+    - FN-03
+    - FN-04
+    - IP-05
+    description: Name of beneficiary account holder.
+  - name: dealer_code
+    data_type: Code
+    physical_type: VARCHAR
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - Dealer
+    - DSA
+    - Dealer ID
+    - Channel Code
+    - Agent Code
+    procedure_refs:
+    - BR-04
+    - BR-05
+    - BR-06
+    - PB-06
+    - FN-03
+    - FN-06
+    - FN-08
+    - FN-09
+    description: Dealer / DSA / agent code.
+  - name: dealer_account_no
+    data_type: Text
+    physical_type: VARCHAR
+    required: N
+    scope: Basic
+    pii: false
+    aliases:
+    - Dealer A/c
+    - Dealer Bank Account
+    procedure_refs:
+    - BR-01
+    description: Dealer bank account number.
+  - name: booking_date
+    data_type: Date
+    physical_type: DATE
+    required: N
+    scope: Basic
+    pii: false
+    aliases:
+    - Booking Dt
+    - Loan Booking Date
+    procedure_refs:
+    - CT-01
+    description: Date the loan was booked in the system.
+  - name: customer_id
+    data_type: Text
+    physical_type: VARCHAR
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - Cust ID
+    - CIF
+    - UCIC
+    - Customer No
+    - Borrower ID
+    procedure_refs:
+    - DC-02
+    - DC-04
+    - CR-08
+    - NP-05
+    - NP-10
+    - CL-03
+    - BR-05
+    - EC-05
+    - DT-05
+    - FN-01
+    - FN-02
+    - IP-05
+    - RG-01
+    - RG-04
+    - RG-07
+    - DS-04
+    description: Unique customer / borrower ID.
+  - name: product_code
+    data_type: Code
+    physical_type: VARCHAR
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - Product
+    - Product Type
+    - Scheme Type
+    procedure_refs:
+    - DC-02
+    - DC-08
+    - CR-08
+    - AC-06
+    - AC-07
+    - II-10
+    - II-12
+    - PB-01
+    - PB-04
+    - PB-06
+    - EC-01
+    - EC-02
+    - EC-08
+    - SA-01
+    - RE-04
+    - RG-05
+    - RG-06
+    - DS-04
+    description: Product code (e.g. TWL, PL, MSME).
+  - name: branch_code
+    data_type: Code
+    physical_type: VARCHAR
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - Branch
+    - Branch ID
+    - Branch Name
+    procedure_refs:
+    - DC-02
+    - DC-08
+    - BR-04
+    - BR-05
+    - SA-01
+    - FN-07
+    - RE-01
+    - RE-03
+    description: Branch code.
+- name: Repayment Schedule
+  slug: repayment_schedule
+  purpose: Instalment-wise contractual schedule
+  name_variants:
+  - Amortisation Schedule
+  - EMI Schedule
+  - Repayment Plan
+  columns:
+  - name: lan
+    data_type: Text
+    physical_type: VARCHAR
+    required: Key
+    scope: Both
+    pii: false
+    aliases:
+    - Loan Account No
+    - Loan No
+    - Account No
+    - Agreement No
+    - Contract No
+    - Loan ID
+    - LAN
+    procedure_refs:
+    - DC-01
+    - DC-02
+    - DC-03
+    - DC-05
+    - DC-06
+    - DC-10
+    - DC-11
+    - CR-01
+    - CR-02
+    - CR-03
+    - CR-04
+    - CR-05
+    - CR-06
+    - CR-07
+    - CR-08
+    - CR-09
+    - CR-10
+    - CR-11
+    - DL-08
+    - AC-02
+    - AC-03
+    - RR-09
+    - RR-10
+    - CL-01
+    - CL-02
+    - BR-10
+    - PB-01
+    - PB-02
+    - PB-03
+    - EC-01
+    - EC-02
+    - EC-03
+    - EC-04
+    - EC-05
+    - EC-06
+    - EC-10
+    - EI-01
+    - EI-02
+    - EI-03
+    - EI-04
+    - EI-05
+    - EI-06
+    - EI-07
+    - DT-01
+    - DT-03
+    - DT-04
+    - DT-05
+    - DT-06
+    - SA-03
+    - FN-03
+    - FN-04
+    - FN-05
+    - IP-01
+    - IP-03
+    - RE-01
+    - RE-02
+    - RE-03
+    - RE-04
+    - RE-05
+    - RG-03
+    - RG-08
+    - DS-01
+    - DS-03
+    - DS-05
+    description: Unique loan account number. Primary key linking all reports.
+  - name: instalment_no
+    data_type: Integer
+    physical_type: INTEGER
+    required: Key
+    scope: Basic
+    pii: false
+    aliases:
+    - Inst No
+    - EMI No
+    - Seq
+    procedure_refs:
+    - DC-10
+    description: Instalment sequence number.
+  - name: due_date
+    data_type: Date
+    physical_type: DATE
+    required: Y
+    scope: Both
+    pii: false
+    aliases:
+    - EMI Due Date
+    - Instalment Date
+    - Due Dt
+    procedure_refs:
+    - DL-08
+    - RR-07
+    - II-08
+    - NP-01
+    - CT-02
+    - EI-01
+    - SA-04
+    - RG-02
+    - DS-02
+    description: Due date of the instalment.
+  - name: principal_due
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: Y
+    scope: Both
+    pii: false
+    aliases:
+    - Principal Component
+    - Principal Portion
+    procedure_refs:
+    - DC-10
+    - PB-04
+    - RG-02
+    - DS-02
+    description: Principal component of instalment.
+  - name: interest_due
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: Y
+    scope: Both
+    pii: false
+    aliases:
+    - Interest Component
+    - Interest Portion
+    procedure_refs:
+    - DC-10
+    - RG-02
+    description: Interest component of instalment.
+  - name: emi_amount
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: Y
+    scope: Both
+    pii: false
+    aliases:
+    - EMI
+    - Instalment Amount
+    - Monthly Instalment
+    procedure_refs:
+    - DC-02
+    - DC-07
+    - DC-10
+    - AC-05
+    - AC-12
+    - AC-13
+    - NP-09
+    - CL-08
+    - BR-08
+    - CT-06
+    - EI-01
+    - EI-05
+    - SA-04
+    - RG-07
+    description: Contractual EMI.
+- name: EAD
+  slug: ead
+  purpose: Month-end exposure and balances (EAD / POS report)
+  name_variants:
+  - Exposure Report
+  - POS Report
+  - Portfolio Report
+  - ECL Input File
+  columns:
+  - name: lan
+    data_type: Text
+    physical_type: VARCHAR
+    required: Key
+    scope: Both
+    pii: false
+    aliases:
+    - Loan Account No
+    - Loan No
+    - Account No
+    - Agreement No
+    - Contract No
+    - Loan ID
+    - LAN
+    procedure_refs:
+    - DC-01
+    - DC-02
+    - DC-03
+    - DC-05
+    - DC-06
+    - DC-10
+    - DC-11
+    - CR-01
+    - CR-02
+    - CR-03
+    - CR-04
+    - CR-05
+    - CR-06
+    - CR-07
+    - CR-08
+    - CR-09
+    - CR-10
+    - CR-11
+    - DL-08
+    - AC-02
+    - AC-03
+    - RR-09
+    - RR-10
+    - CL-01
+    - CL-02
+    - BR-10
+    - PB-01
+    - PB-02
+    - PB-03
+    - EC-01
+    - EC-02
+    - EC-03
+    - EC-04
+    - EC-05
+    - EC-06
+    - EC-10
+    - EI-01
+    - EI-02
+    - EI-03
+    - EI-04
+    - EI-05
+    - EI-06
+    - EI-07
+    - DT-01
+    - DT-03
+    - DT-04
+    - DT-05
+    - DT-06
+    - SA-03
+    - FN-03
+    - FN-04
+    - FN-05
+    - IP-01
+    - IP-03
+    - RE-01
+    - RE-02
+    - RE-03
+    - RE-04
+    - RE-05
+    - RG-03
+    - RG-08
+    - DS-01
+    - DS-03
+    - DS-05
+    description: Unique loan account number. Primary key linking all reports.
+  - name: as_on_date
+    data_type: Date
+    physical_type: DATE
+    required: Key
+    scope: Both
+    pii: false
+    aliases:
+    - Report Date
+    - As On Date
+    - Month End
+    - Period End
+    procedure_refs:
+    - DC-09
+    - DL-06
+    - PB-01
+    - PB-02
+    - EC-02
+    - EC-06
+    - EC-10
+    - SA-01
+    - SA-03
+    - RE-01
+    - RG-02
+    - DS-01
+    - DS-02
+    description: Reporting date of the snapshot.
+  - name: outstanding_principal
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: Y
+    scope: Both
+    pii: false
+    aliases:
+    - Outstanding
+    - POS
+    - Principal Outstanding
+    - Closing Principal
+    - Principal Balance
+    procedure_refs:
+    - DC-01
+    - DC-07
+    - CR-01
+    - CR-04
+    - CR-05
+    - CR-07
+    - CR-09
+    - CR-10
+    - CR-11
+    - AC-09
+    - RR-01
+    - RR-03
+    - RR-04
+    - RR-05
+    - RR-07
+    - II-04
+    - II-06
+    - II-07
+    - NP-11
+    - CL-07
+    - CL-09
+    - CL-10
+    - BR-05
+    - PB-02
+    - PB-04
+    - EC-04
+    - EI-05
+    - EI-06
+    - DT-01
+    - DT-02
+    - DT-05
+    - SA-01
+    - FN-01
+    - RE-02
+    - RG-01
+    - RG-02
+    - RG-03
+    - RG-04
+    - RG-05
+    - RG-07
+    - RG-08
+    - DS-01
+    - DS-02
+    - DS-03
+    - DS-04
+    - DS-05
+    description: Principal outstanding as at as_on_date.
+  - name: accrued_interest
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: Y
+    scope: Both
+    pii: false
+    aliases:
+    - Accrued Interest
+    - Interest Receivable
+    procedure_refs:
+    - RR-05
+    - CT-02
+    - EC-04
+    - EI-06
+    description: Interest accrued and receivable at period end.
+  - name: dpd
+    data_type: Integer
+    physical_type: INTEGER
+    required: Y
+    scope: Both
+    pii: false
+    aliases:
+    - DPD
+    - Days Overdue
+    - Overdue Days
+    procedure_refs:
+    - CR-07
+    - CR-11
+    - DL-10
+    - II-14
+    - NP-01
+    - NP-02
+    - NP-09
+    - NP-10
+    - NP-13
+    - BR-04
+    - PB-01
+    - PB-02
+    - PB-03
+    - PB-06
+    - EC-02
+    - EC-06
+    - EC-08
+    - SA-04
+    - FN-01
+    - FN-04
+    - FN-05
+    - FN-09
+    - FN-10
+    - IP-02
+    - RE-01
+    - RE-03
+    - RE-04
+    - RG-01
+    - RG-08
+    description: Days past due as per system.
+  - name: stage
+    data_type: Code
+    physical_type: VARCHAR
+    required: Y
+    scope: Both
+    pii: false
+    aliases:
+    - Stage
+    - ECL Stage
+    - Staging
+    procedure_refs:
+    - NP-02
+    - NP-11
+    - NP-12
+    - PB-03
+    - EC-01
+    - EC-02
+    - EC-05
+    - EC-06
+    - EC-08
+    - EC-09
+    - EI-06
+    - SA-03
+    - DS-01
+    description: Ind AS 109 stage (1, 2, 3).
+  - name: provision_amount
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: Y
+    scope: Both
+    pii: false
+    aliases:
+    - Provision
+    - ECL
+    - Impairment Allowance
+    procedure_refs:
+    - RR-05
+    - NP-12
+    - PB-03
+    - EC-01
+    - EC-10
+    - EI-06
+    - DT-05
+    - SA-03
+    - RG-05
+    - DS-01
+    - DS-03
+    - DS-04
+    description: Provision / ECL held on the loan.
+  - name: opening_principal
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - Opening Balance
+    - Opening POS
+    procedure_refs:
+    - AC-03
+    - RR-01
+    - II-01
+    - PB-04
+    description: Principal outstanding at start of period.
+  - name: ead_amount
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - EAD
+    - Exposure
+    procedure_refs:
+    - II-10
+    - NP-12
+    - CT-05
+    - EC-01
+    - EC-03
+    - EC-04
+    - EC-07
+    - EC-09
+    description: Exposure at default (principal + accrued interest as per ECL).
+  - name: accrued_not_due_interest
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: N
+    scope: Basic
+    pii: false
+    aliases:
+    - Accrued-not-due
+    - ANBD
+    - Accrued Not Due
+    procedure_refs:
+    - RR-07
+    description: Interest accrued from last due date to period end, not yet due.
+  - name: overdue_principal
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: N
+    scope: Basic
+    pii: false
+    aliases:
+    - Principal Overdue
+    - Overdue POS
+    procedure_refs:
+    - NP-13
+    description: Principal overdue as at as_on_date.
+  - name: overdue_interest
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: N
+    scope: Basic
+    pii: false
+    aliases:
+    - Interest Overdue
+    procedure_refs:
+    - NP-13
+    description: Interest overdue as at as_on_date.
+  - name: overdue_amount
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: N
+    scope: Basic
+    pii: false
+    aliases:
+    - Overdue Amt
+    - Arrears
+    - Total Overdue
+    procedure_refs:
+    - II-13
+    - NP-03
+    description: Total overdue (principal + interest + charges).
+  - name: roi_pct
+    data_type: Rate
+    physical_type: DECIMAL(9,4)
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - ROI
+    - Interest Rate
+    - Rate of Interest
+    - Int Rate
+    procedure_refs:
+    - DC-02
+    - DC-07
+    - CR-08
+    - DL-04
+    - AC-05
+    - AC-06
+    - RR-07
+    - II-01
+    - II-02
+    - II-04
+    - II-13
+    - NP-09
+    - DT-02
+    - SA-01
+    - FN-06
+    - RG-06
+    description: Contractual interest rate, % per annum.
+  - name: product_code
+    data_type: Code
+    physical_type: VARCHAR
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - Product
+    - Product Type
+    - Scheme Type
+    procedure_refs:
+    - DC-02
+    - DC-08
+    - CR-08
+    - AC-06
+    - AC-07
+    - II-10
+    - II-12
+    - PB-01
+    - PB-04
+    - PB-06
+    - EC-01
+    - EC-02
+    - EC-08
+    - SA-01
+    - RE-04
+    - RG-05
+    - RG-06
+    - DS-04
+    description: Product code (e.g. TWL, PL, MSME).
+  - name: branch_code
+    data_type: Code
+    physical_type: VARCHAR
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - Branch
+    - Branch ID
+    - Branch Name
+    procedure_refs:
+    - DC-02
+    - DC-08
+    - BR-04
+    - BR-05
+    - SA-01
+    - FN-07
+    - RE-01
+    - RE-03
+    description: Branch code.
+  - name: customer_id
+    data_type: Text
+    physical_type: VARCHAR
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - Cust ID
+    - CIF
+    - UCIC
+    - Customer No
+    - Borrower ID
+    procedure_refs:
+    - DC-02
+    - DC-04
+    - CR-08
+    - NP-05
+    - NP-10
+    - CL-03
+    - BR-05
+    - EC-05
+    - DT-05
+    - FN-01
+    - FN-02
+    - IP-05
+    - RG-01
+    - RG-04
+    - RG-07
+    - DS-04
+    description: Unique customer / borrower ID.
+  - name: npa_flag
+    data_type: Flag
+    physical_type: BOOLEAN
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - NPA Status
+    - NPA Tag
+    - NPA Indicator
+    procedure_refs:
+    - CR-07
+    - NP-02
+    - NP-03
+    - NP-05
+    - NP-07
+    - BR-06
+    - CT-07
+    - RG-02
+    - RG-05
+    - RG-08
+    - DS-04
+    description: Y if loan is classified NPA.
+  - name: asset_class
+    data_type: Code
+    physical_type: VARCHAR
+    required: N
+    scope: Basic
+    pii: false
+    aliases:
+    - Asset Classification
+    - IRAC Class
+    procedure_refs:
+    - CR-11
+    description: IRACP asset class (Standard, Substandard, Doubtful, Loss).
+  - name: disbursement_date
+    data_type: Date
+    physical_type: DATE
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - Disb Date
+    - Disbursement Dt
+    - Loan Start Date
+    - Disbursal Date
+    procedure_refs:
+    - DC-02
+    - DC-03
+    - DC-04
+    - DC-09
+    - DC-12
+    - CR-01
+    - CR-02
+    - CR-08
+    - DL-01
+    - DL-03
+    - DL-04
+    - DL-06
+    - DL-07
+    - DL-09
+    - DL-11
+    - DL-12
+    - DL-13
+    - RR-09
+    - NP-10
+    - BR-04
+    - BR-07
+    - CT-01
+    - PB-01
+    - PB-03
+    - PB-05
+    - DT-04
+    - SA-03
+    - FN-04
+    - FN-05
+    - FN-09
+    - DS-01
+    description: Date of disbursement as per system.
+  - name: disbursed_amount
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - Disbursed Amt
+    - Loan Amount
+    - Principal Disbursed
+    procedure_refs:
+    - DC-01
+    - DC-03
+    - DC-04
+    - DC-07
+    - DC-10
+    - DL-04
+    - AC-01
+    - AC-03
+    - AC-04
+    - AC-05
+    - AC-09
+    - AC-10
+    - AC-13
+    - RR-01
+    - RR-02
+    - RR-09
+    - II-02
+    - II-11
+    - BR-06
+    - BR-07
+    - BR-10
+    - CT-05
+    - CT-06
+    - PB-01
+    - PB-03
+    - PB-05
+    - PB-06
+    - EI-01
+    - DT-06
+    - SA-02
+    - FN-05
+    - FN-06
+    - RG-06
+    description: Gross principal disbursed (before deductions).
+  - name: assignment_flag
+    data_type: Flag
+    physical_type: BOOLEAN
+    required: N
+    scope: Basic
+    pii: false
+    aliases:
+    - Assignment Flag
+    - Co-lending Flag
+    - DA Flag
+    - PTC Flag
+    procedure_refs:
+    - CR-10
+    description: Y if the loan is assigned, securitised or co-lent.
+  - name: restructure_flag
+    data_type: Flag
+    physical_type: BOOLEAN
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - Restructured
+    - Moratorium Flag
+    procedure_refs:
+    - NP-09
+    - EC-05
+    - DS-04
+    description: Y if restructured / moratorium loan.
+  - name: loan_status
+    data_type: Code
+    physical_type: VARCHAR
+    required: N
+    scope: Basic
+    pii: false
+    aliases:
+    - Status
+    - Account Status
+    - Loan State
+    procedure_refs:
+    - CR-03
+    - DL-07
+    - II-07
+    description: Status of loan (Active, Closed, NPA, Written-off).
+- name: Interest File
+  slug: interest_file
+  purpose: Monthly interest income by loan
+  name_variants:
+  - Interest Income Report
+  - Income Report
+  - Accrual Report
+  columns:
+  - name: lan
+    data_type: Text
+    physical_type: VARCHAR
+    required: Key
+    scope: Both
+    pii: false
+    aliases:
+    - Loan Account No
+    - Loan No
+    - Account No
+    - Agreement No
+    - Contract No
+    - Loan ID
+    - LAN
+    procedure_refs:
+    - DC-01
+    - DC-02
+    - DC-03
+    - DC-05
+    - DC-06
+    - DC-10
+    - DC-11
+    - CR-01
+    - CR-02
+    - CR-03
+    - CR-04
+    - CR-05
+    - CR-06
+    - CR-07
+    - CR-08
+    - CR-09
+    - CR-10
+    - CR-11
+    - DL-08
+    - AC-02
+    - AC-03
+    - RR-09
+    - RR-10
+    - CL-01
+    - CL-02
+    - BR-10
+    - PB-01
+    - PB-02
+    - PB-03
+    - EC-01
+    - EC-02
+    - EC-03
+    - EC-04
+    - EC-05
+    - EC-06
+    - EC-10
+    - EI-01
+    - EI-02
+    - EI-03
+    - EI-04
+    - EI-05
+    - EI-06
+    - EI-07
+    - DT-01
+    - DT-03
+    - DT-04
+    - DT-05
+    - DT-06
+    - SA-03
+    - FN-03
+    - FN-04
+    - FN-05
+    - IP-01
+    - IP-03
+    - RE-01
+    - RE-02
+    - RE-03
+    - RE-04
+    - RE-05
+    - RG-03
+    - RG-08
+    - DS-01
+    - DS-03
+    - DS-05
+    description: Unique loan account number. Primary key linking all reports.
+  - name: as_on_date
+    data_type: Date
+    physical_type: DATE
+    required: Key
+    scope: Both
+    pii: false
+    aliases:
+    - Report Date
+    - As On Date
+    - Month End
+    - Period End
+    procedure_refs:
+    - DC-09
+    - DL-06
+    - PB-01
+    - PB-02
+    - EC-02
+    - EC-06
+    - EC-10
+    - SA-01
+    - SA-03
+    - RE-01
+    - RG-02
+    - DS-01
+    - DS-02
+    description: Reporting date of the snapshot.
+  - name: interest_income
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: Y
+    scope: Both
+    pii: false
+    aliases:
+    - Interest Amt
+    - Interest Booked
+    - Interest Income
+    - Income Booked
+    procedure_refs:
+    - CR-05
+    - RR-08
+    - II-01
+    - II-03
+    - II-05
+    - II-06
+    - II-07
+    - II-10
+    - II-12
+    - NP-06
+    - CT-05
+    - EI-06
+    - DT-06
+    - SA-01
+    description: Interest income recognised for the period.
+  - name: opening_principal
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: Y
+    scope: Both
+    pii: false
+    aliases:
+    - Opening Balance
+    - Opening POS
+    procedure_refs:
+    - AC-03
+    - RR-01
+    - II-01
+    - PB-04
+    description: Principal outstanding at start of period.
+  - name: roi_pct
+    data_type: Rate
+    physical_type: DECIMAL(9,4)
+    required: Y
+    scope: Both
+    pii: false
+    aliases:
+    - ROI
+    - Interest Rate
+    - Rate of Interest
+    - Int Rate
+    procedure_refs:
+    - DC-02
+    - DC-07
+    - CR-08
+    - DL-04
+    - AC-05
+    - AC-06
+    - RR-07
+    - II-01
+    - II-02
+    - II-04
+    - II-13
+    - NP-09
+    - DT-02
+    - SA-01
+    - FN-06
+    - RG-06
+    description: Contractual interest rate, % per annum.
+  - name: accrual_days
+    data_type: Integer
+    physical_type: INTEGER
+    required: Y
+    scope: Basic
+    pii: false
+    aliases:
+    - Days
+    - No of Days
+    procedure_refs:
+    - II-01
+    description: Days for which interest was charged in the period.
+  - name: interest_accrued
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: N
+    scope: Basic
+    pii: false
+    aliases:
+    - Interest Accrual
+    - Accrual Amt
+    procedure_refs:
+    - RR-06
+    description: Interest accrued during period.
+  - name: interest_collected
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: N
+    scope: Basic
+    pii: false
+    aliases:
+    - Interest Received (period total)
+    - Int Collected
+    procedure_refs:
+    - RR-06
+    description: Total interest collected on the loan during the period (summary field in Interest File).
+  - name: interest_reversed
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: N
+    scope: Basic
+    pii: false
+    aliases:
+    - Interest Reversal
+    - Reversal
+    - Int Reversed
+    procedure_refs:
+    - RR-06
+    - II-08
+    - NP-06
+    description: Interest reversed (NPA, advance EMI, closure).
+  - name: opening_accrued_interest
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: N
+    scope: Basic
+    pii: false
+    aliases:
+    - Opening Accrued Int
+    procedure_refs:
+    - RR-06
+    description: Accrued interest at start of period.
+  - name: accrued_interest
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - Accrued Interest
+    - Interest Receivable
+    procedure_refs:
+    - RR-05
+    - CT-02
+    - EC-04
+    - EI-06
+    description: Interest accrued and receivable at period end.
+  - name: penal_charge_amount
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: N
+    scope: Basic
+    pii: false
+    aliases:
+    - Penal Charges
+    - Late Fee
+    - Overdue Charge
+    procedure_refs:
+    - II-13
+    - II-14
+    description: Penal / late-payment charge levied.
+  - name: product_code
+    data_type: Code
+    physical_type: VARCHAR
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - Product
+    - Product Type
+    - Scheme Type
+    procedure_refs:
+    - DC-02
+    - DC-08
+    - CR-08
+    - AC-06
+    - AC-07
+    - II-10
+    - II-12
+    - PB-01
+    - PB-04
+    - PB-06
+    - EC-01
+    - EC-02
+    - EC-08
+    - SA-01
+    - RE-04
+    - RG-05
+    - RG-06
+    - DS-04
+    description: Product code (e.g. TWL, PL, MSME).
+- name: Collection Report
+  slug: collection_report
+  purpose: All receipts and their allocation
+  name_variants:
+  - Receipt Report
+  - Collection Register
+  - Repayment Report
+  columns:
+  - name: receipt_no
+    data_type: Text
+    physical_type: VARCHAR
+    required: Key
+    scope: Both
+    pii: false
+    aliases:
+    - Receipt ID
+    - Receipt Ref
+    - Collection ID
+    procedure_refs:
+    - CL-01
+    - FN-10
+    description: Receipt number.
+  - name: lan
+    data_type: Text
+    physical_type: VARCHAR
+    required: Y
+    scope: Both
+    pii: false
+    aliases:
+    - Loan Account No
+    - Loan No
+    - Account No
+    - Agreement No
+    - Contract No
+    - Loan ID
+    - LAN
+    procedure_refs:
+    - DC-01
+    - DC-02
+    - DC-03
+    - DC-05
+    - DC-06
+    - DC-10
+    - DC-11
+    - CR-01
+    - CR-02
+    - CR-03
+    - CR-04
+    - CR-05
+    - CR-06
+    - CR-07
+    - CR-08
+    - CR-09
+    - CR-10
+    - CR-11
+    - DL-08
+    - AC-02
+    - AC-03
+    - RR-09
+    - RR-10
+    - CL-01
+    - CL-02
+    - BR-10
+    - PB-01
+    - PB-02
+    - PB-03
+    - EC-01
+    - EC-02
+    - EC-03
+    - EC-04
+    - EC-05
+    - EC-06
+    - EC-10
+    - EI-01
+    - EI-02
+    - EI-03
+    - EI-04
+    - EI-05
+    - EI-06
+    - EI-07
+    - DT-01
+    - DT-03
+    - DT-04
+    - DT-05
+    - DT-06
+    - SA-03
+    - FN-03
+    - FN-04
+    - FN-05
+    - IP-01
+    - IP-03
+    - RE-01
+    - RE-02
+    - RE-03
+    - RE-04
+    - RE-05
+    - RG-03
+    - RG-08
+    - DS-01
+    - DS-03
+    - DS-05
+    description: Unique loan account number. Primary key linking all reports.
+  - name: receipt_date
+    data_type: Date
+    physical_type: DATE
+    required: Y
+    scope: Both
+    pii: false
+    aliases:
+    - Receipt Dt
+    - Collection Date
+    - Payment Date
+    procedure_refs:
+    - DL-09
+    - II-08
+    - NP-01
+    - CL-02
+    - CL-03
+    - CL-04
+    - CL-06
+    - CT-02
+    - CT-03
+    - CT-04
+    - EC-03
+    - EC-06
+    - FN-05
+    - FN-10
+    description: Date of receipt as per system.
+  - name: receipt_amount
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: Y
+    scope: Both
+    pii: false
+    aliases:
+    - Receipt Amt
+    - Collection Amt
+    - Amount Received
+    procedure_refs:
+    - CR-06
+    - RR-11
+    - II-09
+    - NP-01
+    - NP-03
+    - NP-07
+    - CL-01
+    - CL-02
+    - CL-03
+    - CL-04
+    - CL-05
+    - CL-10
+    - CT-03
+    - EC-03
+    - DT-03
+    - DT-06
+    - SA-04
+    - FN-04
+    - FN-05
+    - FN-10
+    description: Amount received.
+  - name: receipt_mode
+    data_type: Code
+    physical_type: VARCHAR
+    required: Y
+    scope: Both
+    pii: false
+    aliases:
+    - Mode
+    - Payment Mode
+    - Collection Mode
+    procedure_refs:
+    - RR-11
+    - CL-03
+    - FN-10
+    description: Mode of receipt (cash, NACH, UPI, cheque, online).
+  - name: principal_allocated
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: Y
+    scope: Basic
+    pii: false
+    aliases:
+    - Principal Collected
+    - Principal Paid
+    - Principal Component Received
+    procedure_refs:
+    - RR-01
+    - RR-03
+    - II-09
+    - NP-07
+    description: Receipt applied to principal.
+  - name: interest_allocated
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: Y
+    scope: Basic
+    pii: false
+    aliases:
+    - Interest Paid
+    - Interest Component Received
+    procedure_refs:
+    - II-09
+    - NP-07
+    description: Part of a single receipt applied to interest (Collection Report).
+  - name: charges_allocated
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: Y
+    scope: Basic
+    pii: false
+    aliases:
+    - Charges Paid
+    - Fees Paid
+    procedure_refs:
+    - II-09
+    - NP-07
+    description: Receipt applied to charges.
+  - name: utr_no
+    data_type: Text
+    physical_type: VARCHAR
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - UTR
+    - Ref No
+    - Transaction Ref
+    - Cheque No
+    - RRN
+    procedure_refs:
+    - RR-09
+    - CL-02
+    - FN-05
+    description: Bank reference (UTR / cheque / transaction) number.
+  - name: clearing_date
+    data_type: Date
+    physical_type: DATE
+    required: N
+    scope: Basic
+    pii: false
+    aliases:
+    - Clearing Dt
+    - Realisation Date
+    procedure_refs:
+    - CT-03
+    description: Date funds cleared in bank.
+  - name: reversal_date
+    data_type: Date
+    physical_type: DATE
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - Bounce Date
+    - Reversal Dt
+    procedure_refs:
+    - CL-04
+    - FN-10
+    - RE-01
+    description: Date receipt was reversed / bounced.
+  - name: bounce_count
+    data_type: Integer
+    physical_type: BIGINT
+    required: N
+    scope: Basic
+    pii: false
+    aliases:
+    - Bounce Count
+    - Returns
+    procedure_refs:
+    - II-14
+    description: Number of cheque / NACH bounces.
+  - name: advance_receipt_amount
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: N
+    scope: Basic
+    pii: false
+    aliases:
+    - Advance Receipt
+    - Excess Received
+    - Advance Amt
+    - Advance EMI Received
+    procedure_refs:
+    - II-08
+    - CL-09
+    description: Amount received in excess of the due EMI and held as advance.
+  - name: advance_adjusted_date
+    data_type: Date
+    physical_type: DATE
+    required: N
+    scope: Basic
+    pii: false
+    aliases:
+    - Adjusted Date
+    procedure_refs:
+    - CL-09
+    description: Date advance receipt was adjusted to EMI.
+  - name: suspense_amount
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: N
+    scope: Basic
+    pii: false
+    aliases:
+    - Suspense
+    - Unapplied Receipts
+    procedure_refs:
+    - RR-11
+    description: Unapplied receipts held in suspense.
+  - name: penal_charge_amount
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: N
+    scope: Basic
+    pii: false
+    aliases:
+    - Penal Charges
+    - Late Fee
+    - Overdue Charge
+    procedure_refs:
+    - II-13
+    - II-14
+    description: Penal / late-payment charge levied.
+  - name: bounce_charge_rate
+    data_type: Rate
+    physical_type: DECIMAL(9,4)
+    required: N
+    scope: Basic
+    pii: false
+    aliases:
+    - Charge Rate
+    - Bounce Fee
+    procedure_refs:
+    - II-14
+    description: Charge per bounce / return as per policy (Rs per event).
+  - name: prepayment_charge_amount
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: N
+    scope: Basic
+    pii: false
+    aliases:
+    - Prepayment Fee
+    procedure_refs:
+    - CL-08
+    description: Prepayment charge on part-payment.
+  - name: part_payment_amount
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - Part Payment
+    - Part Prepayment
+    procedure_refs:
+    - CL-08
+    - PB-04
+    - EI-04
+    description: Part-prepayment amount.
+  - name: foreclosure_charge_amount
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: N
+    scope: Basic
+    pii: false
+    aliases:
+    - Foreclosure Fee
+    - Preclosure Charges
+    procedure_refs:
+    - II-04
+    description: Foreclosure charges levied.
+  - name: customer_id
+    data_type: Text
+    physical_type: VARCHAR
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - Cust ID
+    - CIF
+    - UCIC
+    - Customer No
+    - Borrower ID
+    procedure_refs:
+    - DC-02
+    - DC-04
+    - CR-08
+    - NP-05
+    - NP-10
+    - CL-03
+    - BR-05
+    - EC-05
+    - DT-05
+    - FN-01
+    - FN-02
+    - IP-05
+    - RG-01
+    - RG-04
+    - RG-07
+    - DS-04
+    description: Unique customer / borrower ID.
+  - name: receipt_status
+    data_type: Code
+    physical_type: VARCHAR
+    required: Y
+    scope: Both
+    pii: false
+    aliases:
+    - Receipt Status
+    - Instrument Status
+    - Realisation Status
+    procedure_refs:
+    - CL-04
+    - RE-04
+    description: Cleared, Bounced or Reversed.
+  - name: dpd
+    data_type: Integer
+    physical_type: INTEGER
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - DPD
+    - Days Overdue
+    - Overdue Days
+    procedure_refs:
+    - CR-07
+    - CR-11
+    - DL-10
+    - II-14
+    - NP-01
+    - NP-02
+    - NP-09
+    - NP-10
+    - NP-13
+    - BR-04
+    - PB-01
+    - PB-02
+    - PB-03
+    - PB-06
+    - EC-02
+    - EC-06
+    - EC-08
+    - SA-04
+    - FN-01
+    - FN-04
+    - FN-05
+    - FN-09
+    - FN-10
+    - IP-02
+    - RE-01
+    - RE-03
+    - RE-04
+    - RG-01
+    - RG-08
+    description: Days past due as per system.
+- name: NPA Report
+  slug: npa_report
+  purpose: Delinquency, stage and NPA classification
+  name_variants:
+  - DPD Report
+  - Asset Classification Report
+  - IRACP Report
+  columns:
+  - name: lan
+    data_type: Text
+    physical_type: VARCHAR
+    required: Key
+    scope: Both
+    pii: false
+    aliases:
+    - Loan Account No
+    - Loan No
+    - Account No
+    - Agreement No
+    - Contract No
+    - Loan ID
+    - LAN
+    procedure_refs:
+    - DC-01
+    - DC-02
+    - DC-03
+    - DC-05
+    - DC-06
+    - DC-10
+    - DC-11
+    - CR-01
+    - CR-02
+    - CR-03
+    - CR-04
+    - CR-05
+    - CR-06
+    - CR-07
+    - CR-08
+    - CR-09
+    - CR-10
+    - CR-11
+    - DL-08
+    - AC-02
+    - AC-03
+    - RR-09
+    - RR-10
+    - CL-01
+    - CL-02
+    - BR-10
+    - PB-01
+    - PB-02
+    - PB-03
+    - EC-01
+    - EC-02
+    - EC-03
+    - EC-04
+    - EC-05
+    - EC-06
+    - EC-10
+    - EI-01
+    - EI-02
+    - EI-03
+    - EI-04
+    - EI-05
+    - EI-06
+    - EI-07
+    - DT-01
+    - DT-03
+    - DT-04
+    - DT-05
+    - DT-06
+    - SA-03
+    - FN-03
+    - FN-04
+    - FN-05
+    - IP-01
+    - IP-03
+    - RE-01
+    - RE-02
+    - RE-03
+    - RE-04
+    - RE-05
+    - RG-03
+    - RG-08
+    - DS-01
+    - DS-03
+    - DS-05
+    description: Unique loan account number. Primary key linking all reports.
+  - name: as_on_date
+    data_type: Date
+    physical_type: DATE
+    required: Key
+    scope: Both
+    pii: false
+    aliases:
+    - Report Date
+    - As On Date
+    - Month End
+    - Period End
+    procedure_refs:
+    - DC-09
+    - DL-06
+    - PB-01
+    - PB-02
+    - EC-02
+    - EC-06
+    - EC-10
+    - SA-01
+    - SA-03
+    - RE-01
+    - RG-02
+    - DS-01
+    - DS-02
+    description: Reporting date of the snapshot.
+  - name: dpd
+    data_type: Integer
+    physical_type: INTEGER
+    required: Y
+    scope: Both
+    pii: false
+    aliases:
+    - DPD
+    - Days Overdue
+    - Overdue Days
+    procedure_refs:
+    - CR-07
+    - CR-11
+    - DL-10
+    - II-14
+    - NP-01
+    - NP-02
+    - NP-09
+    - NP-10
+    - NP-13
+    - BR-04
+    - PB-01
+    - PB-02
+    - PB-03
+    - PB-06
+    - EC-02
+    - EC-06
+    - EC-08
+    - SA-04
+    - FN-01
+    - FN-04
+    - FN-05
+    - FN-09
+    - FN-10
+    - IP-02
+    - RE-01
+    - RE-03
+    - RE-04
+    - RG-01
+    - RG-08
+    description: Days past due as per system.
+  - name: npa_flag
+    data_type: Flag
+    physical_type: BOOLEAN
+    required: Y
+    scope: Both
+    pii: false
+    aliases:
+    - NPA Status
+    - NPA Tag
+    - NPA Indicator
+    procedure_refs:
+    - CR-07
+    - NP-02
+    - NP-03
+    - NP-05
+    - NP-07
+    - BR-06
+    - CT-07
+    - RG-02
+    - RG-05
+    - RG-08
+    - DS-04
+    description: Y if loan is classified NPA.
+  - name: stage
+    data_type: Code
+    physical_type: VARCHAR
+    required: Y
+    scope: Both
+    pii: false
+    aliases:
+    - Stage
+    - ECL Stage
+    - Staging
+    procedure_refs:
+    - NP-02
+    - NP-11
+    - NP-12
+    - PB-03
+    - EC-01
+    - EC-02
+    - EC-05
+    - EC-06
+    - EC-08
+    - EC-09
+    - EI-06
+    - SA-03
+    - DS-01
+    description: Ind AS 109 stage (1, 2, 3).
+  - name: npa_date
+    data_type: Date
+    physical_type: DATE
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - NPA Dt
+    - NPA Classification Date
+    procedure_refs:
+    - DL-10
+    - DL-11
+    - NP-06
+    - EC-03
+    - DT-06
+    - RE-05
+    description: Date loan was classified NPA.
+  - name: asset_class
+    data_type: Code
+    physical_type: VARCHAR
+    required: N
+    scope: Basic
+    pii: false
+    aliases:
+    - Asset Classification
+    - IRAC Class
+    procedure_refs:
+    - CR-11
+    description: IRACP asset class (Standard, Substandard, Doubtful, Loss).
+  - name: upgrade_date
+    data_type: Date
+    physical_type: DATE
+    required: N
+    scope: Basic
+    pii: false
+    aliases:
+    - Upgrade Dt
+    procedure_refs:
+    - NP-03
+    - NP-04
+    description: Date NPA loan was upgraded to standard.
+  - name: overdue_principal
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: N
+    scope: Basic
+    pii: false
+    aliases:
+    - Principal Overdue
+    - Overdue POS
+    procedure_refs:
+    - NP-13
+    description: Principal overdue as at as_on_date.
+  - name: overdue_interest
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: N
+    scope: Basic
+    pii: false
+    aliases:
+    - Interest Overdue
+    procedure_refs:
+    - NP-13
+    description: Interest overdue as at as_on_date.
+  - name: overdue_amount
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: N
+    scope: Basic
+    pii: false
+    aliases:
+    - Overdue Amt
+    - Arrears
+    - Total Overdue
+    procedure_refs:
+    - II-13
+    - NP-03
+    description: Total overdue (principal + interest + charges).
+  - name: outstanding_principal
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - Outstanding
+    - POS
+    - Principal Outstanding
+    - Closing Principal
+    - Principal Balance
+    procedure_refs:
+    - DC-01
+    - DC-07
+    - CR-01
+    - CR-04
+    - CR-05
+    - CR-07
+    - CR-09
+    - CR-10
+    - CR-11
+    - AC-09
+    - RR-01
+    - RR-03
+    - RR-04
+    - RR-05
+    - RR-07
+    - II-04
+    - II-06
+    - II-07
+    - NP-11
+    - CL-07
+    - CL-09
+    - CL-10
+    - BR-05
+    - PB-02
+    - PB-04
+    - EC-04
+    - EI-05
+    - EI-06
+    - DT-01
+    - DT-02
+    - DT-05
+    - SA-01
+    - FN-01
+    - RE-02
+    - RG-01
+    - RG-02
+    - RG-03
+    - RG-04
+    - RG-05
+    - RG-07
+    - RG-08
+    - DS-01
+    - DS-02
+    - DS-03
+    - DS-04
+    - DS-05
+    description: Principal outstanding as at as_on_date.
+  - name: provision_amount
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - Provision
+    - ECL
+    - Impairment Allowance
+    procedure_refs:
+    - RR-05
+    - NP-12
+    - PB-03
+    - EC-01
+    - EC-10
+    - EI-06
+    - DT-05
+    - SA-03
+    - RG-05
+    - DS-01
+    - DS-03
+    - DS-04
+    description: Provision / ECL held on the loan.
+  - name: restructure_flag
+    data_type: Flag
+    physical_type: BOOLEAN
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - Restructured
+    - Moratorium Flag
+    procedure_refs:
+    - NP-09
+    - EC-05
+    - DS-04
+    description: Y if restructured / moratorium loan.
+  - name: customer_id
+    data_type: Text
+    physical_type: VARCHAR
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - Cust ID
+    - CIF
+    - UCIC
+    - Customer No
+    - Borrower ID
+    procedure_refs:
+    - DC-02
+    - DC-04
+    - CR-08
+    - NP-05
+    - NP-10
+    - CL-03
+    - BR-05
+    - EC-05
+    - DT-05
+    - FN-01
+    - FN-02
+    - IP-05
+    - RG-01
+    - RG-04
+    - RG-07
+    - DS-04
+    description: Unique customer / borrower ID.
+  - name: pan
+    data_type: Text
+    physical_type: VARCHAR
+    required: N
+    scope: Both
+    pii: true
+    aliases:
+    - PAN No
+    - PAN Number
+    procedure_refs:
+    - DC-06
+    - DC-12
+    - NP-05
+    - BR-02
+    - BR-03
+    - FN-02
+    - RG-04
+    description: Permanent Account Number of borrower.
+  - name: recovery_amount
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - Recovery
+    - Recoveries
+    - Bad Debt Recovery
+    procedure_refs:
+    - NP-04
+    - NP-08
+    - CT-07
+    - PB-03
+    - SA-03
+    - RE-05
+    description: Amount recovered on NPA / written-off loan.
+  - name: loan_status
+    data_type: Code
+    physical_type: VARCHAR
+    required: N
+    scope: Basic
+    pii: false
+    aliases:
+    - Status
+    - Account Status
+    - Loan State
+    procedure_refs:
+    - CR-03
+    - DL-07
+    - II-07
+    description: Status of loan (Active, Closed, NPA, Written-off).
+  - name: ead_amount
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - EAD
+    - Exposure
+    procedure_refs:
+    - II-10
+    - NP-12
+    - CT-05
+    - EC-01
+    - EC-03
+    - EC-04
+    - EC-07
+    - EC-09
+    description: Exposure at default (principal + accrued interest as per ECL).
+- name: Closed Loan List
+  slug: closed_loan_list
+  purpose: Loans closed in the period
+  name_variants:
+  - Closure Report
+  - Foreclosed Loans
+  - Closed Accounts
+  columns:
+  - name: lan
+    data_type: Text
+    physical_type: VARCHAR
+    required: Key
+    scope: Both
+    pii: false
+    aliases:
+    - Loan Account No
+    - Loan No
+    - Account No
+    - Agreement No
+    - Contract No
+    - Loan ID
+    - LAN
+    procedure_refs:
+    - DC-01
+    - DC-02
+    - DC-03
+    - DC-05
+    - DC-06
+    - DC-10
+    - DC-11
+    - CR-01
+    - CR-02
+    - CR-03
+    - CR-04
+    - CR-05
+    - CR-06
+    - CR-07
+    - CR-08
+    - CR-09
+    - CR-10
+    - CR-11
+    - DL-08
+    - AC-02
+    - AC-03
+    - RR-09
+    - RR-10
+    - CL-01
+    - CL-02
+    - BR-10
+    - PB-01
+    - PB-02
+    - PB-03
+    - EC-01
+    - EC-02
+    - EC-03
+    - EC-04
+    - EC-05
+    - EC-06
+    - EC-10
+    - EI-01
+    - EI-02
+    - EI-03
+    - EI-04
+    - EI-05
+    - EI-06
+    - EI-07
+    - DT-01
+    - DT-03
+    - DT-04
+    - DT-05
+    - DT-06
+    - SA-03
+    - FN-03
+    - FN-04
+    - FN-05
+    - IP-01
+    - IP-03
+    - RE-01
+    - RE-02
+    - RE-03
+    - RE-04
+    - RE-05
+    - RG-03
+    - RG-08
+    - DS-01
+    - DS-03
+    - DS-05
+    description: Unique loan account number. Primary key linking all reports.
+  - name: closure_date
+    data_type: Date
+    physical_type: DATE
+    required: Y
+    scope: Both
+    pii: false
+    aliases:
+    - Closed Date
+    - Closure Dt
+    - Foreclosure Date
+    procedure_refs:
+    - CR-04
+    - CR-11
+    - DL-07
+    - DL-09
+    - II-03
+    - II-04
+    - NP-10
+    - CL-05
+    - CL-06
+    - BR-07
+    - CT-04
+    - PB-02
+    - EI-02
+    - EI-03
+    description: Date loan was closed.
+  - name: closure_type
+    data_type: Code
+    physical_type: VARCHAR
+    required: Y
+    scope: Both
+    pii: false
+    aliases:
+    - Closure Reason
+    - Closure Mode
+    procedure_refs:
+    - II-04
+    - CL-07
+    - PB-04
+    description: Closure type (Maturity, Foreclosure, Settlement, Repossession).
+  - name: outstanding_at_closure
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: Y
+    scope: Both
+    pii: false
+    aliases:
+    - Closing Outstanding
+    procedure_refs:
+    - CL-05
+    - RE-03
+    description: Outstanding principal on closure date before settlement.
+  - name: noc_date
+    data_type: Date
+    physical_type: DATE
+    required: Y
+    scope: Basic
+    pii: false
+    aliases:
+    - NOC Dt
+    - NOC Issue Date
+    procedure_refs:
+    - CL-06
+    - CT-04
+    description: Date NOC was issued.
+  - name: doc_release_date
+    data_type: Date
+    physical_type: DATE
+    required: Y
+    scope: Basic
+    pii: false
+    aliases:
+    - Document Release Date
+    - Title Release Date
+    procedure_refs:
+    - CL-06
+    description: Date original documents / security were released.
+  - name: settlement_amount
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - OTS Amount
+    - Settlement Amt
+    procedure_refs:
+    - CL-07
+    - EC-03
+    - RE-03
+    description: Amount accepted under one-time settlement.
+  - name: waiver_amount
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - Waiver
+    - Waiver Amt
+    - Concession
+    procedure_refs:
+    - CL-07
+    - RE-03
+    description: Principal / interest waived.
+  - name: foreclosure_charge_amount
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: N
+    scope: Basic
+    pii: false
+    aliases:
+    - Foreclosure Fee
+    - Preclosure Charges
+    procedure_refs:
+    - II-04
+    description: Foreclosure charges levied.
+  - name: interest_income
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - Interest Amt
+    - Interest Booked
+    - Interest Income
+    - Income Booked
+    procedure_refs:
+    - CR-05
+    - RR-08
+    - II-01
+    - II-03
+    - II-05
+    - II-06
+    - II-07
+    - II-10
+    - II-12
+    - NP-06
+    - CT-05
+    - EI-06
+    - DT-06
+    - SA-01
+    description: Interest income recognised for the period.
+  - name: approval_ref
+    data_type: Text
+    physical_type: VARCHAR
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - Approval No
+    - Approval Reference
+    - Sanction Note No
+    procedure_refs:
+    - NP-08
+    - CL-05
+    - CL-07
+    - RE-03
+    description: Approval reference for write-off, waiver or settlement.
+  - name: customer_id
+    data_type: Text
+    physical_type: VARCHAR
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - Cust ID
+    - CIF
+    - UCIC
+    - Customer No
+    - Borrower ID
+    procedure_refs:
+    - DC-02
+    - DC-04
+    - CR-08
+    - NP-05
+    - NP-10
+    - CL-03
+    - BR-05
+    - EC-05
+    - DT-05
+    - FN-01
+    - FN-02
+    - IP-05
+    - RG-01
+    - RG-04
+    - RG-07
+    - DS-04
+    description: Unique customer / borrower ID.
+- name: Write-off Register
+  slug: write_off_register
+  purpose: Technical and actual write-offs
+  name_variants:
+  - Write-off Report
+  - Bad Debt Register
+  columns:
+  - name: lan
+    data_type: Text
+    physical_type: VARCHAR
+    required: Key
+    scope: Both
+    pii: false
+    aliases:
+    - Loan Account No
+    - Loan No
+    - Account No
+    - Agreement No
+    - Contract No
+    - Loan ID
+    - LAN
+    procedure_refs:
+    - DC-01
+    - DC-02
+    - DC-03
+    - DC-05
+    - DC-06
+    - DC-10
+    - DC-11
+    - CR-01
+    - CR-02
+    - CR-03
+    - CR-04
+    - CR-05
+    - CR-06
+    - CR-07
+    - CR-08
+    - CR-09
+    - CR-10
+    - CR-11
+    - DL-08
+    - AC-02
+    - AC-03
+    - RR-09
+    - RR-10
+    - CL-01
+    - CL-02
+    - BR-10
+    - PB-01
+    - PB-02
+    - PB-03
+    - EC-01
+    - EC-02
+    - EC-03
+    - EC-04
+    - EC-05
+    - EC-06
+    - EC-10
+    - EI-01
+    - EI-02
+    - EI-03
+    - EI-04
+    - EI-05
+    - EI-06
+    - EI-07
+    - DT-01
+    - DT-03
+    - DT-04
+    - DT-05
+    - DT-06
+    - SA-03
+    - FN-03
+    - FN-04
+    - FN-05
+    - IP-01
+    - IP-03
+    - RE-01
+    - RE-02
+    - RE-03
+    - RE-04
+    - RE-05
+    - RG-03
+    - RG-08
+    - DS-01
+    - DS-03
+    - DS-05
+    description: Unique loan account number. Primary key linking all reports.
+  - name: write_off_date
+    data_type: Date
+    physical_type: DATE
+    required: Key
+    scope: Both
+    pii: false
+    aliases:
+    - Write-off Dt
+    - WO Date
+    procedure_refs:
+    - CR-09
+    - DL-11
+    - NP-08
+    - CT-07
+    - EC-02
+    - EC-08
+    - EC-10
+    - EI-03
+    description: Date of write-off.
+  - name: write_off_amount
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: Y
+    scope: Both
+    pii: false
+    aliases:
+    - Write-off Amt
+    - WO Amount
+    - Write-off
+    procedure_refs:
+    - RR-01
+    - NP-04
+    - NP-08
+    - PB-01
+    - PB-02
+    - PB-03
+    - EC-10
+    - SA-03
+    - DS-01
+    description: Amount written off.
+  - name: recovery_amount
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - Recovery
+    - Recoveries
+    - Bad Debt Recovery
+    procedure_refs:
+    - NP-04
+    - NP-08
+    - CT-07
+    - PB-03
+    - SA-03
+    - RE-05
+    description: Amount recovered on NPA / written-off loan.
+  - name: approval_ref
+    data_type: Text
+    physical_type: VARCHAR
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - Approval No
+    - Approval Reference
+    - Sanction Note No
+    procedure_refs:
+    - NP-08
+    - CL-05
+    - CL-07
+    - RE-03
+    description: Approval reference for write-off, waiver or settlement.
+  - name: npa_date
+    data_type: Date
+    physical_type: DATE
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - NPA Dt
+    - NPA Classification Date
+    procedure_refs:
+    - DL-10
+    - DL-11
+    - NP-06
+    - EC-03
+    - DT-06
+    - RE-05
+    description: Date loan was classified NPA.
+  - name: write_off_type
+    data_type: Code
+    physical_type: VARCHAR
+    required: Y
+    scope: Basic
+    pii: false
+    aliases:
+    - WO Type
+    - Write-off Category
+    procedure_refs:
+    - CR-09
+    - NP-08
+    description: Technical or Actual write-off.
+- name: Repossession Register
+  slug: repossession_register
+  purpose: Repossessed assets and sale
+  name_variants:
+  - Repo Register
+  - Asset Seizure Report
+  columns:
+  - name: lan
+    data_type: Text
+    physical_type: VARCHAR
+    required: Key
+    scope: Both
+    pii: false
+    aliases:
+    - Loan Account No
+    - Loan No
+    - Account No
+    - Agreement No
+    - Contract No
+    - Loan ID
+    - LAN
+    procedure_refs:
+    - DC-01
+    - DC-02
+    - DC-03
+    - DC-05
+    - DC-06
+    - DC-10
+    - DC-11
+    - CR-01
+    - CR-02
+    - CR-03
+    - CR-04
+    - CR-05
+    - CR-06
+    - CR-07
+    - CR-08
+    - CR-09
+    - CR-10
+    - CR-11
+    - DL-08
+    - AC-02
+    - AC-03
+    - RR-09
+    - RR-10
+    - CL-01
+    - CL-02
+    - BR-10
+    - PB-01
+    - PB-02
+    - PB-03
+    - EC-01
+    - EC-02
+    - EC-03
+    - EC-04
+    - EC-05
+    - EC-06
+    - EC-10
+    - EI-01
+    - EI-02
+    - EI-03
+    - EI-04
+    - EI-05
+    - EI-06
+    - EI-07
+    - DT-01
+    - DT-03
+    - DT-04
+    - DT-05
+    - DT-06
+    - SA-03
+    - FN-03
+    - FN-04
+    - FN-05
+    - IP-01
+    - IP-03
+    - RE-01
+    - RE-02
+    - RE-03
+    - RE-04
+    - RE-05
+    - RG-03
+    - RG-08
+    - DS-01
+    - DS-03
+    - DS-05
+    description: Unique loan account number. Primary key linking all reports.
+  - name: repossession_date
+    data_type: Date
+    physical_type: DATE
+    required: Y
+    scope: Both
+    pii: false
+    aliases:
+    - Repo Date
+    - Repossession Dt
+    procedure_refs:
+    - DL-11
+    - II-05
+    - RE-02
+    description: Date asset was repossessed.
+  - name: sale_proceeds_amount
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: Y
+    scope: Both
+    pii: false
+    aliases:
+    - Sale Value
+    - Auction Proceeds
+    procedure_refs:
+    - II-05
+    - EC-03
+    - DT-05
+    - RE-02
+    description: Sale proceeds of repossessed asset.
+  - name: outstanding_principal
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - Outstanding
+    - POS
+    - Principal Outstanding
+    - Closing Principal
+    - Principal Balance
+    procedure_refs:
+    - DC-01
+    - DC-07
+    - CR-01
+    - CR-04
+    - CR-05
+    - CR-07
+    - CR-09
+    - CR-10
+    - CR-11
+    - AC-09
+    - RR-01
+    - RR-03
+    - RR-04
+    - RR-05
+    - RR-07
+    - II-04
+    - II-06
+    - II-07
+    - NP-11
+    - CL-07
+    - CL-09
+    - CL-10
+    - BR-05
+    - PB-02
+    - PB-04
+    - EC-04
+    - EI-05
+    - EI-06
+    - DT-01
+    - DT-02
+    - DT-05
+    - SA-01
+    - FN-01
+    - RE-02
+    - RG-01
+    - RG-02
+    - RG-03
+    - RG-04
+    - RG-05
+    - RG-07
+    - RG-08
+    - DS-01
+    - DS-02
+    - DS-03
+    - DS-04
+    - DS-05
+    description: Principal outstanding as at as_on_date.
+  - name: interest_income
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - Interest Amt
+    - Interest Booked
+    - Interest Income
+    - Income Booked
+    procedure_refs:
+    - CR-05
+    - RR-08
+    - II-01
+    - II-03
+    - II-05
+    - II-06
+    - II-07
+    - II-10
+    - II-12
+    - NP-06
+    - CT-05
+    - EI-06
+    - DT-06
+    - SA-01
+    description: Interest income recognised for the period.
+  - name: closure_date
+    data_type: Date
+    physical_type: DATE
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - Closed Date
+    - Closure Dt
+    - Foreclosure Date
+    procedure_refs:
+    - CR-04
+    - CR-11
+    - DL-07
+    - DL-09
+    - II-03
+    - II-04
+    - NP-10
+    - CL-05
+    - CL-06
+    - BR-07
+    - CT-04
+    - PB-02
+    - EI-02
+    - EI-03
+    description: Date loan was closed.
+  - name: sale_date
+    data_type: Date
+    physical_type: DATE
+    required: N
+    scope: Advanced
+    pii: false
+    aliases:
+    - Sale Date
+    - Auction Date
+    procedure_refs:
+    - RE-02
+    description: Date the repossessed asset was sold.
+  - name: valuation_amount
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: N
+    scope: Advanced
+    pii: false
+    aliases:
+    - Valuation
+    - Valuer Value
+    - Market Value
+    procedure_refs:
+    - RE-02
+    description: Valuation of the repossessed asset.
+- name: Bank Statement
+  slug: bank_statement
+  purpose: Bank statement of disbursement and collection accounts
+  name_variants:
+  - Bank Book
+  - Bank Ledger
+  columns:
+  - name: bank_account_no
+    data_type: Text
+    physical_type: VARCHAR
+    required: Key
+    scope: Both
+    pii: true
+    aliases:
+    - Bank A/c
+    - Account Number
+    - Beneficiary A/c
+    procedure_refs:
+    - RR-10
+    - BR-01
+    - BR-02
+    - FN-01
+    - FN-03
+    - FN-04
+    - FN-05
+    - IP-05
+    description: Bank account number of customer or beneficiary.
+  - name: txn_date
+    data_type: Date
+    physical_type: DATE
+    required: Key
+    scope: Basic
+    pii: false
+    aliases:
+    - Transaction Date
+    - Txn Date
+    - Tran Date
+    procedure_refs:
+    - RR-09
+    - RR-11
+    description: Transaction date in bank statement.
+  - name: utr_no
+    data_type: Text
+    physical_type: VARCHAR
+    required: Key
+    scope: Both
+    pii: false
+    aliases:
+    - UTR
+    - Ref No
+    - Transaction Ref
+    - Cheque No
+    - RRN
+    procedure_refs:
+    - RR-09
+    - CL-02
+    - FN-05
+    description: Bank reference (UTR / cheque / transaction) number.
+  - name: debit_amount
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: Y
+    scope: Both
+    pii: false
+    aliases:
+    - Debit
+    - Withdrawal
+    - Dr Amount
+    procedure_refs:
+    - RR-09
+    - DT-03
+    description: Debit amount in bank statement.
+  - name: credit_amount
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: Y
+    scope: Both
+    pii: false
+    aliases:
+    - Credit
+    - Deposit
+    - Cr Amount
+    - Bank Credit
+    procedure_refs:
+    - RR-11
+    - SA-04
+    description: Credit amount in bank statement.
+  - name: narration
+    data_type: Text
+    physical_type: VARCHAR
+    required: Y
+    scope: Basic
+    pii: false
+    aliases:
+    - Description
+    - Particulars
+    - Remarks
+    procedure_refs:
+    - RR-09
+    description: Narration / description of the entry.
+  - name: value_date
+    data_type: Date
+    physical_type: DATE
+    required: N
+    scope: Basic
+    pii: false
+    aliases:
+    - Value Dt
+    - Effective Date
+    procedure_refs:
+    - CT-08
+    description: Value date of transaction.
+  - name: lan
+    data_type: Text
+    physical_type: VARCHAR
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - Loan Account No
+    - Loan No
+    - Account No
+    - Agreement No
+    - Contract No
+    - Loan ID
+    - LAN
+    procedure_refs:
+    - DC-01
+    - DC-02
+    - DC-03
+    - DC-05
+    - DC-06
+    - DC-10
+    - DC-11
+    - CR-01
+    - CR-02
+    - CR-03
+    - CR-04
+    - CR-05
+    - CR-06
+    - CR-07
+    - CR-08
+    - CR-09
+    - CR-10
+    - CR-11
+    - DL-08
+    - AC-02
+    - AC-03
+    - RR-09
+    - RR-10
+    - CL-01
+    - CL-02
+    - BR-10
+    - PB-01
+    - PB-02
+    - PB-03
+    - EC-01
+    - EC-02
+    - EC-03
+    - EC-04
+    - EC-05
+    - EC-06
+    - EC-10
+    - EI-01
+    - EI-02
+    - EI-03
+    - EI-04
+    - EI-05
+    - EI-06
+    - EI-07
+    - DT-01
+    - DT-03
+    - DT-04
+    - DT-05
+    - DT-06
+    - SA-03
+    - FN-03
+    - FN-04
+    - FN-05
+    - IP-01
+    - IP-03
+    - RE-01
+    - RE-02
+    - RE-03
+    - RE-04
+    - RE-05
+    - RG-03
+    - RG-08
+    - DS-01
+    - DS-03
+    - DS-05
+    description: Unique loan account number. Primary key linking all reports.
+- name: GL/TB
+  slug: gl_tb
+  purpose: Trial balance and GL ledger
+  name_variants:
+  - Trial Balance
+  - GL Report
+  - Ledger
+  columns:
+  - name: gl_code
+    data_type: Code
+    physical_type: VARCHAR
+    required: Key
+    scope: Basic
+    pii: false
+    aliases:
+    - GL
+    - GL Account
+    - Account Code
+    procedure_refs:
+    - DC-08
+    - II-12
+    description: General ledger account code.
+  - name: as_on_date
+    data_type: Date
+    physical_type: DATE
+    required: Key
+    scope: Both
+    pii: false
+    aliases:
+    - Report Date
+    - As On Date
+    - Month End
+    - Period End
+    procedure_refs:
+    - DC-09
+    - DL-06
+    - PB-01
+    - PB-02
+    - EC-02
+    - EC-06
+    - EC-10
+    - SA-01
+    - SA-03
+    - RE-01
+    - RG-02
+    - DS-01
+    - DS-02
+    description: Reporting date of the snapshot.
+  - name: gl_description
+    data_type: Text
+    physical_type: VARCHAR
+    required: Y
+    scope: Basic
+    pii: false
+    aliases:
+    - GL Name
+    - Account Name
+    procedure_refs:
+    - RR-05
+    description: GL account name.
+  - name: gl_balance
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: Y
+    scope: Both
+    pii: false
+    aliases:
+    - TB Balance
+    - GL Closing Balance
+    - Ledger Balance
+    procedure_refs:
+    - AC-08
+    - RR-08
+    - II-11
+    - EI-02
+    - EI-07
+    - SA-02
+    description: GL closing balance (Dr +ve, Cr -ve).
+  - name: product_code
+    data_type: Code
+    physical_type: VARCHAR
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - Product
+    - Product Type
+    - Scheme Type
+    procedure_refs:
+    - DC-02
+    - DC-08
+    - CR-08
+    - AC-06
+    - AC-07
+    - II-10
+    - II-12
+    - PB-01
+    - PB-04
+    - PB-06
+    - EC-01
+    - EC-02
+    - EC-08
+    - SA-01
+    - RE-04
+    - RG-05
+    - RG-06
+    - DS-04
+    description: Product code (e.g. TWL, PL, MSME).
+  - name: debit_total
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: N
+    scope: Basic
+    pii: false
+    aliases:
+    - Period Debits
+    - Total Debit
+    procedure_refs:
+    - RR-05
+    description: Total debits in the period.
+  - name: credit_total
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: N
+    scope: Basic
+    pii: false
+    aliases:
+    - Period Credits
+    - Total Credit
+    procedure_refs:
+    - RR-05
+    description: Total credits in the period.
+  - name: dealer_payable_amount
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - Dealer Payout
+    - Dealer Payable
+    procedure_refs:
+    - RR-12
+    - EI-07
+    description: Amount payable to dealer.
+  - name: gst_amount
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: N
+    scope: Basic
+    pii: false
+    aliases:
+    - GST
+    procedure_refs:
+    - RR-12
+    description: GST collected / payable.
+  - name: suspense_amount
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: N
+    scope: Basic
+    pii: false
+    aliases:
+    - Suspense
+    - Unapplied Receipts
+    procedure_refs:
+    - RR-11
+    description: Unapplied receipts held in suspense.
+- name: GL Journals / Transaction Log
+  slug: gl_journals_transaction_log
+  purpose: Journal and transaction posting log
+  name_variants:
+  - Journal Register
+  - Voucher Register
+  - Day Book
+  columns:
+  - name: voucher_no
+    data_type: Text
+    physical_type: VARCHAR
+    required: Key
+    scope: Basic
+    pii: false
+    aliases:
+    - Voucher No
+    - JV No
+    - Entry No
+    - Document No
+    procedure_refs:
+    - CT-08
+    description: Journal / voucher number.
+  - name: entry_date
+    data_type: Date
+    physical_type: DATE
+    required: Y
+    scope: Both
+    pii: false
+    aliases:
+    - Posting Date
+    - Entry Dt
+    - Created Date
+    procedure_refs:
+    - BR-09
+    - CT-08
+    - IP-04
+    description: Date and time the entry was posted in the system.
+  - name: value_date
+    data_type: Date
+    physical_type: DATE
+    required: Y
+    scope: Basic
+    pii: false
+    aliases:
+    - Value Dt
+    - Effective Date
+    procedure_refs:
+    - CT-08
+    description: Value date of transaction.
+  - name: transaction_type
+    data_type: Code
+    physical_type: VARCHAR
+    required: Y
+    scope: Both
+    pii: false
+    aliases:
+    - Txn Type
+    - Entry Type
+    - Voucher Type
+    procedure_refs:
+    - BR-09
+    - CT-08
+    - IP-04
+    description: Type of transaction / journal.
+  - name: transaction_amount
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: Y
+    scope: Both
+    pii: false
+    aliases:
+    - Amount
+    - Txn Amount
+    procedure_refs:
+    - BR-09
+    - CT-08
+    - IP-04
+    description: Amount of the transaction / journal.
+  - name: maker_id
+    data_type: Text
+    physical_type: VARCHAR
+    required: Y
+    scope: Both
+    pii: false
+    aliases:
+    - User
+    - Created By
+    - Maker
+    - Posted By
+    - Changed By
+    - Modified By
+    procedure_refs:
+    - DC-11
+    - BR-09
+    - CT-08
+    - IP-01
+    - IP-03
+    - IP-04
+    description: User who created / changed the entry (maker).
+  - name: gl_code
+    data_type: Code
+    physical_type: VARCHAR
+    required: Y
+    scope: Basic
+    pii: false
+    aliases:
+    - GL
+    - GL Account
+    - Account Code
+    procedure_refs:
+    - DC-08
+    - II-12
+    description: General ledger account code.
+  - name: lan
+    data_type: Text
+    physical_type: VARCHAR
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - Loan Account No
+    - Loan No
+    - Account No
+    - Agreement No
+    - Contract No
+    - Loan ID
+    - LAN
+    procedure_refs:
+    - DC-01
+    - DC-02
+    - DC-03
+    - DC-05
+    - DC-06
+    - DC-10
+    - DC-11
+    - CR-01
+    - CR-02
+    - CR-03
+    - CR-04
+    - CR-05
+    - CR-06
+    - CR-07
+    - CR-08
+    - CR-09
+    - CR-10
+    - CR-11
+    - DL-08
+    - AC-02
+    - AC-03
+    - RR-09
+    - RR-10
+    - CL-01
+    - CL-02
+    - BR-10
+    - PB-01
+    - PB-02
+    - PB-03
+    - EC-01
+    - EC-02
+    - EC-03
+    - EC-04
+    - EC-05
+    - EC-06
+    - EC-10
+    - EI-01
+    - EI-02
+    - EI-03
+    - EI-04
+    - EI-05
+    - EI-06
+    - EI-07
+    - DT-01
+    - DT-03
+    - DT-04
+    - DT-05
+    - DT-06
+    - SA-03
+    - FN-03
+    - FN-04
+    - FN-05
+    - IP-01
+    - IP-03
+    - RE-01
+    - RE-02
+    - RE-03
+    - RE-04
+    - RE-05
+    - RG-03
+    - RG-08
+    - DS-01
+    - DS-03
+    - DS-05
+    description: Unique loan account number. Primary key linking all reports.
+  - name: checker_id
+    data_type: Text
+    physical_type: VARCHAR
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - Checker
+    - Approved By
+    - Authorised By
+    - Authoriser
+    procedure_refs:
+    - BR-09
+    - IP-03
+    description: User who approved the entry (checker).
+  - name: narration
+    data_type: Text
+    physical_type: VARCHAR
+    required: N
+    scope: Basic
+    pii: false
+    aliases:
+    - Description
+    - Particulars
+    - Remarks
+    procedure_refs:
+    - RR-09
+    description: Narration / description of the entry.
+- name: Audit Trail / Change Log
+  slug: audit_trail_change_log
+  purpose: System log of changes to loan fields
+  name_variants:
+  - Audit Log
+  - Master Change Report
+  - Amendment Log
+  columns:
+  - name: lan
+    data_type: Text
+    physical_type: VARCHAR
+    required: Key
+    scope: Both
+    pii: false
+    aliases:
+    - Loan Account No
+    - Loan No
+    - Account No
+    - Agreement No
+    - Contract No
+    - Loan ID
+    - LAN
+    procedure_refs:
+    - DC-01
+    - DC-02
+    - DC-03
+    - DC-05
+    - DC-06
+    - DC-10
+    - DC-11
+    - CR-01
+    - CR-02
+    - CR-03
+    - CR-04
+    - CR-05
+    - CR-06
+    - CR-07
+    - CR-08
+    - CR-09
+    - CR-10
+    - CR-11
+    - DL-08
+    - AC-02
+    - AC-03
+    - RR-09
+    - RR-10
+    - CL-01
+    - CL-02
+    - BR-10
+    - PB-01
+    - PB-02
+    - PB-03
+    - EC-01
+    - EC-02
+    - EC-03
+    - EC-04
+    - EC-05
+    - EC-06
+    - EC-10
+    - EI-01
+    - EI-02
+    - EI-03
+    - EI-04
+    - EI-05
+    - EI-06
+    - EI-07
+    - DT-01
+    - DT-03
+    - DT-04
+    - DT-05
+    - DT-06
+    - SA-03
+    - FN-03
+    - FN-04
+    - FN-05
+    - IP-01
+    - IP-03
+    - RE-01
+    - RE-02
+    - RE-03
+    - RE-04
+    - RE-05
+    - RG-03
+    - RG-08
+    - DS-01
+    - DS-03
+    - DS-05
+    description: Unique loan account number. Primary key linking all reports.
+  - name: field_changed
+    data_type: Text
+    physical_type: VARCHAR
+    required: Key
+    scope: Basic
+    pii: false
+    aliases:
+    - Field Name
+    - Attribute
+    procedure_refs:
+    - DC-11
+    - CL-08
+    description: Name of the field changed.
+  - name: change_date
+    data_type: Date
+    physical_type: DATE
+    required: Key
+    scope: Basic
+    pii: false
+    aliases:
+    - Change Dt
+    - Modified Date
+    procedure_refs:
+    - DC-11
+    description: Date of change.
+  - name: old_value
+    data_type: Text
+    physical_type: VARCHAR
+    required: Y
+    scope: Basic
+    pii: false
+    aliases:
+    - Old Value
+    - Previous Value
+    procedure_refs:
+    - DC-11
+    - CL-08
+    description: Value before change.
+  - name: new_value
+    data_type: Text
+    physical_type: VARCHAR
+    required: Y
+    scope: Basic
+    pii: false
+    aliases:
+    - New Value
+    - Revised Value
+    procedure_refs:
+    - DC-11
+    - CL-08
+    description: Value after change.
+  - name: maker_id
+    data_type: Text
+    physical_type: VARCHAR
+    required: Y
+    scope: Both
+    pii: false
+    aliases:
+    - User
+    - Created By
+    - Maker
+    - Posted By
+    - Changed By
+    - Modified By
+    procedure_refs:
+    - DC-11
+    - BR-09
+    - CT-08
+    - IP-01
+    - IP-03
+    - IP-04
+    description: User who created / changed the entry (maker).
+  - name: checker_id
+    data_type: Text
+    physical_type: VARCHAR
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - Checker
+    - Approved By
+    - Authorised By
+    - Authoriser
+    procedure_refs:
+    - BR-09
+    - IP-03
+    description: User who approved the entry (checker).
+- name: Product Master / Rate Grid
+  slug: product_master_rate_grid
+  purpose: Policy limits by product
+  name_variants:
+  - Product Setup
+  - Rate Card
+  - Policy Matrix
+  columns:
+  - name: product_code
+    data_type: Code
+    physical_type: VARCHAR
+    required: Key
+    scope: Both
+    pii: false
+    aliases:
+    - Product
+    - Product Type
+    - Scheme Type
+    procedure_refs:
+    - DC-02
+    - DC-08
+    - CR-08
+    - AC-06
+    - AC-07
+    - II-10
+    - II-12
+    - PB-01
+    - PB-04
+    - PB-06
+    - EC-01
+    - EC-02
+    - EC-08
+    - SA-01
+    - RE-04
+    - RG-05
+    - RG-06
+    - DS-04
+    description: Product code (e.g. TWL, PL, MSME).
+  - name: min_roi_pct
+    data_type: Rate
+    physical_type: DECIMAL(9,4)
+    required: Y
+    scope: Basic
+    pii: false
+    aliases:
+    - Min Rate
+    procedure_refs:
+    - AC-06
+    description: Minimum ROI in rate grid.
+  - name: max_roi_pct
+    data_type: Rate
+    physical_type: DECIMAL(9,4)
+    required: Y
+    scope: Basic
+    pii: false
+    aliases:
+    - Max Rate
+    - Rate Cap
+    procedure_refs:
+    - AC-06
+    description: Maximum ROI in rate grid.
+  - name: min_tenure_months
+    data_type: Integer
+    physical_type: INTEGER
+    required: Y
+    scope: Basic
+    pii: false
+    aliases:
+    - Min Tenure
+    procedure_refs:
+    - AC-07
+    description: Minimum tenure allowed for product.
+  - name: max_tenure_months
+    data_type: Integer
+    physical_type: INTEGER
+    required: Y
+    scope: Basic
+    pii: false
+    aliases:
+    - Max Tenure
+    procedure_refs:
+    - AC-07
+    description: Maximum tenure allowed for product.
+  - name: max_ltv_pct
+    data_type: Rate
+    physical_type: DECIMAL(9,4)
+    required: Y
+    scope: Basic
+    pii: false
+    aliases:
+    - LTV Cap
+    - Max LTV
+    procedure_refs:
+    - AC-04
+    description: Maximum LTV allowed for product (%).
+  - name: processing_fee_pct
+    data_type: Rate
+    physical_type: DECIMAL(9,4)
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - PF %
+    - Fee Rate
+    procedure_refs:
+    - AC-08
+    - SA-02
+    description: Policy processing fee (%).
+  - name: scheme_code
+    data_type: Code
+    physical_type: VARCHAR
+    required: N
+    scope: Basic
+    pii: false
+    aliases:
+    - Scheme
+    - Scheme Name
+    procedure_refs:
+    - DC-08
+    description: Scheme code within the product.
+  - name: product_launch_date
+    data_type: Date
+    physical_type: DATE
+    required: N
+    scope: Basic
+    pii: false
+    aliases:
+    - Launch Date
+    - Product Start Date
+    procedure_refs:
+    - DL-06
+    description: Date the product was launched.
+  - name: min_age_years
+    data_type: Integer
+    physical_type: INTEGER
+    required: N
+    scope: Basic
+    pii: false
+    aliases:
+    - Min Age
+    procedure_refs:
+    - DL-12
+    description: Minimum borrower age at sanction.
+  - name: max_age_at_maturity_years
+    data_type: Integer
+    physical_type: INTEGER
+    required: N
+    scope: Basic
+    pii: false
+    aliases:
+    - Max Age
+    - Exit Age
+    procedure_refs:
+    - DL-12
+    description: Maximum borrower age at maturity.
+  - name: bureau_cutoff_score
+    data_type: Integer
+    physical_type: INTEGER
+    required: N
+    scope: Basic
+    pii: false
+    aliases:
+    - Score Cut-off
+    - Min CIBIL
+    procedure_refs:
+    - BR-08
+    description: Minimum bureau score in credit policy.
+  - name: max_foir_pct
+    data_type: Rate
+    physical_type: DECIMAL(9,4)
+    required: N
+    scope: Basic
+    pii: false
+    aliases:
+    - FOIR Cap
+    - Max FOIR
+    procedure_refs:
+    - BR-08
+    description: Maximum FOIR in credit policy (%).
+  - name: max_first_emi_gap_days
+    data_type: Integer
+    physical_type: INTEGER
+    required: N
+    scope: Basic
+    pii: false
+    aliases:
+    - Broken Period Limit
+    - First EMI Gap
+    procedure_refs:
+    - DL-03
+    description: Maximum days from disbursement to first EMI in policy.
+- name: Authority Matrix
+  slug: authority_matrix
+  purpose: Sanction authority limits
+  name_variants:
+  - Delegation of Powers
+  - Sanction Matrix
+  columns:
+  - name: approval_level
+    data_type: Code
+    physical_type: VARCHAR
+    required: Key
+    scope: Basic
+    pii: false
+    aliases:
+    - Authority Level
+    - Approval Tier
+    - Sanction Level
+    procedure_refs:
+    - AC-10
+    description: Approval level / authority tier of sanction.
+  - name: max_sanction_amount
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: Y
+    scope: Both
+    pii: false
+    aliases:
+    - Authority Limit
+    - Delegation Limit
+    procedure_refs:
+    - AC-11
+    - IP-02
+    description: Maximum sanction limit of the approval level.
+  - name: product_code
+    data_type: Code
+    physical_type: VARCHAR
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - Product
+    - Product Type
+    - Scheme Type
+    procedure_refs:
+    - DC-02
+    - DC-08
+    - CR-08
+    - AC-06
+    - AC-07
+    - II-10
+    - II-12
+    - PB-01
+    - PB-04
+    - PB-06
+    - EC-01
+    - EC-02
+    - EC-08
+    - SA-01
+    - RE-04
+    - RG-05
+    - RG-06
+    - DS-04
+    description: Product code (e.g. TWL, PL, MSME).
+- name: Rate Reset Log
+  slug: rate_reset_log
+  purpose: Floating rate resets
+  name_variants:
+  - Rate Change Log
+  - Repricing Report
+  columns:
+  - name: lan
+    data_type: Text
+    physical_type: VARCHAR
+    required: Key
+    scope: Both
+    pii: false
+    aliases:
+    - Loan Account No
+    - Loan No
+    - Account No
+    - Agreement No
+    - Contract No
+    - Loan ID
+    - LAN
+    procedure_refs:
+    - DC-01
+    - DC-02
+    - DC-03
+    - DC-05
+    - DC-06
+    - DC-10
+    - DC-11
+    - CR-01
+    - CR-02
+    - CR-03
+    - CR-04
+    - CR-05
+    - CR-06
+    - CR-07
+    - CR-08
+    - CR-09
+    - CR-10
+    - CR-11
+    - DL-08
+    - AC-02
+    - AC-03
+    - RR-09
+    - RR-10
+    - CL-01
+    - CL-02
+    - BR-10
+    - PB-01
+    - PB-02
+    - PB-03
+    - EC-01
+    - EC-02
+    - EC-03
+    - EC-04
+    - EC-05
+    - EC-06
+    - EC-10
+    - EI-01
+    - EI-02
+    - EI-03
+    - EI-04
+    - EI-05
+    - EI-06
+    - EI-07
+    - DT-01
+    - DT-03
+    - DT-04
+    - DT-05
+    - DT-06
+    - SA-03
+    - FN-03
+    - FN-04
+    - FN-05
+    - IP-01
+    - IP-03
+    - RE-01
+    - RE-02
+    - RE-03
+    - RE-04
+    - RE-05
+    - RG-03
+    - RG-08
+    - DS-01
+    - DS-03
+    - DS-05
+    description: Unique loan account number. Primary key linking all reports.
+  - name: reset_date
+    data_type: Date
+    physical_type: DATE
+    required: Key
+    scope: Both
+    pii: false
+    aliases:
+    - Reset Dt
+    - Rate Change Date
+    procedure_refs:
+    - AC-12
+    - EI-04
+    description: Date of rate reset.
+  - name: benchmark_pct
+    data_type: Rate
+    physical_type: DECIMAL(9,4)
+    required: Y
+    scope: Basic
+    pii: false
+    aliases:
+    - Benchmark
+    - EBLR
+    - Base Rate
+    procedure_refs:
+    - AC-12
+    description: Benchmark rate applied at reset (e.g. EBLR, MCLR).
+  - name: spread_pct
+    data_type: Rate
+    physical_type: DECIMAL(9,4)
+    required: Y
+    scope: Basic
+    pii: false
+    aliases:
+    - Spread
+    - Margin
+    procedure_refs:
+    - AC-12
+    description: Spread over benchmark.
+  - name: roi_before_pct
+    data_type: Rate
+    physical_type: DECIMAL(9,4)
+    required: Y
+    scope: Basic
+    pii: false
+    aliases:
+    - Old ROI
+    procedure_refs:
+    - AC-12
+    description: ROI before reset.
+  - name: roi_after_pct
+    data_type: Rate
+    physical_type: DECIMAL(9,4)
+    required: Y
+    scope: Both
+    pii: false
+    aliases:
+    - New ROI
+    procedure_refs:
+    - AC-12
+    - EI-04
+    description: ROI after reset.
+- name: KFS
+  slug: kfs
+  purpose: Key Fact Statement data
+  name_variants:
+  - Key Fact Statement
+  - KFS Register
+  columns:
+  - name: lan
+    data_type: Text
+    physical_type: VARCHAR
+    required: Key
+    scope: Both
+    pii: false
+    aliases:
+    - Loan Account No
+    - Loan No
+    - Account No
+    - Agreement No
+    - Contract No
+    - Loan ID
+    - LAN
+    procedure_refs:
+    - DC-01
+    - DC-02
+    - DC-03
+    - DC-05
+    - DC-06
+    - DC-10
+    - DC-11
+    - CR-01
+    - CR-02
+    - CR-03
+    - CR-04
+    - CR-05
+    - CR-06
+    - CR-07
+    - CR-08
+    - CR-09
+    - CR-10
+    - CR-11
+    - DL-08
+    - AC-02
+    - AC-03
+    - RR-09
+    - RR-10
+    - CL-01
+    - CL-02
+    - BR-10
+    - PB-01
+    - PB-02
+    - PB-03
+    - EC-01
+    - EC-02
+    - EC-03
+    - EC-04
+    - EC-05
+    - EC-06
+    - EC-10
+    - EI-01
+    - EI-02
+    - EI-03
+    - EI-04
+    - EI-05
+    - EI-06
+    - EI-07
+    - DT-01
+    - DT-03
+    - DT-04
+    - DT-05
+    - DT-06
+    - SA-03
+    - FN-03
+    - FN-04
+    - FN-05
+    - IP-01
+    - IP-03
+    - RE-01
+    - RE-02
+    - RE-03
+    - RE-04
+    - RE-05
+    - RG-03
+    - RG-08
+    - DS-01
+    - DS-03
+    - DS-05
+    description: Unique loan account number. Primary key linking all reports.
+  - name: kfs_apr_pct
+    data_type: Rate
+    physical_type: DECIMAL(9,4)
+    required: Y
+    scope: Basic
+    pii: false
+    aliases:
+    - APR
+    - KFS APR
+    procedure_refs:
+    - AC-13
+    description: APR disclosed in Key Fact Statement.
+  - name: processing_fee
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - Proc Fee
+    - PF
+    - Processing Charges
+    procedure_refs:
+    - AC-01
+    - AC-08
+    - AC-13
+    - EI-01
+    - EI-02
+    description: Processing fee collected at disbursement.
+  - name: insurance_amount
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: N
+    scope: Basic
+    pii: false
+    aliases:
+    - Insurance
+    - Insurance Premium
+    - Premium Collected
+    - Premium
+    procedure_refs:
+    - AC-01
+    - RR-12
+    description: Insurance premium collected at disbursement.
+  - name: other_charges
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: N
+    scope: Basic
+    pii: false
+    aliases:
+    - Documentation Charges
+    - Charges
+    - Other Fees
+    procedure_refs:
+    - AC-01
+    - AC-13
+    description: Other charges deducted at disbursement (documentation, stamp duty).
+  - name: kfs_date
+    data_type: Date
+    physical_type: DATE
+    required: N
+    scope: Basic
+    pii: false
+    aliases:
+    - KFS Issue Date
+    procedure_refs:
+    - AC-13
+    description: Date KFS was issued to the borrower.
+- name: Penny-check Report
+  slug: penny_check_report
+  purpose: Bank account verification
+  name_variants:
+  - Penny Drop Report
+  - Account Validation
+  columns:
+  - name: lan
+    data_type: Text
+    physical_type: VARCHAR
+    required: Key
+    scope: Both
+    pii: false
+    aliases:
+    - Loan Account No
+    - Loan No
+    - Account No
+    - Agreement No
+    - Contract No
+    - Loan ID
+    - LAN
+    procedure_refs:
+    - DC-01
+    - DC-02
+    - DC-03
+    - DC-05
+    - DC-06
+    - DC-10
+    - DC-11
+    - CR-01
+    - CR-02
+    - CR-03
+    - CR-04
+    - CR-05
+    - CR-06
+    - CR-07
+    - CR-08
+    - CR-09
+    - CR-10
+    - CR-11
+    - DL-08
+    - AC-02
+    - AC-03
+    - RR-09
+    - RR-10
+    - CL-01
+    - CL-02
+    - BR-10
+    - PB-01
+    - PB-02
+    - PB-03
+    - EC-01
+    - EC-02
+    - EC-03
+    - EC-04
+    - EC-05
+    - EC-06
+    - EC-10
+    - EI-01
+    - EI-02
+    - EI-03
+    - EI-04
+    - EI-05
+    - EI-06
+    - EI-07
+    - DT-01
+    - DT-03
+    - DT-04
+    - DT-05
+    - DT-06
+    - SA-03
+    - FN-03
+    - FN-04
+    - FN-05
+    - IP-01
+    - IP-03
+    - RE-01
+    - RE-02
+    - RE-03
+    - RE-04
+    - RE-05
+    - RG-03
+    - RG-08
+    - DS-01
+    - DS-03
+    - DS-05
+    description: Unique loan account number. Primary key linking all reports.
+  - name: bank_account_no
+    data_type: Text
+    physical_type: VARCHAR
+    required: Y
+    scope: Both
+    pii: true
+    aliases:
+    - Bank A/c
+    - Account Number
+    - Beneficiary A/c
+    procedure_refs:
+    - RR-10
+    - BR-01
+    - BR-02
+    - FN-01
+    - FN-03
+    - FN-04
+    - FN-05
+    - IP-05
+    description: Bank account number of customer or beneficiary.
+  - name: penny_drop_status
+    data_type: Code
+    physical_type: VARCHAR
+    required: Y
+    scope: Basic
+    pii: false
+    aliases:
+    - Penny Check Status
+    - Verification Status
+    procedure_refs:
+    - RR-10
+    description: Result of bank account verification (Success, Failed).
+  - name: verification_date
+    data_type: Date
+    physical_type: DATE
+    required: N
+    scope: Basic
+    pii: false
+    aliases:
+    - Penny Check Date
+    procedure_refs:
+    - RR-10
+    description: Date of penny-drop verification.
+  - name: beneficiary_name
+    data_type: Text
+    physical_type: VARCHAR
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - Payee Name
+    - Beneficiary
+    procedure_refs:
+    - BR-01
+    - FN-03
+    - FN-04
+    - IP-05
+    description: Name of beneficiary account holder.
+- name: Assignment Register
+  slug: assignment_register
+  purpose: Assigned / securitised / co-lent loans
+  name_variants:
+  - Securitisation Register
+  - DA Register
+  - Co-lending Report
+  columns:
+  - name: lan
+    data_type: Text
+    physical_type: VARCHAR
+    required: Key
+    scope: Both
+    pii: false
+    aliases:
+    - Loan Account No
+    - Loan No
+    - Account No
+    - Agreement No
+    - Contract No
+    - Loan ID
+    - LAN
+    procedure_refs:
+    - DC-01
+    - DC-02
+    - DC-03
+    - DC-05
+    - DC-06
+    - DC-10
+    - DC-11
+    - CR-01
+    - CR-02
+    - CR-03
+    - CR-04
+    - CR-05
+    - CR-06
+    - CR-07
+    - CR-08
+    - CR-09
+    - CR-10
+    - CR-11
+    - DL-08
+    - AC-02
+    - AC-03
+    - RR-09
+    - RR-10
+    - CL-01
+    - CL-02
+    - BR-10
+    - PB-01
+    - PB-02
+    - PB-03
+    - EC-01
+    - EC-02
+    - EC-03
+    - EC-04
+    - EC-05
+    - EC-06
+    - EC-10
+    - EI-01
+    - EI-02
+    - EI-03
+    - EI-04
+    - EI-05
+    - EI-06
+    - EI-07
+    - DT-01
+    - DT-03
+    - DT-04
+    - DT-05
+    - DT-06
+    - SA-03
+    - FN-03
+    - FN-04
+    - FN-05
+    - IP-01
+    - IP-03
+    - RE-01
+    - RE-02
+    - RE-03
+    - RE-04
+    - RE-05
+    - RG-03
+    - RG-08
+    - DS-01
+    - DS-03
+    - DS-05
+    description: Unique loan account number. Primary key linking all reports.
+  - name: assignment_date
+    data_type: Date
+    physical_type: DATE
+    required: Key
+    scope: Both
+    pii: false
+    aliases:
+    - Transfer Date
+    procedure_refs:
+    - CR-10
+    - DT-04
+    - DT-05
+    description: Date of assignment / transfer.
+  - name: assignment_type
+    data_type: Code
+    physical_type: VARCHAR
+    required: Y
+    scope: Both
+    pii: false
+    aliases:
+    - Transfer Type
+    - Deal Type
+    procedure_refs:
+    - CR-10
+    - DT-01
+    description: Assignment, securitisation or co-lending.
+  - name: retained_pct
+    data_type: Rate
+    physical_type: DECIMAL(9,4)
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - MRR
+    - Retained Share
+    procedure_refs:
+    - CR-10
+    - DT-01
+    - DT-04
+    description: Share retained on book (%).
+  - name: outstanding_principal
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - Outstanding
+    - POS
+    - Principal Outstanding
+    - Closing Principal
+    - Principal Balance
+    procedure_refs:
+    - DC-01
+    - DC-07
+    - CR-01
+    - CR-04
+    - CR-05
+    - CR-07
+    - CR-09
+    - CR-10
+    - CR-11
+    - AC-09
+    - RR-01
+    - RR-03
+    - RR-04
+    - RR-05
+    - RR-07
+    - II-04
+    - II-06
+    - II-07
+    - NP-11
+    - CL-07
+    - CL-09
+    - CL-10
+    - BR-05
+    - PB-02
+    - PB-04
+    - EC-04
+    - EI-05
+    - EI-06
+    - DT-01
+    - DT-02
+    - DT-05
+    - SA-01
+    - FN-01
+    - RE-02
+    - RG-01
+    - RG-02
+    - RG-03
+    - RG-04
+    - RG-05
+    - RG-07
+    - RG-08
+    - DS-01
+    - DS-02
+    - DS-03
+    - DS-04
+    - DS-05
+    description: Principal outstanding as at as_on_date.
+  - name: pool_id
+    data_type: Text
+    physical_type: VARCHAR
+    required: N
+    scope: Advanced
+    pii: false
+    aliases:
+    - Pool ID
+    - Deal ID
+    - Transaction ID
+    procedure_refs:
+    - DT-01
+    - DT-02
+    - DT-03
+    description: Assignment / securitisation pool ID.
+  - name: credit_enhancement_amount
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: N
+    scope: Advanced
+    pii: false
+    aliases:
+    - Credit Enhancement
+    - Cash Collateral
+    - FLDG
+    procedure_refs:
+    - DT-01
+    description: Cash collateral / first-loss support provided.
+  - name: investor_yield_pct
+    data_type: Rate
+    physical_type: DECIMAL(9,4)
+    required: N
+    scope: Advanced
+    pii: false
+    aliases:
+    - Investor Yield
+    - Assignee Yield
+    - PTC Yield
+    procedure_refs:
+    - DT-02
+    description: Yield payable to investor / assignee.
+  - name: servicing_fee_pct
+    data_type: Rate
+    physical_type: DECIMAL(9,4)
+    required: N
+    scope: Advanced
+    pii: false
+    aliases:
+    - Servicing Fee
+    - Servicer Fee
+    procedure_refs:
+    - DT-02
+    description: Servicing fee retained.
+  - name: investor_share_pct
+    data_type: Rate
+    physical_type: DECIMAL(9,4)
+    required: N
+    scope: Advanced
+    pii: false
+    aliases:
+    - Investor Share
+    - Assignee Share
+    procedure_refs:
+    - DT-03
+    description: Investor share of pool collections.
+  - name: partner_share_pct
+    data_type: Rate
+    physical_type: DECIMAL(9,4)
+    required: N
+    scope: Advanced
+    pii: false
+    aliases:
+    - Partner Share
+    - Co-lender Share
+    - Bank Share
+    procedure_refs:
+    - DT-06
+    description: Co-lending partner share.
+  - name: eis_receivable_amount
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: N
+    scope: Advanced
+    pii: false
+    aliases:
+    - EIS Receivable
+    - Excess Interest Spread
+    - Interest Strip
+    procedure_refs:
+    - DT-02
+    description: Excess interest spread receivable.
+  - name: sr_value_amount
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: N
+    scope: Advanced
+    pii: false
+    aliases:
+    - SR Value
+    - Security Receipts
+    procedure_refs:
+    - DT-05
+    description: Value of security receipts held.
+  - name: remittance_date
+    data_type: Date
+    physical_type: DATE
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - Remittance Dt
+    - Remitted On
+    procedure_refs:
+    - RR-12
+    - DT-03
+    description: Date amount was remitted to third party.
+  - name: customer_id
+    data_type: Text
+    physical_type: VARCHAR
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - Cust ID
+    - CIF
+    - UCIC
+    - Customer No
+    - Borrower ID
+    procedure_refs:
+    - DC-02
+    - DC-04
+    - CR-08
+    - NP-05
+    - NP-10
+    - CL-03
+    - BR-05
+    - EC-05
+    - DT-05
+    - FN-01
+    - FN-02
+    - IP-05
+    - RG-01
+    - RG-04
+    - RG-07
+    - DS-04
+    description: Unique customer / borrower ID.
+  - name: sale_proceeds_amount
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - Sale Value
+    - Auction Proceeds
+    procedure_refs:
+    - II-05
+    - EC-03
+    - DT-05
+    - RE-02
+    description: Sale proceeds of repossessed asset.
+  - name: disbursed_amount
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - Disbursed Amt
+    - Loan Amount
+    - Principal Disbursed
+    procedure_refs:
+    - DC-01
+    - DC-03
+    - DC-04
+    - DC-07
+    - DC-10
+    - DL-04
+    - AC-01
+    - AC-03
+    - AC-04
+    - AC-05
+    - AC-09
+    - AC-10
+    - AC-13
+    - RR-01
+    - RR-02
+    - RR-09
+    - II-02
+    - II-11
+    - BR-06
+    - BR-07
+    - BR-10
+    - CT-05
+    - CT-06
+    - PB-01
+    - PB-03
+    - PB-05
+    - PB-06
+    - EI-01
+    - DT-06
+    - SA-02
+    - FN-05
+    - FN-06
+    - RG-06
+    description: Gross principal disbursed (before deductions).
+  - name: receipt_amount
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - Receipt Amt
+    - Collection Amt
+    - Amount Received
+    procedure_refs:
+    - CR-06
+    - RR-11
+    - II-09
+    - NP-01
+    - NP-03
+    - NP-07
+    - CL-01
+    - CL-02
+    - CL-03
+    - CL-04
+    - CL-05
+    - CL-10
+    - CT-03
+    - EC-03
+    - DT-03
+    - DT-06
+    - SA-04
+    - FN-04
+    - FN-05
+    - FN-10
+    description: Amount received.
+  - name: interest_income
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - Interest Amt
+    - Interest Booked
+    - Interest Income
+    - Income Booked
+    procedure_refs:
+    - CR-05
+    - RR-08
+    - II-01
+    - II-03
+    - II-05
+    - II-06
+    - II-07
+    - II-10
+    - II-12
+    - NP-06
+    - CT-05
+    - EI-06
+    - DT-06
+    - SA-01
+    description: Interest income recognised for the period.
+  - name: npa_date
+    data_type: Date
+    physical_type: DATE
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - NPA Dt
+    - NPA Classification Date
+    procedure_refs:
+    - DL-10
+    - DL-11
+    - NP-06
+    - EC-03
+    - DT-06
+    - RE-05
+    description: Date loan was classified NPA.
+- name: CIC Submission File
+  slug: cic_submission_file
+  purpose: Data reported to credit bureaus
+  name_variants:
+  - Bureau File
+  - CIBIL Submission
+  - CRILC/CIC Upload
+  columns:
+  - name: lan
+    data_type: Text
+    physical_type: VARCHAR
+    required: Key
+    scope: Both
+    pii: false
+    aliases:
+    - Loan Account No
+    - Loan No
+    - Account No
+    - Agreement No
+    - Contract No
+    - Loan ID
+    - LAN
+    procedure_refs:
+    - DC-01
+    - DC-02
+    - DC-03
+    - DC-05
+    - DC-06
+    - DC-10
+    - DC-11
+    - CR-01
+    - CR-02
+    - CR-03
+    - CR-04
+    - CR-05
+    - CR-06
+    - CR-07
+    - CR-08
+    - CR-09
+    - CR-10
+    - CR-11
+    - DL-08
+    - AC-02
+    - AC-03
+    - RR-09
+    - RR-10
+    - CL-01
+    - CL-02
+    - BR-10
+    - PB-01
+    - PB-02
+    - PB-03
+    - EC-01
+    - EC-02
+    - EC-03
+    - EC-04
+    - EC-05
+    - EC-06
+    - EC-10
+    - EI-01
+    - EI-02
+    - EI-03
+    - EI-04
+    - EI-05
+    - EI-06
+    - EI-07
+    - DT-01
+    - DT-03
+    - DT-04
+    - DT-05
+    - DT-06
+    - SA-03
+    - FN-03
+    - FN-04
+    - FN-05
+    - IP-01
+    - IP-03
+    - RE-01
+    - RE-02
+    - RE-03
+    - RE-04
+    - RE-05
+    - RG-03
+    - RG-08
+    - DS-01
+    - DS-03
+    - DS-05
+    description: Unique loan account number. Primary key linking all reports.
+  - name: as_on_date
+    data_type: Date
+    physical_type: DATE
+    required: Key
+    scope: Both
+    pii: false
+    aliases:
+    - Report Date
+    - As On Date
+    - Month End
+    - Period End
+    procedure_refs:
+    - DC-09
+    - DL-06
+    - PB-01
+    - PB-02
+    - EC-02
+    - EC-06
+    - EC-10
+    - SA-01
+    - SA-03
+    - RE-01
+    - RG-02
+    - DS-01
+    - DS-02
+    description: Reporting date of the snapshot.
+  - name: reported_outstanding
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: Y
+    scope: Basic
+    pii: false
+    aliases:
+    - CIC Outstanding
+    - Reported Balance
+    procedure_refs:
+    - CR-11
+    description: Outstanding reported to credit bureau.
+  - name: reported_dpd
+    data_type: Integer
+    physical_type: INTEGER
+    required: Y
+    scope: Both
+    pii: false
+    aliases:
+    - CIC DPD
+    procedure_refs:
+    - CR-11
+    - RG-01
+    description: DPD reported to credit bureau.
+  - name: reported_asset_class
+    data_type: Code
+    physical_type: VARCHAR
+    required: Y
+    scope: Basic
+    pii: false
+    aliases:
+    - CIC Asset Class
+    procedure_refs:
+    - CR-11
+    description: Asset class reported to credit bureau.
+  - name: reported_status
+    data_type: Code
+    physical_type: VARCHAR
+    required: N
+    scope: Basic
+    pii: false
+    aliases:
+    - CIC Status
+    - Account Status Reported
+    procedure_refs:
+    - CR-11
+    description: Account status reported to CIC (Open, Closed, Written-off).
+- name: Insurer / Dealer Statements
+  slug: insurer_dealer_statements
+  purpose: Third-party payable and remittance
+  name_variants:
+  - Insurance Remittance
+  - Dealer Payout Statement
+  columns:
+  - name: lan
+    data_type: Text
+    physical_type: VARCHAR
+    required: Key
+    scope: Both
+    pii: false
+    aliases:
+    - Loan Account No
+    - Loan No
+    - Account No
+    - Agreement No
+    - Contract No
+    - Loan ID
+    - LAN
+    procedure_refs:
+    - DC-01
+    - DC-02
+    - DC-03
+    - DC-05
+    - DC-06
+    - DC-10
+    - DC-11
+    - CR-01
+    - CR-02
+    - CR-03
+    - CR-04
+    - CR-05
+    - CR-06
+    - CR-07
+    - CR-08
+    - CR-09
+    - CR-10
+    - CR-11
+    - DL-08
+    - AC-02
+    - AC-03
+    - RR-09
+    - RR-10
+    - CL-01
+    - CL-02
+    - BR-10
+    - PB-01
+    - PB-02
+    - PB-03
+    - EC-01
+    - EC-02
+    - EC-03
+    - EC-04
+    - EC-05
+    - EC-06
+    - EC-10
+    - EI-01
+    - EI-02
+    - EI-03
+    - EI-04
+    - EI-05
+    - EI-06
+    - EI-07
+    - DT-01
+    - DT-03
+    - DT-04
+    - DT-05
+    - DT-06
+    - SA-03
+    - FN-03
+    - FN-04
+    - FN-05
+    - IP-01
+    - IP-03
+    - RE-01
+    - RE-02
+    - RE-03
+    - RE-04
+    - RE-05
+    - RG-03
+    - RG-08
+    - DS-01
+    - DS-03
+    - DS-05
+    description: Unique loan account number. Primary key linking all reports.
+  - name: insurance_amount
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: Y
+    scope: Basic
+    pii: false
+    aliases:
+    - Insurance
+    - Insurance Premium
+    - Premium Collected
+    - Premium
+    procedure_refs:
+    - AC-01
+    - RR-12
+    description: Insurance premium collected at disbursement.
+  - name: insurance_remitted_amount
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: Y
+    scope: Basic
+    pii: false
+    aliases:
+    - Premium Remitted
+    - Remitted Amount
+    procedure_refs:
+    - RR-12
+    description: Insurance premium remitted to the insurer.
+  - name: remittance_date
+    data_type: Date
+    physical_type: DATE
+    required: Y
+    scope: Both
+    pii: false
+    aliases:
+    - Remittance Dt
+    - Remitted On
+    procedure_refs:
+    - RR-12
+    - DT-03
+    description: Date amount was remitted to third party.
+  - name: dealer_code
+    data_type: Code
+    physical_type: VARCHAR
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - Dealer
+    - DSA
+    - Dealer ID
+    - Channel Code
+    - Agent Code
+    procedure_refs:
+    - BR-04
+    - BR-05
+    - BR-06
+    - PB-06
+    - FN-03
+    - FN-06
+    - FN-08
+    - FN-09
+    description: Dealer / DSA / agent code.
+  - name: dealer_payable_amount
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - Dealer Payout
+    - Dealer Payable
+    procedure_refs:
+    - RR-12
+    - EI-07
+    description: Amount payable to dealer.
+  - name: gst_amount
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: N
+    scope: Basic
+    pii: false
+    aliases:
+    - GST
+    procedure_refs:
+    - RR-12
+    description: GST collected / payable.
+- name: ECL Model
+  slug: ecl_model
+  purpose: ECL parameters
+  name_variants:
+  - ECL Parameters
+  - PD LGD Table
+  columns:
+  - name: stage
+    data_type: Code
+    physical_type: VARCHAR
+    required: Key
+    scope: Both
+    pii: false
+    aliases:
+    - Stage
+    - ECL Stage
+    - Staging
+    procedure_refs:
+    - NP-02
+    - NP-11
+    - NP-12
+    - PB-03
+    - EC-01
+    - EC-02
+    - EC-05
+    - EC-06
+    - EC-08
+    - EC-09
+    - EI-06
+    - SA-03
+    - DS-01
+    description: Ind AS 109 stage (1, 2, 3).
+  - name: product_code
+    data_type: Code
+    physical_type: VARCHAR
+    required: Key
+    scope: Both
+    pii: false
+    aliases:
+    - Product
+    - Product Type
+    - Scheme Type
+    procedure_refs:
+    - DC-02
+    - DC-08
+    - CR-08
+    - AC-06
+    - AC-07
+    - II-10
+    - II-12
+    - PB-01
+    - PB-04
+    - PB-06
+    - EC-01
+    - EC-02
+    - EC-08
+    - SA-01
+    - RE-04
+    - RG-05
+    - RG-06
+    - DS-04
+    description: Product code (e.g. TWL, PL, MSME).
+  - name: pd_pct
+    data_type: Rate
+    physical_type: DECIMAL(9,4)
+    required: Y
+    scope: Both
+    pii: false
+    aliases:
+    - PD
+    - Default Probability
+    procedure_refs:
+    - NP-12
+    - EC-01
+    - EC-02
+    - EC-07
+    - EC-08
+    - EC-09
+    description: Probability of default used in ECL.
+  - name: lgd_pct
+    data_type: Rate
+    physical_type: DECIMAL(9,4)
+    required: Y
+    scope: Both
+    pii: false
+    aliases:
+    - LGD
+    procedure_refs:
+    - NP-12
+    - EC-01
+    - EC-03
+    - EC-07
+    - EC-09
+    description: Loss given default used in ECL.
+  - name: ecl_pct
+    data_type: Rate
+    physical_type: DECIMAL(9,4)
+    required: N
+    scope: Basic
+    pii: false
+    aliases:
+    - ECL %
+    - Provision Rate
+    procedure_refs:
+    - NP-12
+    description: ECL rate by stage and product.
+  - name: scenario_name
+    data_type: Code
+    physical_type: VARCHAR
+    required: Y
+    scope: Advanced
+    pii: false
+    aliases:
+    - Scenario
+    - Macro Scenario
+    procedure_refs:
+    - EC-07
+    description: Macro scenario (Base, Upside, Downside).
+  - name: scenario_weight_pct
+    data_type: Rate
+    physical_type: DECIMAL(9,4)
+    required: Y
+    scope: Advanced
+    pii: false
+    aliases:
+    - Scenario Weight
+    - Probability Weight
+    procedure_refs:
+    - EC-07
+    - EC-09
+    description: Probability weight of the scenario.
+- name: Related Party List
+  slug: related_party_list
+  purpose: Employees, directors and related parties
+  name_variants:
+  - Employee Master
+  - Related Party Register
+  - Director List
+  columns:
+  - name: pan
+    data_type: Text
+    physical_type: VARCHAR
+    required: Key
+    scope: Both
+    pii: true
+    aliases:
+    - PAN No
+    - PAN Number
+    procedure_refs:
+    - DC-06
+    - DC-12
+    - NP-05
+    - BR-02
+    - BR-03
+    - FN-02
+    - RG-04
+    description: Permanent Account Number of borrower.
+  - name: party_name
+    data_type: Text
+    physical_type: VARCHAR
+    required: Y
+    scope: Basic
+    pii: false
+    aliases:
+    - Employee Name
+    - Director Name
+    procedure_refs:
+    - BR-03
+    description: Related party / employee name.
+  - name: relationship
+    data_type: Text
+    physical_type: VARCHAR
+    required: N
+    scope: Basic
+    pii: false
+    aliases:
+    - Relation
+    - Party Type
+    procedure_refs:
+    - BR-03
+    description: Relationship with NBFC (employee, director, relative).
+- name: Holiday Calendar
+  slug: holiday_calendar
+  purpose: Bank and public holidays
+  name_variants:
+  - Holiday List
+  - Bank Holiday Calendar
+  columns:
+  - name: holiday_date
+    data_type: Date
+    physical_type: DATE
+    required: Key
+    scope: Both
+    pii: false
+    aliases:
+    - Holiday
+    - Holiday Dt
+    procedure_refs:
+    - DL-13
+    - IP-04
+    description: Bank / public holiday date.
+  - name: holiday_name
+    data_type: Text
+    physical_type: VARCHAR
+    required: N
+    scope: Basic
+    pii: false
+    aliases:
+    - Occasion
+    procedure_refs:
+    - DL-13
+    description: Name of the holiday.
+  - name: state
+    data_type: Text
+    physical_type: VARCHAR
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - State Name
+    procedure_refs:
+    - BR-05
+    - PB-05
+    - FN-07
+    description: State of borrower or branch.
+- name: EIR Schedule
+  slug: eir_schedule
+  purpose: EIR and amortisation of fees and costs per loan
+  name_variants:
+  - EIR Report
+  - Amortisation Report
+  - Ind AS EIR Workings
+  columns:
+  - name: lan
+    data_type: Text
+    physical_type: VARCHAR
+    required: Key
+    scope: Both
+    pii: false
+    aliases:
+    - Loan Account No
+    - Loan No
+    - Account No
+    - Agreement No
+    - Contract No
+    - Loan ID
+    - LAN
+    procedure_refs:
+    - DC-01
+    - DC-02
+    - DC-03
+    - DC-05
+    - DC-06
+    - DC-10
+    - DC-11
+    - CR-01
+    - CR-02
+    - CR-03
+    - CR-04
+    - CR-05
+    - CR-06
+    - CR-07
+    - CR-08
+    - CR-09
+    - CR-10
+    - CR-11
+    - DL-08
+    - AC-02
+    - AC-03
+    - RR-09
+    - RR-10
+    - CL-01
+    - CL-02
+    - BR-10
+    - PB-01
+    - PB-02
+    - PB-03
+    - EC-01
+    - EC-02
+    - EC-03
+    - EC-04
+    - EC-05
+    - EC-06
+    - EC-10
+    - EI-01
+    - EI-02
+    - EI-03
+    - EI-04
+    - EI-05
+    - EI-06
+    - EI-07
+    - DT-01
+    - DT-03
+    - DT-04
+    - DT-05
+    - DT-06
+    - SA-03
+    - FN-03
+    - FN-04
+    - FN-05
+    - IP-01
+    - IP-03
+    - RE-01
+    - RE-02
+    - RE-03
+    - RE-04
+    - RE-05
+    - RG-03
+    - RG-08
+    - DS-01
+    - DS-03
+    - DS-05
+    description: Unique loan account number. Primary key linking all reports.
+  - name: as_on_date
+    data_type: Date
+    physical_type: DATE
+    required: Key
+    scope: Both
+    pii: false
+    aliases:
+    - Report Date
+    - As On Date
+    - Month End
+    - Period End
+    procedure_refs:
+    - DC-09
+    - DL-06
+    - PB-01
+    - PB-02
+    - EC-02
+    - EC-06
+    - EC-10
+    - SA-01
+    - SA-03
+    - RE-01
+    - RG-02
+    - DS-01
+    - DS-02
+    description: Reporting date of the snapshot.
+  - name: eir_pct
+    data_type: Rate
+    physical_type: DECIMAL(9,4)
+    required: Y
+    scope: Advanced
+    pii: false
+    aliases:
+    - EIR
+    - Effective Rate
+    - Effective Interest Rate
+    procedure_refs:
+    - EC-01
+    - EC-03
+    - EI-01
+    - EI-04
+    - EI-05
+    - EI-06
+    description: Effective interest rate per loan (% p.a.).
+  - name: unamortised_fee_amount
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: Y
+    scope: Advanced
+    pii: false
+    aliases:
+    - Unamortised Fee
+    - Deferred Income Balance
+    - Unamortised Cost
+    procedure_refs:
+    - EI-02
+    - EI-03
+    - EI-04
+    description: Unamortised fees net of costs at period end.
+  - name: eir_amortisation_amount
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: Y
+    scope: Advanced
+    pii: false
+    aliases:
+    - EIR Amortisation
+    - Fee Amortisation
+    - EIR Income
+    procedure_refs:
+    - EI-02
+    - EI-03
+    - SA-01
+    - SA-02
+    description: EIR amortisation taken to income in the period.
+- name: Bureau Refresh File
+  slug: bureau_refresh_file
+  purpose: Periodic bureau refresh of existing borrowers
+  name_variants:
+  - CIBIL Refresh
+  - Portfolio Review File
+  - Soft Pull
+  columns:
+  - name: customer_id
+    data_type: Text
+    physical_type: VARCHAR
+    required: Key
+    scope: Both
+    pii: false
+    aliases:
+    - Cust ID
+    - CIF
+    - UCIC
+    - Customer No
+    - Borrower ID
+    procedure_refs:
+    - DC-02
+    - DC-04
+    - CR-08
+    - NP-05
+    - NP-10
+    - CL-03
+    - BR-05
+    - EC-05
+    - DT-05
+    - FN-01
+    - FN-02
+    - IP-05
+    - RG-01
+    - RG-04
+    - RG-07
+    - DS-04
+    description: Unique customer / borrower ID.
+  - name: as_on_date
+    data_type: Date
+    physical_type: DATE
+    required: Key
+    scope: Both
+    pii: false
+    aliases:
+    - Report Date
+    - As On Date
+    - Month End
+    - Period End
+    procedure_refs:
+    - DC-09
+    - DL-06
+    - PB-01
+    - PB-02
+    - EC-02
+    - EC-06
+    - EC-10
+    - SA-01
+    - SA-03
+    - RE-01
+    - RG-02
+    - DS-01
+    - DS-02
+    description: Reporting date of the snapshot.
+  - name: current_bureau_score
+    data_type: Integer
+    physical_type: INTEGER
+    required: Y
+    scope: Advanced
+    pii: false
+    aliases:
+    - Current CIBIL
+    - Refreshed Score
+    - Latest Bureau Score
+    procedure_refs:
+    - EC-05
+    description: Latest bureau score from periodic refresh.
+  - name: external_dpd
+    data_type: Integer
+    physical_type: INTEGER
+    required: Y
+    scope: Advanced
+    pii: false
+    aliases:
+    - Max DPD Other Lenders
+    - External DPD
+    - Bureau DPD
+    procedure_refs:
+    - EC-05
+    description: Highest DPD with other lenders.
+  - name: total_obligation_amount
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: N
+    scope: Advanced
+    pii: false
+    aliases:
+    - Total EMI Obligation
+    - Total Monthly Obligation
+    - All Lender EMI
+    procedure_refs:
+    - RG-07
+    description: Total monthly repayment obligations, all lenders.
+  - name: pan
+    data_type: Text
+    physical_type: VARCHAR
+    required: N
+    scope: Both
+    pii: true
+    aliases:
+    - PAN No
+    - PAN Number
+    procedure_refs:
+    - DC-06
+    - DC-12
+    - NP-05
+    - BR-02
+    - BR-03
+    - FN-02
+    - RG-04
+    description: Permanent Account Number of borrower.
+- name: Overlay Register
+  slug: overlay_register
+  purpose: Management overlays on ECL
+  name_variants:
+  - Post-model Adjustments
+  - Overlay Workings
+  columns:
+  - name: product_code
+    data_type: Code
+    physical_type: VARCHAR
+    required: Key
+    scope: Both
+    pii: false
+    aliases:
+    - Product
+    - Product Type
+    - Scheme Type
+    procedure_refs:
+    - DC-02
+    - DC-08
+    - CR-08
+    - AC-06
+    - AC-07
+    - II-10
+    - II-12
+    - PB-01
+    - PB-04
+    - PB-06
+    - EC-01
+    - EC-02
+    - EC-08
+    - SA-01
+    - RE-04
+    - RG-05
+    - RG-06
+    - DS-04
+    description: Product code (e.g. TWL, PL, MSME).
+  - name: as_on_date
+    data_type: Date
+    physical_type: DATE
+    required: Key
+    scope: Both
+    pii: false
+    aliases:
+    - Report Date
+    - As On Date
+    - Month End
+    - Period End
+    procedure_refs:
+    - DC-09
+    - DL-06
+    - PB-01
+    - PB-02
+    - EC-02
+    - EC-06
+    - EC-10
+    - SA-01
+    - SA-03
+    - RE-01
+    - RG-02
+    - DS-01
+    - DS-02
+    description: Reporting date of the snapshot.
+  - name: overlay_amount
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: Y
+    scope: Advanced
+    pii: false
+    aliases:
+    - Management Overlay
+    - Overlay
+    - Post-model Adjustment
+    procedure_refs:
+    - EC-07
+    description: Management overlay amount.
+  - name: stage
+    data_type: Code
+    physical_type: VARCHAR
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - Stage
+    - ECL Stage
+    - Staging
+    procedure_refs:
+    - NP-02
+    - NP-11
+    - NP-12
+    - PB-03
+    - EC-01
+    - EC-02
+    - EC-05
+    - EC-06
+    - EC-08
+    - EC-09
+    - EI-06
+    - SA-03
+    - DS-01
+    description: Ind AS 109 stage (1, 2, 3).
+  - name: approval_ref
+    data_type: Text
+    physical_type: VARCHAR
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - Approval No
+    - Approval Reference
+    - Sanction Note No
+    procedure_refs:
+    - NP-08
+    - CL-05
+    - CL-07
+    - RE-03
+    description: Approval reference for write-off, waiver or settlement.
+- name: Application Data
+  slug: application_data
+  purpose: Application and onboarding data
+  name_variants:
+  - LOS Data
+  - Lead Report
+  - Application Register
+  columns:
+  - name: application_id
+    data_type: Text
+    physical_type: VARCHAR
+    required: Key
+    scope: Advanced
+    pii: false
+    aliases:
+    - Application No
+    - Application ID
+    - Lead ID
+    procedure_refs:
+    - FN-08
+    description: Application number.
+  - name: device_id
+    data_type: Text
+    physical_type: VARCHAR
+    required: Y
+    scope: Advanced
+    pii: true
+    aliases:
+    - Device ID
+    - Device Fingerprint
+    - IMEI
+    procedure_refs:
+    - FN-01
+    - FN-08
+    description: Device ID captured at application.
+  - name: application_date
+    data_type: Date
+    physical_type: DATE
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - Application Dt
+    - Login Date
+    procedure_refs:
+    - DL-02
+    - FN-08
+    description: Date of loan application.
+  - name: mobile_no
+    data_type: Text
+    physical_type: VARCHAR
+    required: N
+    scope: Both
+    pii: true
+    aliases:
+    - Mobile
+    - Phone
+    - Contact No
+    procedure_refs:
+    - DC-06
+    - BR-02
+    - FN-01
+    - FN-04
+    - FN-08
+    - IP-05
+    description: Borrower mobile number.
+  - name: email
+    data_type: Text
+    physical_type: VARCHAR
+    required: N
+    scope: Both
+    pii: true
+    aliases:
+    - Email ID
+    - E-mail
+    procedure_refs:
+    - BR-02
+    - FN-01
+    - FN-08
+    description: Borrower e-mail.
+  - name: address
+    data_type: Text
+    physical_type: VARCHAR
+    required: N
+    scope: Both
+    pii: true
+    aliases:
+    - Address Line
+    - Current Address
+    procedure_refs:
+    - BR-02
+    - FN-01
+    - FN-02
+    - FN-07
+    - FN-08
+    - IP-05
+    description: Residential / business address.
+  - name: dealer_code
+    data_type: Code
+    physical_type: VARCHAR
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - Dealer
+    - DSA
+    - Dealer ID
+    - Channel Code
+    - Agent Code
+    procedure_refs:
+    - BR-04
+    - BR-05
+    - BR-06
+    - PB-06
+    - FN-03
+    - FN-06
+    - FN-08
+    - FN-09
+    description: Dealer / DSA / agent code.
+  - name: customer_id
+    data_type: Text
+    physical_type: VARCHAR
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - Cust ID
+    - CIF
+    - UCIC
+    - Customer No
+    - Borrower ID
+    procedure_refs:
+    - DC-02
+    - DC-04
+    - CR-08
+    - NP-05
+    - NP-10
+    - CL-03
+    - BR-05
+    - EC-05
+    - DT-05
+    - FN-01
+    - FN-02
+    - IP-05
+    - RG-01
+    - RG-04
+    - RG-07
+    - DS-04
+    description: Unique customer / borrower ID.
+  - name: lan
+    data_type: Text
+    physical_type: VARCHAR
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - Loan Account No
+    - Loan No
+    - Account No
+    - Agreement No
+    - Contract No
+    - Loan ID
+    - LAN
+    procedure_refs:
+    - DC-01
+    - DC-02
+    - DC-03
+    - DC-05
+    - DC-06
+    - DC-10
+    - DC-11
+    - CR-01
+    - CR-02
+    - CR-03
+    - CR-04
+    - CR-05
+    - CR-06
+    - CR-07
+    - CR-08
+    - CR-09
+    - CR-10
+    - CR-11
+    - DL-08
+    - AC-02
+    - AC-03
+    - RR-09
+    - RR-10
+    - CL-01
+    - CL-02
+    - BR-10
+    - PB-01
+    - PB-02
+    - PB-03
+    - EC-01
+    - EC-02
+    - EC-03
+    - EC-04
+    - EC-05
+    - EC-06
+    - EC-10
+    - EI-01
+    - EI-02
+    - EI-03
+    - EI-04
+    - EI-05
+    - EI-06
+    - EI-07
+    - DT-01
+    - DT-03
+    - DT-04
+    - DT-05
+    - DT-06
+    - SA-03
+    - FN-03
+    - FN-04
+    - FN-05
+    - IP-01
+    - IP-03
+    - RE-01
+    - RE-02
+    - RE-03
+    - RE-04
+    - RE-05
+    - RG-03
+    - RG-08
+    - DS-01
+    - DS-03
+    - DS-05
+    description: Unique loan account number. Primary key linking all reports.
+- name: Event Log
+  slug: event_log
+  purpose: Loan lifecycle events with timestamps
+  name_variants:
+  - LOS Audit Trail
+  - Workflow Log
+  - Activity Log
+  columns:
+  - name: lan
+    data_type: Text
+    physical_type: VARCHAR
+    required: Key
+    scope: Both
+    pii: false
+    aliases:
+    - Loan Account No
+    - Loan No
+    - Account No
+    - Agreement No
+    - Contract No
+    - Loan ID
+    - LAN
+    procedure_refs:
+    - DC-01
+    - DC-02
+    - DC-03
+    - DC-05
+    - DC-06
+    - DC-10
+    - DC-11
+    - CR-01
+    - CR-02
+    - CR-03
+    - CR-04
+    - CR-05
+    - CR-06
+    - CR-07
+    - CR-08
+    - CR-09
+    - CR-10
+    - CR-11
+    - DL-08
+    - AC-02
+    - AC-03
+    - RR-09
+    - RR-10
+    - CL-01
+    - CL-02
+    - BR-10
+    - PB-01
+    - PB-02
+    - PB-03
+    - EC-01
+    - EC-02
+    - EC-03
+    - EC-04
+    - EC-05
+    - EC-06
+    - EC-10
+    - EI-01
+    - EI-02
+    - EI-03
+    - EI-04
+    - EI-05
+    - EI-06
+    - EI-07
+    - DT-01
+    - DT-03
+    - DT-04
+    - DT-05
+    - DT-06
+    - SA-03
+    - FN-03
+    - FN-04
+    - FN-05
+    - IP-01
+    - IP-03
+    - RE-01
+    - RE-02
+    - RE-03
+    - RE-04
+    - RE-05
+    - RG-03
+    - RG-08
+    - DS-01
+    - DS-03
+    - DS-05
+    description: Unique loan account number. Primary key linking all reports.
+  - name: event_name
+    data_type: Code
+    physical_type: VARCHAR
+    required: Key
+    scope: Advanced
+    pii: false
+    aliases:
+    - Event
+    - Activity
+    - Stage Name
+    procedure_refs:
+    - IP-01
+    - IP-03
+    description: Loan lifecycle event (application, sanction, disbursement).
+  - name: event_timestamp
+    data_type: Date
+    physical_type: TIMESTAMP
+    required: Key
+    scope: Advanced
+    pii: false
+    aliases:
+    - Event Time
+    - Activity Timestamp
+    - Timestamp
+    procedure_refs:
+    - IP-01
+    description: Date and time of the event.
+  - name: approval_timestamp
+    data_type: Date
+    physical_type: TIMESTAMP
+    required: Y
+    scope: Advanced
+    pii: false
+    aliases:
+    - Approval Time
+    - Sanction Timestamp
+    procedure_refs:
+    - IP-02
+    description: Date and time of sanction approval.
+  - name: maker_id
+    data_type: Text
+    physical_type: VARCHAR
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - User
+    - Created By
+    - Maker
+    - Posted By
+    - Changed By
+    - Modified By
+    procedure_refs:
+    - DC-11
+    - BR-09
+    - CT-08
+    - IP-01
+    - IP-03
+    - IP-04
+    description: User who created / changed the entry (maker).
+- name: HR Master
+  slug: hr_master
+  purpose: Employees and system users
+  name_variants:
+  - Employee Master
+  - User Master
+  columns:
+  - name: maker_id
+    data_type: Text
+    physical_type: VARCHAR
+    required: Key
+    scope: Both
+    pii: false
+    aliases:
+    - User
+    - Created By
+    - Maker
+    - Posted By
+    - Changed By
+    - Modified By
+    procedure_refs:
+    - DC-11
+    - BR-09
+    - CT-08
+    - IP-01
+    - IP-03
+    - IP-04
+    description: User who created / changed the entry (maker).
+  - name: exit_date
+    data_type: Date
+    physical_type: DATE
+    required: Y
+    scope: Advanced
+    pii: false
+    aliases:
+    - Exit Date
+    - Relieving Date
+    - Date of Leaving
+    procedure_refs:
+    - IP-03
+    description: Employee exit date.
+  - name: user_status
+    data_type: Code
+    physical_type: VARCHAR
+    required: Y
+    scope: Advanced
+    pii: false
+    aliases:
+    - User Status
+    - Login Status
+    - Account Active
+    procedure_refs:
+    - IP-03
+    description: Active / Disabled system user.
+  - name: mobile_no
+    data_type: Text
+    physical_type: VARCHAR
+    required: N
+    scope: Both
+    pii: true
+    aliases:
+    - Mobile
+    - Phone
+    - Contact No
+    procedure_refs:
+    - DC-06
+    - BR-02
+    - FN-01
+    - FN-04
+    - FN-08
+    - IP-05
+    description: Borrower mobile number.
+  - name: address
+    data_type: Text
+    physical_type: VARCHAR
+    required: N
+    scope: Both
+    pii: true
+    aliases:
+    - Address Line
+    - Current Address
+    procedure_refs:
+    - BR-02
+    - FN-01
+    - FN-02
+    - FN-07
+    - FN-08
+    - IP-05
+    description: Residential / business address.
+  - name: bank_account_no
+    data_type: Text
+    physical_type: VARCHAR
+    required: N
+    scope: Both
+    pii: true
+    aliases:
+    - Bank A/c
+    - Account Number
+    - Beneficiary A/c
+    procedure_refs:
+    - RR-10
+    - BR-01
+    - BR-02
+    - FN-01
+    - FN-03
+    - FN-04
+    - FN-05
+    - IP-05
+    description: Bank account number of customer or beneficiary.
+  - name: party_name
+    data_type: Text
+    physical_type: VARCHAR
+    required: N
+    scope: Basic
+    pii: false
+    aliases:
+    - Employee Name
+    - Director Name
+    procedure_refs:
+    - BR-03
+    description: Related party / employee name.
+- name: Agent Collection Register
+  slug: agent_collection_register
+  purpose: Field / cash collections by agent
+  name_variants:
+  - Field Collection Report
+  - Cash Receipt Register
+  columns:
+  - name: receipt_no
+    data_type: Text
+    physical_type: VARCHAR
+    required: Key
+    scope: Both
+    pii: false
+    aliases:
+    - Receipt ID
+    - Receipt Ref
+    - Collection ID
+    procedure_refs:
+    - CL-01
+    - FN-10
+    description: Receipt number.
+  - name: agent_id
+    data_type: Text
+    physical_type: VARCHAR
+    required: Y
+    scope: Advanced
+    pii: false
+    aliases:
+    - Agent ID
+    - Field Officer
+    - Collector ID
+    - Executive Code
+    procedure_refs:
+    - FN-10
+    - RE-01
+    description: Collection agent / field officer ID.
+  - name: deposit_date
+    data_type: Date
+    physical_type: DATE
+    required: Y
+    scope: Advanced
+    pii: false
+    aliases:
+    - Deposit Date
+    - Cash Deposit Date
+    - Banking Date
+    procedure_refs:
+    - FN-10
+    description: Date cash was deposited in the bank.
+  - name: receipt_date
+    data_type: Date
+    physical_type: DATE
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - Receipt Dt
+    - Collection Date
+    - Payment Date
+    procedure_refs:
+    - DL-09
+    - II-08
+    - NP-01
+    - CL-02
+    - CL-03
+    - CL-04
+    - CL-06
+    - CT-02
+    - CT-03
+    - CT-04
+    - EC-03
+    - EC-06
+    - FN-05
+    - FN-10
+    description: Date of receipt as per system.
+  - name: receipt_amount
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - Receipt Amt
+    - Collection Amt
+    - Amount Received
+    procedure_refs:
+    - CR-06
+    - RR-11
+    - II-09
+    - NP-01
+    - NP-03
+    - NP-07
+    - CL-01
+    - CL-02
+    - CL-03
+    - CL-04
+    - CL-05
+    - CL-10
+    - CT-03
+    - EC-03
+    - DT-03
+    - DT-06
+    - SA-04
+    - FN-04
+    - FN-05
+    - FN-10
+    description: Amount received.
+  - name: receipt_mode
+    data_type: Code
+    physical_type: VARCHAR
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - Mode
+    - Payment Mode
+    - Collection Mode
+    procedure_refs:
+    - RR-11
+    - CL-03
+    - FN-10
+    description: Mode of receipt (cash, NACH, UPI, cheque, online).
+  - name: lan
+    data_type: Text
+    physical_type: VARCHAR
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - Loan Account No
+    - Loan No
+    - Account No
+    - Agreement No
+    - Contract No
+    - Loan ID
+    - LAN
+    procedure_refs:
+    - DC-01
+    - DC-02
+    - DC-03
+    - DC-05
+    - DC-06
+    - DC-10
+    - DC-11
+    - CR-01
+    - CR-02
+    - CR-03
+    - CR-04
+    - CR-05
+    - CR-06
+    - CR-07
+    - CR-08
+    - CR-09
+    - CR-10
+    - CR-11
+    - DL-08
+    - AC-02
+    - AC-03
+    - RR-09
+    - RR-10
+    - CL-01
+    - CL-02
+    - BR-10
+    - PB-01
+    - PB-02
+    - PB-03
+    - EC-01
+    - EC-02
+    - EC-03
+    - EC-04
+    - EC-05
+    - EC-06
+    - EC-10
+    - EI-01
+    - EI-02
+    - EI-03
+    - EI-04
+    - EI-05
+    - EI-06
+    - EI-07
+    - DT-01
+    - DT-03
+    - DT-04
+    - DT-05
+    - DT-06
+    - SA-03
+    - FN-03
+    - FN-04
+    - FN-05
+    - IP-01
+    - IP-03
+    - RE-01
+    - RE-02
+    - RE-03
+    - RE-04
+    - RE-05
+    - RG-03
+    - RG-08
+    - DS-01
+    - DS-03
+    - DS-05
+    description: Unique loan account number. Primary key linking all reports.
+- name: NACH Presentation Report
+  slug: nach_presentation_report
+  purpose: Mandate presentations and results
+  name_variants:
+  - NACH Report
+  - ECS Bounce Report
+  columns:
+  - name: lan
+    data_type: Text
+    physical_type: VARCHAR
+    required: Key
+    scope: Both
+    pii: false
+    aliases:
+    - Loan Account No
+    - Loan No
+    - Account No
+    - Agreement No
+    - Contract No
+    - Loan ID
+    - LAN
+    procedure_refs:
+    - DC-01
+    - DC-02
+    - DC-03
+    - DC-05
+    - DC-06
+    - DC-10
+    - DC-11
+    - CR-01
+    - CR-02
+    - CR-03
+    - CR-04
+    - CR-05
+    - CR-06
+    - CR-07
+    - CR-08
+    - CR-09
+    - CR-10
+    - CR-11
+    - DL-08
+    - AC-02
+    - AC-03
+    - RR-09
+    - RR-10
+    - CL-01
+    - CL-02
+    - BR-10
+    - PB-01
+    - PB-02
+    - PB-03
+    - EC-01
+    - EC-02
+    - EC-03
+    - EC-04
+    - EC-05
+    - EC-06
+    - EC-10
+    - EI-01
+    - EI-02
+    - EI-03
+    - EI-04
+    - EI-05
+    - EI-06
+    - EI-07
+    - DT-01
+    - DT-03
+    - DT-04
+    - DT-05
+    - DT-06
+    - SA-03
+    - FN-03
+    - FN-04
+    - FN-05
+    - IP-01
+    - IP-03
+    - RE-01
+    - RE-02
+    - RE-03
+    - RE-04
+    - RE-05
+    - RG-03
+    - RG-08
+    - DS-01
+    - DS-03
+    - DS-05
+    description: Unique loan account number. Primary key linking all reports.
+  - name: presentation_date
+    data_type: Date
+    physical_type: DATE
+    required: Key
+    scope: Advanced
+    pii: false
+    aliases:
+    - Presentation Date
+    - NACH Date
+    - Debit Presentation Date
+    procedure_refs:
+    - RE-04
+    description: Date the mandate was presented.
+  - name: nach_bank
+    data_type: Code
+    physical_type: VARCHAR
+    required: N
+    scope: Advanced
+    pii: false
+    aliases:
+    - Sponsor Bank
+    - Destination Bank
+    - Mandate Bank
+    procedure_refs:
+    - RE-04
+    description: Sponsor / destination bank of the mandate.
+  - name: receipt_status
+    data_type: Code
+    physical_type: VARCHAR
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - Receipt Status
+    - Instrument Status
+    - Realisation Status
+    procedure_refs:
+    - CL-04
+    - RE-04
+    description: Cleared, Bounced or Reversed.
+  - name: emi_amount
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - EMI
+    - Instalment Amount
+    - Monthly Instalment
+    procedure_refs:
+    - DC-02
+    - DC-07
+    - DC-10
+    - AC-05
+    - AC-12
+    - AC-13
+    - NP-09
+    - CL-08
+    - BR-08
+    - CT-06
+    - EI-01
+    - EI-05
+    - SA-04
+    - RG-07
+    description: Contractual EMI.
+- name: Legal Tracker
+  slug: legal_tracker
+  purpose: Legal and recovery actions
+  name_variants:
+  - Legal MIS
+  - SARFAESI Tracker
+  columns:
+  - name: lan
+    data_type: Text
+    physical_type: VARCHAR
+    required: Key
+    scope: Both
+    pii: false
+    aliases:
+    - Loan Account No
+    - Loan No
+    - Account No
+    - Agreement No
+    - Contract No
+    - Loan ID
+    - LAN
+    procedure_refs:
+    - DC-01
+    - DC-02
+    - DC-03
+    - DC-05
+    - DC-06
+    - DC-10
+    - DC-11
+    - CR-01
+    - CR-02
+    - CR-03
+    - CR-04
+    - CR-05
+    - CR-06
+    - CR-07
+    - CR-08
+    - CR-09
+    - CR-10
+    - CR-11
+    - DL-08
+    - AC-02
+    - AC-03
+    - RR-09
+    - RR-10
+    - CL-01
+    - CL-02
+    - BR-10
+    - PB-01
+    - PB-02
+    - PB-03
+    - EC-01
+    - EC-02
+    - EC-03
+    - EC-04
+    - EC-05
+    - EC-06
+    - EC-10
+    - EI-01
+    - EI-02
+    - EI-03
+    - EI-04
+    - EI-05
+    - EI-06
+    - EI-07
+    - DT-01
+    - DT-03
+    - DT-04
+    - DT-05
+    - DT-06
+    - SA-03
+    - FN-03
+    - FN-04
+    - FN-05
+    - IP-01
+    - IP-03
+    - RE-01
+    - RE-02
+    - RE-03
+    - RE-04
+    - RE-05
+    - RG-03
+    - RG-08
+    - DS-01
+    - DS-03
+    - DS-05
+    description: Unique loan account number. Primary key linking all reports.
+  - name: legal_status
+    data_type: Code
+    physical_type: VARCHAR
+    required: N
+    scope: Advanced
+    pii: false
+    aliases:
+    - Legal Status
+    - Case Status
+    - Legal Stage
+    procedure_refs:
+    - RE-05
+    description: Stage of legal action (notice, SARFAESI, Sec 138, arbitration).
+  - name: last_acknowledgement_date
+    data_type: Date
+    physical_type: DATE
+    required: N
+    scope: Advanced
+    pii: false
+    aliases:
+    - Acknowledgement Date
+    - Last Acknowledgement
+    procedure_refs:
+    - RE-05
+    description: Last acknowledgement of debt by borrower.
+  - name: npa_date
+    data_type: Date
+    physical_type: DATE
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - NPA Dt
+    - NPA Classification Date
+    procedure_refs:
+    - DL-10
+    - DL-11
+    - NP-06
+    - EC-03
+    - DT-06
+    - RE-05
+    description: Date loan was classified NPA.
+  - name: recovery_amount
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - Recovery
+    - Recoveries
+    - Bad Debt Recovery
+    procedure_refs:
+    - NP-04
+    - NP-08
+    - CT-07
+    - PB-03
+    - SA-03
+    - RE-05
+    description: Amount recovered on NPA / written-off loan.
+- name: CRILC Return
+  slug: crilc_return
+  purpose: Large exposure and SMA reporting
+  name_variants:
+  - CRILC Report
+  columns:
+  - name: customer_id
+    data_type: Text
+    physical_type: VARCHAR
+    required: Key
+    scope: Both
+    pii: false
+    aliases:
+    - Cust ID
+    - CIF
+    - UCIC
+    - Customer No
+    - Borrower ID
+    procedure_refs:
+    - DC-02
+    - DC-04
+    - CR-08
+    - NP-05
+    - NP-10
+    - CL-03
+    - BR-05
+    - EC-05
+    - DT-05
+    - FN-01
+    - FN-02
+    - IP-05
+    - RG-01
+    - RG-04
+    - RG-07
+    - DS-04
+    description: Unique customer / borrower ID.
+  - name: as_on_date
+    data_type: Date
+    physical_type: DATE
+    required: Key
+    scope: Both
+    pii: false
+    aliases:
+    - Report Date
+    - As On Date
+    - Month End
+    - Period End
+    procedure_refs:
+    - DC-09
+    - DL-06
+    - PB-01
+    - PB-02
+    - EC-02
+    - EC-06
+    - EC-10
+    - SA-01
+    - SA-03
+    - RE-01
+    - RG-02
+    - DS-01
+    - DS-02
+    description: Reporting date of the snapshot.
+  - name: sma_status
+    data_type: Code
+    physical_type: VARCHAR
+    required: Y
+    scope: Advanced
+    pii: false
+    aliases:
+    - SMA Status
+    - SMA Class
+    procedure_refs:
+    - RG-01
+    description: SMA status reported (SMA-0/1/2).
+  - name: outstanding_principal
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - Outstanding
+    - POS
+    - Principal Outstanding
+    - Closing Principal
+    - Principal Balance
+    procedure_refs:
+    - DC-01
+    - DC-07
+    - CR-01
+    - CR-04
+    - CR-05
+    - CR-07
+    - CR-09
+    - CR-10
+    - CR-11
+    - AC-09
+    - RR-01
+    - RR-03
+    - RR-04
+    - RR-05
+    - RR-07
+    - II-04
+    - II-06
+    - II-07
+    - NP-11
+    - CL-07
+    - CL-09
+    - CL-10
+    - BR-05
+    - PB-02
+    - PB-04
+    - EC-04
+    - EI-05
+    - EI-06
+    - DT-01
+    - DT-02
+    - DT-05
+    - SA-01
+    - FN-01
+    - RE-02
+    - RG-01
+    - RG-02
+    - RG-03
+    - RG-04
+    - RG-05
+    - RG-07
+    - RG-08
+    - DS-01
+    - DS-02
+    - DS-03
+    - DS-04
+    - DS-05
+    description: Principal outstanding as at as_on_date.
+- name: Regulatory Returns
+  slug: regulatory_returns
+  purpose: RBI return figures
+  name_variants:
+  - DNBS Returns
+  - XBRL Returns
+  columns:
+  - name: return_line_item
+    data_type: Text
+    physical_type: VARCHAR
+    required: Key
+    scope: Advanced
+    pii: false
+    aliases:
+    - Line Item
+    - Return Item
+    - Return Particulars
+    procedure_refs:
+    - RG-05
+    description: Line item of the RBI return.
+  - name: as_on_date
+    data_type: Date
+    physical_type: DATE
+    required: Key
+    scope: Both
+    pii: false
+    aliases:
+    - Report Date
+    - As On Date
+    - Month End
+    - Period End
+    procedure_refs:
+    - DC-09
+    - DL-06
+    - PB-01
+    - PB-02
+    - EC-02
+    - EC-06
+    - EC-10
+    - SA-01
+    - SA-03
+    - RE-01
+    - RG-02
+    - DS-01
+    - DS-02
+    description: Reporting date of the snapshot.
+  - name: return_value
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: Y
+    scope: Advanced
+    pii: false
+    aliases:
+    - Reported Value
+    - Return Amount
+    procedure_refs:
+    - RG-05
+    description: Value reported in the return.
+- name: DLG Register
+  slug: dlg_register
+  purpose: Default loss guarantee arrangements
+  name_variants:
+  - FLDG Register
+  - DLG Invocation Report
+  columns:
+  - name: lan
+    data_type: Text
+    physical_type: VARCHAR
+    required: Key
+    scope: Both
+    pii: false
+    aliases:
+    - Loan Account No
+    - Loan No
+    - Account No
+    - Agreement No
+    - Contract No
+    - Loan ID
+    - LAN
+    procedure_refs:
+    - DC-01
+    - DC-02
+    - DC-03
+    - DC-05
+    - DC-06
+    - DC-10
+    - DC-11
+    - CR-01
+    - CR-02
+    - CR-03
+    - CR-04
+    - CR-05
+    - CR-06
+    - CR-07
+    - CR-08
+    - CR-09
+    - CR-10
+    - CR-11
+    - DL-08
+    - AC-02
+    - AC-03
+    - RR-09
+    - RR-10
+    - CL-01
+    - CL-02
+    - BR-10
+    - PB-01
+    - PB-02
+    - PB-03
+    - EC-01
+    - EC-02
+    - EC-03
+    - EC-04
+    - EC-05
+    - EC-06
+    - EC-10
+    - EI-01
+    - EI-02
+    - EI-03
+    - EI-04
+    - EI-05
+    - EI-06
+    - EI-07
+    - DT-01
+    - DT-03
+    - DT-04
+    - DT-05
+    - DT-06
+    - SA-03
+    - FN-03
+    - FN-04
+    - FN-05
+    - IP-01
+    - IP-03
+    - RE-01
+    - RE-02
+    - RE-03
+    - RE-04
+    - RE-05
+    - RG-03
+    - RG-08
+    - DS-01
+    - DS-03
+    - DS-05
+    description: Unique loan account number. Primary key linking all reports.
+  - name: as_on_date
+    data_type: Date
+    physical_type: DATE
+    required: Key
+    scope: Both
+    pii: false
+    aliases:
+    - Report Date
+    - As On Date
+    - Month End
+    - Period End
+    procedure_refs:
+    - DC-09
+    - DL-06
+    - PB-01
+    - PB-02
+    - EC-02
+    - EC-06
+    - EC-10
+    - SA-01
+    - SA-03
+    - RE-01
+    - RG-02
+    - DS-01
+    - DS-02
+    description: Reporting date of the snapshot.
+  - name: dlg_amount
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: N
+    scope: Advanced
+    pii: false
+    aliases:
+    - DLG Invoked
+    - Default Loss Guarantee
+    procedure_refs:
+    - RG-08
+    description: Default loss guarantee invoked.
+- name: Branch Master
+  slug: branch_master
+  purpose: Branch details
+  name_variants:
+  - Branch List
+  columns:
+  - name: branch_code
+    data_type: Code
+    physical_type: VARCHAR
+    required: Key
+    scope: Both
+    pii: false
+    aliases:
+    - Branch
+    - Branch ID
+    - Branch Name
+    procedure_refs:
+    - DC-02
+    - DC-08
+    - BR-04
+    - BR-05
+    - SA-01
+    - FN-07
+    - RE-01
+    - RE-03
+    description: Branch code.
+  - name: branch_pin_code
+    data_type: Text
+    physical_type: VARCHAR
+    required: N
+    scope: Advanced
+    pii: false
+    aliases:
+    - Branch PIN
+    - Branch Pincode
+    procedure_refs:
+    - FN-07
+    description: PIN code of the branch.
+  - name: state
+    data_type: Text
+    physical_type: VARCHAR
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - State Name
+    procedure_refs:
+    - BR-05
+    - PB-05
+    - FN-07
+    description: State of borrower or branch.
+- name: Dealer Price List
+  slug: dealer_price_list
+  purpose: Model-wise price list for financed assets
+  name_variants:
+  - Model Price List
+  - Ex-showroom List
+  columns:
+  - name: dealer_code
+    data_type: Code
+    physical_type: VARCHAR
+    required: Key
+    scope: Both
+    pii: false
+    aliases:
+    - Dealer
+    - DSA
+    - Dealer ID
+    - Channel Code
+    - Agent Code
+    procedure_refs:
+    - BR-04
+    - BR-05
+    - BR-06
+    - PB-06
+    - FN-03
+    - FN-06
+    - FN-08
+    - FN-09
+    description: Dealer / DSA / agent code.
+  - name: asset_cost
+    data_type: Amount
+    physical_type: DECIMAL(18,2)
+    required: N
+    scope: Both
+    pii: false
+    aliases:
+    - Asset Value
+    - Invoice Value
+    - Vehicle Cost
+    procedure_refs:
+    - AC-04
+    - PB-05
+    - PB-06
+    - FN-06
+    - FN-09
+    - RG-06
+    description: Cost / invoice value of financed asset.
+- name: Exception Log
+  slug: exception_log
+  purpose: Exceptions raised by all analytics
+  name_variants:
+  - Exception Register
+  columns:
+  - name: lan
+    data_type: Text
+    physical_type: VARCHAR
+    required: Key
+    scope: Both
+    pii: false
+    aliases:
+    - Loan Account No
+    - Loan No
+    - Account No
+    - Agreement No
+    - Contract No
+    - Loan ID
+    - LAN
+    procedure_refs:
+    - DC-01
+    - DC-02
+    - DC-03
+    - DC-05
+    - DC-06
+    - DC-10
+    - DC-11
+    - CR-01
+    - CR-02
+    - CR-03
+    - CR-04
+    - CR-05
+    - CR-06
+    - CR-07
+    - CR-08
+    - CR-09
+    - CR-10
+    - CR-11
+    - DL-08
+    - AC-02
+    - AC-03
+    - RR-09
+    - RR-10
+    - CL-01
+    - CL-02
+    - BR-10
+    - PB-01
+    - PB-02
+    - PB-03
+    - EC-01
+    - EC-02
+    - EC-03
+    - EC-04
+    - EC-05
+    - EC-06
+    - EC-10
+    - EI-01
+    - EI-02
+    - EI-03
+    - EI-04
+    - EI-05
+    - EI-06
+    - EI-07
+    - DT-01
+    - DT-03
+    - DT-04
+    - DT-05
+    - DT-06
+    - SA-03
+    - FN-03
+    - FN-04
+    - FN-05
+    - IP-01
+    - IP-03
+    - RE-01
+    - RE-02
+    - RE-03
+    - RE-04
+    - RE-05
+    - RG-03
+    - RG-08
+    - DS-01
+    - DS-03
+    - DS-05
+    description: Unique loan account number. Primary key linking all reports.
+  - name: exception_ref
+    data_type: Text
+    physical_type: VARCHAR
+    required: Key
+    scope: Advanced
+    pii: false
+    aliases:
+    - Exception Ref
+    - Test Ref
+    procedure_refs:
+    - DS-05
+    description: Procedure ref that raised the exception.
+  - name: exception_weight
+    data_type: Integer
+    physical_type: INTEGER
+    required: Y
+    scope: Advanced
+    pii: false
+    aliases:
+    - Severity
+    - Exception Weight
+    - Risk Weight
+    procedure_refs:
+    - DS-05
+    description: Severity weight of the exception.
