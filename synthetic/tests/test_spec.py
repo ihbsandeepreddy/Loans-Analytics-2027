@@ -3,8 +3,13 @@ from lekha_synth import spec
 
 def test_workbook_extract_counts():
     assert len(spec.reports()) == 42
-    assert len(spec.columns()) == 397
-    assert len({c["column"] for c in spec.columns()}) == 240
+    a25 = [c for c in spec.columns() if c not in spec.extensions()]
+    assert len(a25) == 397
+    assert len({c["column"] for c in a25}) == 240
+    # columns A25 lacks, kept in lekha's dictionary extensions (EAD only)
+    assert {(c["report"], c["column"]) for c in spec.extensions()} == {
+        ("EAD", "mob"), ("EAD", "covered_amount"), ("EAD", "uncovered_amount"),
+        ("EAD", "gross_book_value")}
     procs = spec.procedures()
     assert sum(p["sheet"] == "A20" for p in procs) == 142
     assert sum(p["sheet"] == "A21" for p in procs) == 66
