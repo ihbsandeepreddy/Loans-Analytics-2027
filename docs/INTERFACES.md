@@ -261,15 +261,28 @@ CLI: `lekha check list [--sheet a20]`, `lekha check run <engagement> [--refs A,B
   unexplained exceptions per check against `truth/anomalies.csv` and `truth/touched.csv`.
   `tests/test_checks_golden.py` runs it on a fresh seed.
 
-## 5b. Dashboards (`lekha ui <engagement>`)
+## 5b. Dashboards (`python -m lekha ui [<engagement>] [--workspace <dir>]`)
 
-Streamlit, bound to localhost, optional extra `.[ui]`. Pages: engagement home, data
-readiness, check runs (run checks, export working papers), exception explorer (filters by
-check, severity, disposition, product, branch, dealer; record dispositions; open a LAN) and
-portfolio analytics (principal outstanding, disbursements, overdue DPD mix, gross NPA %,
-stage migration). Queries live in `lekha.reporting.portfolio` and read Silver only, so PII
-stays tokenised. Charts (`lekha.ui.charts`) use one fixed product-to-colour map and each has
-a table view.
+Streamlit, bound to localhost, optional extra `.[ui]`. The whole workflow runs in the
+browser; `start-lekha.bat` / `start-lekha.sh` launch it with `python -m lekha ui` (no
+`lekha.exe`). The sidebar picks the workspace (default `LEKHA_HOME` or
+`~/Lekha/engagements`), the engagement and the session-only PII key. Pages:
+
+* Setup: **Start** (create an engagement, synthetic demo, folder locations), **Load data**
+  (upload or folder, tape date, optional report / sheet / header row), **Column mapping**
+  (confirm headers; rebuilds Silver for every current load of the report), **Data readiness**.
+* Analytics: **Run checks** (progress bar), **Engagement home**, **Exception explorer**
+  (filters, dispositions, open a LAN), **Portfolio analytics**.
+* **Outputs**: export Excel / PDF and download every export.
+
+The pages call `lekha.workflow`: `default_workspace`, `list_engagements`,
+`create_engagement`, `key_bytes`, `key_status` / `check_pii_key` (the first key used is
+remembered as an HMAC check value in `<engagement>/pii_key_check.txt`, never the key),
+`ingest_uploads` / `folder_files` / `ingest_paths` (per-file `LoadOutcome`, detection errors
+with candidates), `confirm_mappings`, `list_exports` and `run_demo`. `run_checks(...,
+progress=fn)` calls `fn(done, total, ref)` before each check. Portfolio queries live in
+`lekha.reporting.portfolio` and read Silver only, so PII stays tokenised. Charts
+(`lekha.ui.charts`) use one fixed product-to-colour map and each has a table view.
 
 ## 6. For the synthetic data generator
 

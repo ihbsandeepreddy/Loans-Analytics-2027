@@ -20,11 +20,9 @@ winget install Python.Python.3.12 Git.Git          # skip what you already have;
 git clone https://github.com/ihbsandeepreddy/Loans-Analytics-2027.git
 cd Loans-Analytics-2027
 py -3.12 -m venv .venv
-.venv\Scripts\Activate.ps1                         # if blocked: Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
-python -m pip install --upgrade pip
-pip install -e ".[all]"                            # app + dashboards + PDF
-pip install -r synthetic/requirements.txt          # only for the demo below
-lekha --help
+.venv\Scripts\python.exe -m pip install --upgrade pip
+.venv\Scripts\python.exe -m pip install -e ".[all]"
+.venv\Scripts\python.exe -m pip install -r synthetic/requirements.txt   # for the demo book
 ```
 
 **macOS / Linux**
@@ -32,103 +30,91 @@ lekha --help
 ```bash
 git clone https://github.com/ihbsandeepreddy/Loans-Analytics-2027.git
 cd Loans-Analytics-2027
-python3.12 -m venv .venv && source .venv/bin/activate
-pip install --upgrade pip
-pip install -e ".[all]"
-pip install -r synthetic/requirements.txt
-lekha --help
+python3.12 -m venv .venv
+.venv/bin/python -m pip install --upgrade pip
+.venv/bin/python -m pip install -e ".[all]" -r synthetic/requirements.txt
 ```
 
 Keep the `-e` (editable install): the check catalog is read from the repository's `checks/`
-folder. Activate the virtual environment (`.venv\Scripts\Activate.ps1` or
-`source .venv/bin/activate`) in every new terminal before using `lekha`.
+folder.
 
-## Try it first on a synthetic book
+## Open the app
+
+- **Windows:** double-click `start-lekha.bat` in the repository folder, or run
+  `.venv\Scripts\python.exe -m lekha ui` in PowerShell.
+- **macOS / Linux:** run `./start-lekha.sh`, or `.venv/bin/python -m lekha ui`.
+
+The app opens in your browser at http://localhost:8501. It runs only on your computer.
+
+These launchers use `python.exe` directly, so they work where Windows Smart App Control
+blocks the `lekha.exe` launcher. Every command below also runs as `python -m lekha ...`.
+
+## Using the app
+
+Everything is done from the browser, in the order of the left menu:
+
+1. **Start** - create an engagement (one folder per client per quarter) or click
+   **Create demo engagement** to try it on a synthetic book with planted exceptions. Engagements
+   live in the workspace folder shown in the sidebar (default
+   `C:\Users\<you>\Lekha\engagements`; change it in the sidebar). The page lists where each
+   kind of file is kept.
+2. **PII key** (sidebar) - type the engagement's secret. PAN, Aadhaar, names, phone numbers
+   and account numbers are replaced by keyed tokens, so reports with PII need it. Use the same
+   key for every load of an engagement; the app warns if the key differs from the one used
+   before. The key is not saved.
+3. **Load data** - upload client files (CSV, TXT, TSV, XLSX; save `.xls` as `.xlsx`) or pick
+   a folder on this computer, enter the tape (as-on) date, and load. Load one tape date at a
+   time. The report type and header row are detected; if not, pick the report and load again.
+4. **Column mapping** - reports with headers to review come first. Choose the A25 column for
+   each suggested or unmatched header (or ignore it) and save; the data is rebuilt for every
+   loaded tape of that report.
+5. **Data readiness** - what was received, rejected rows, missing required columns.
+6. **Run checks** - pick A20 (and A21 when built), optionally a period, and run. A progress bar
+   shows each check. A check whose data was not received shows *Not run, data not received*.
+7. **Exception explorer** - filter exceptions, record dispositions (reviewer initials and a
+   comment), and open a LAN's history. **Engagement home** and **Portfolio analytics** give the
+   overview.
+8. **Outputs** - export the Excel working papers (with the A27 closure sheet) and the PDF
+   summary, and download any export. Files are kept in `<engagement>\exports\` and never
+   overwritten.
+
+Keep the workspace folder out of shared or synced locations you do not control: it holds the
+client files.
+
+## Command line (optional)
+
+The same steps as commands, for scripting (`python -m lekha` works everywhere):
 
 ```bash
-lekha demo ./engagements/demo            # about a minute for 1,000 loans
-lekha ui ./engagements/demo              # dashboards open at http://localhost:8501
+python -m lekha init ./engagements/ltf-q3-fy27
+export LEKHA_PII_KEY="<engagement secret>"        # PowerShell: $env:LEKHA_PII_KEY = "..."
+python -m lekha ingest ./engagements/ltf-q3-fy27 "Loan Book Dec.xlsx" --as-on-date 2026-12-31
+python -m lekha status ./engagements/ltf-q3-fy27
+python -m lekha check run ./engagements/ltf-q3-fy27 --sheet a20
+python -m lekha export ./engagements/ltf-q3-fy27    # Excel working papers
+python -m lekha summary ./engagements/ltf-q3-fy27   # PDF summary
+python -m lekha demo ./engagements/demo             # synthetic book end to end
 ```
-
-`demo` generates a synthetic loan book with planted exceptions (no client data), loads it,
-runs all 142 A20 checks, and writes the Excel working papers and the PDF summary under
-`engagements/demo/exports/`. The planted answers are in
-`engagements/demo-synthetic-book/truth/anomalies.csv`.
-
-## Run on client files
-
-1. **Create the engagement folder** (one per client per quarter):
-
-   ```bash
-   lekha init ./engagements/ltf-q3-fy27
-   ```
-
-2. **Set the PII key** for this engagement. PAN, Aadhaar, names, phone numbers and account
-   numbers are replaced by keyed tokens in the Silver layer, so every report with PII needs
-   it. Use one secret per engagement, keep it in your password manager, and use the same
-   one for every load of that engagement.
-
-   ```powershell
-   $env:LEKHA_PII_KEY = "<engagement secret>"      # Windows PowerShell
-   ```
-   ```bash
-   export LEKHA_PII_KEY="<engagement secret>"      # macOS / Linux
-   ```
-
-3. **Load the client reports** (CSV, TXT, TSV or XLSX; `.xls` must be saved as `.xlsx`
-   first). Load each tape date separately; the report type and the header row are detected
-   and client headers are mapped to the A25 standard names:
-
-   ```bash
-   lekha ingest ./engagements/ltf-q3-fy27 "Loan Book Dec.xlsx" "POS Report Dec.csv" --as-on-date 2026-12-31
-   lekha ingest ./engagements/ltf-q3-fy27 "POS Report Nov.csv" --as-on-date 2026-11-30
-   lekha status ./engagements/ltf-q3-fy27     # what was loaded, rejected rows, reports still missing
-   ```
-
-   If a report is not detected, name it: `--report "Loan Master"` (names are listed by
-   `lekha dictionary show`). For a workbook with several sheets add `--sheet <name>`, and
-   for an unusual header position `--header-row <n>`.
-
-4. **Run the checks**:
-
-   ```bash
-   lekha check run ./engagements/ltf-q3-fy27 --sheet a20
-   lekha check run ./engagements/ltf-q3-fy27 --refs II-01,NP-02   # just some checks
-   ```
-
-   A check whose data was not received is reported as *Not run, data not received*, not
-   as a failure.
-
-5. **Review and export**:
-
-   ```bash
-   lekha ui ./engagements/ltf-q3-fy27         # dashboards; review exceptions and record decisions
-   lekha export ./engagements/ltf-q3-fy27     # Excel working papers (with the A27 closure sheet)
-   lekha summary ./engagements/ltf-q3-fy27    # PDF summary with the A27 closure checklist
-   ```
-
-   Exports are written to `engagements/<name>/exports/run_id=<run>/` and never overwritten.
-   The dashboards have the same export buttons.
-
-Keep the `engagements/` folder outside any shared or synced location you do not control: it
-holds the client files.
 
 ## Update to the latest version
 
-```bash
+Close the app (Ctrl+C in its window), then in the repository folder:
+
+```powershell
 git pull
-pip install -e ".[all]"
+.venv\Scripts\python.exe -m pip install -e ".[all]"     # macOS / Linux: .venv/bin/python -m pip ...
 ```
 
 ## Troubleshooting
 
 | Message | What to do |
 |---|---|
-| `lekha: command not found` / not recognised | Activate the virtual environment first |
-| `... has PII columns; set LEKHA_PII_KEY` | Set `LEKHA_PII_KEY` in this terminal (step 2) |
-| `cannot tell which report ... is` | Add `--report "<A24 report name>"` |
+| `lekha.exe` blocked by Smart App Control | Use `start-lekha.bat` or `python -m lekha ...` |
+| `No module named lekha` | Use the venv's Python: `.venv\Scripts\python.exe -m lekha ui` |
+| `... has PII columns; set LEKHA_PII_KEY` | Enter the PII key in the sidebar (or set `LEKHA_PII_KEY` for the command line) |
+| `cannot tell which report ... is` | Pick the report on **Load data** (or `--report` on the command line) |
 | `.xls is not supported` | Open in Excel and save as `.xlsx` |
-| Dashboard port busy | `lekha ui <engagement> --port 8502` |
+| Port 8501 busy | `python -m lekha ui --port 8502` |
 | `the PDF summary needs ReportLab` | `pip install -e ".[pdf]"` |
 
 ## For developers
