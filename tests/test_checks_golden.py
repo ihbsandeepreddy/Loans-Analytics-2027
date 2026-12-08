@@ -27,8 +27,8 @@ A20_GROUPS = ("DCI", "CR", "DL", "AC", "RR", "II", "NP", "CL", "BR", "CT")
 
 # Planted cases a check cannot see in the data (documented in the check's header).
 KNOWN_MISSES = {"II-05"}
-# Columns the A25 dictionary does not define, so these checks report "not run".
-NO_DATA = {"AC-16", "DL-16", "DL-17"}
+# Checks that report "not run" on the synthetic book (none since the dictionary extensions).
+NO_DATA: set[str] = set()
 # Listing, ranking and analytical checks that flag a clean book by design.
 LISTINGS = {
     "AC-10", "AC-14", "BR-04", "BR-05", "BR-06", "BR-07", "BR-11", "CL-07", "CT-03", "CT-04",

@@ -1,0 +1,72 @@
+[
+ {
+  "report": "EAD",
+  "column": "mob",
+  "type": "Integer",
+  "description": "Months on book - whole months from disbursement to as_on_date.",
+  "aliases": [
+   "MOB",
+   "Months on Book",
+   "Months On Book",
+   "Vintage Months",
+   "Seasoning Months"
+  ],
+  "required": "N",
+  "scope": "Basic",
+  "refs": [
+   "DL-16",
+   "DL-17"
+  ]
+ },
+ {
+  "report": "EAD",
+  "column": "covered_amount",
+  "type": "Amount",
+  "description": "Part of the gross book value covered by eligible security (secured exposure).",
+  "aliases": [
+   "Covered Amount",
+   "Covered Exposure",
+   "Secured Exposure",
+   "Secured Portion"
+  ],
+  "required": "N",
+  "scope": "Basic",
+  "refs": [
+   "AC-16"
+  ]
+ },
+ {
+  "report": "EAD",
+  "column": "uncovered_amount",
+  "type": "Amount",
+  "description": "Part of the gross book value not covered by security (unsecured exposure).",
+  "aliases": [
+   "Uncovered Amount",
+   "Uncovered Exposure",
+   "Unsecured Exposure",
+   "Unsecured Portion"
+  ],
+  "required": "N",
+  "scope": "Basic",
+  "refs": [
+   "AC-16"
+  ]
+ },
+ {
+  "report": "EAD",
+  "column": "gross_book_value",
+  "type": "Amount",
+  "description": "Gross book value (gross carrying amount before ECL) of the loan.",
+  "aliases": [
+   "GBV",
+   "Gross Book Value",
+   "Gross Carrying Amount",
+   "Gross Carrying Value"
+  ],
+  "required": "N",
+  "scope": "Basic",
+  "refs": [
+   "AC-16"
+  ]
+ }
+]

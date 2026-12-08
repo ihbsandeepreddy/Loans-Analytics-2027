@@ -552,6 +552,16 @@ def plant_all(P: Planter):
     m = (e.lan == lan) & (e.as_on_date == T)
     P.setv("EAD", m, "ead_amount", e.loc[m, "ead_amount"] + 20_000)
     P.add("RR-13", "EAD", lan, "EAD rose Rs 20,000 while principal outstanding fell", as_on=T)
+    # months on book and covered / uncovered split (extension columns, not in A25)
+    lan = P.pick("active_old", 1)[0]
+    m = (e.lan == lan) & (e.as_on_date == T)
+    P.setv("EAD", m, "mob", e.loc[m, "mob"] + 3)
+    P.add(["DL-16", "DL-17"], "EAD", lan, "MOB on the latest tape is 3 months ahead of the disbursal date",
+          as_on=T)
+    lan = P.pick("active_old", 1)[0]
+    m = (e.lan == lan) & (e.as_on_date == T)
+    P.setv("EAD", m, "covered_amount", e.loc[m, "covered_amount"] + 25_000)
+    P.add("AC-16", "EAD", lan, "Covered plus uncovered exposure exceeds GBV by Rs 25,000", as_on=T)
     wo = R["Write-off Register"]
     win = wo[wo.write_off_date > P.dates[0]]
     lan = P.pick(lm[lm.lan.isin(win.lan)], 1)
@@ -654,7 +664,9 @@ def plant_all(P: Planter):
         P.setv("EAD", m, "provision_amount", (e.loc[m, "ead_amount"] * M.weighted_pd(p, 1) * M.LGD[p] / 10000).round(2))
         P.add(["NP-01", "NP-21"], "EAD", lan[0], "System DPD reset to 0 with no receipt: overdue instalments unpaid",
               as_on=T, touch=[P.pkey(lan[0], T)])
-    st2 = last[(last.stage == "STAGE2")]
+    st2 = last[(last.stage == "STAGE2") & last.lan.isin(prev.index)]
+    # NP-22 needs a falling provision rate with rising DPD: Stage 2 on both tapes, DPD up
+    st2 = st2[(st2.lan.map(prev.stage) == "STAGE2").values & (st2.dpd.values > st2.lan.map(prev.dpd).values)]
     lan = P.pick(lm[lm.lan.isin(st2.lan)], 1)
     if lan:
         m = (e.lan == lan[0]) & (e.as_on_date == T)
@@ -1002,10 +1014,7 @@ def plant_all(P: Planter):
 
 NOT_PLANTED = {
     "DL-15": "Occurs naturally (overdue loans past maturity are in the book); listing check",
-    "DL-16": "No months-on-book column in A25, so MOB cannot be compared",
-    "DL-17": "No months-on-book column in A25, so MOB movement cannot be compared",
     "AC-10": "Statistical outlier test; run on the natural amount distribution",
-    "AC-16": "No covered / uncovered exposure columns in A25",
     "NP-04": "Portfolio roll-forward; breaks from other plants flow into it",
     "NP-07": "Appropriation on NPA loans; covered through II-09 style allocation",
     "NP-11": "Migration matrix; natural migrations exist",

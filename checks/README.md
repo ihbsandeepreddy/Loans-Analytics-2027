@@ -28,7 +28,7 @@ Implementation files (`impl.file`) sit next to their spec, for example `checks/a
 Scored by `tests/test_checks_golden.py` (and on the 3,000-loan seed-2027 book):
 
 - Every planted case is found except II-05's: a repossession sold before the Collection Report window, so the register's interest cannot be agreed to receipts (noted in the SQL header).
-- DL-16, DL-17 and AC-16 are *Not run*: A25 has no months-on-book or covered / uncovered columns.
+- DL-16, DL-17 and AC-16 run on the EAD columns kept in `src/lekha/dictionary/data/extensions.yaml` (A25 lacks them). A client EAD without them still reports *Not run*.
 - On the clean book only listing and analytical checks flag anything, by design: AC-10, AC-14, BR-04 to BR-07, BR-11, CL-07, CT-03 to CT-06, DCI-12, DL-15, NP-07, NP-11. CT-06 (Benford) does not conform on synthetic amounts, which are bounded per product.
 
 ## Running

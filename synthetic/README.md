@@ -78,10 +78,11 @@ check engine; they prove the generator:
 
 `truth/coverage.csv` gives the reason for each check not planted. In short: listing and
 statistical checks run on the natural data (early defaults, quick closures, Benford,
-outliers, concentration), portfolio and model checks are tested by recompute against the
-clean book (vintage, roll rates, ECL back-tests, EIR amortisation, ALM, disclosures), and
-three cannot be planted because A25 has no column for them (DL-16 and DL-17 need months on
-book, AC-16 needs covered and uncovered exposure).
+outliers, concentration), and portfolio and model checks are tested by recompute against the
+clean book (vintage, roll rates, ECL back-tests, EIR amortisation, ALM, disclosures).
+The EAD also carries the four columns A25 lacks (`mob`, `covered_amount`,
+`uncovered_amount`, `gross_book_value`, from `spec/a25_extensions.json`, a copy of lekha's
+`dictionary/data/extensions.yaml`), so DL-16, DL-17 and AC-16 are planted too.
 
 ## Conventions
 

@@ -8,7 +8,8 @@ entry points.
 ## 1. Dictionary (A24 + A25)
 
 Source: sheets A24 and A25 of the audit-program workbook, compiled into
-`src/lekha/dictionary/data/dictionary.yaml` (generated, committed).
+`src/lekha/dictionary/data/dictionary.yaml` (generated, committed), plus the columns A25
+lacks from `dictionary/data/extensions.yaml` (open question 3).
 
 | Fact | Value |
 |---|---|
@@ -83,7 +84,10 @@ expected tokens. The key comes from `LEKHA_PII_KEY`.
   silver/<report>/as_on_date=YYYY-MM-DD/part-<load_id>[.vN].parquet standard names, typed
   silver/_rejects/<report>/as_on_date=YYYY-MM-DD/part-<load_id>[.vN].parquet
   gold/<table>/as_on_date=YYYY-MM-DD/part-<n>.parquet              (Gold module, not built yet)
-  results/run_id=<uuid>/exceptions.parquet, check_runs.parquet      (check engine)
+  results/run_id=<uuid>/exceptions.parquet, check_runs.parquet, run.json   (check engine)
+  review/dispositions/part-<stamp>-<id>.parquet                    auditor decisions, append-only
+  exports/run_id=<uuid>/working_papers_<stamp>-<id>.xlsx           Excel working papers
+  exports/run_id=<uuid>/summary_<stamp>-<id>.pdf                   PDF summary (A27 included)
   mappings/<report>.yaml                                           header mapping, auditor-edited
   manifest.json                                                    every load
   catalog.duckdb                                                   views; safe to delete
@@ -178,6 +182,38 @@ Run, no exceptions; Run, exceptions to review; Reviewed; Run failed.
 Write them to `engagement.results_dir(run_id)/exceptions.parquet` and `check_runs.parquet`.
 `lekha.schemas.ddl(name, schema)` gives the DuckDB `CREATE TABLE`.
 
+`run.json` beside them is the run manifest: `run_id, engagement, created_at, period_start,
+period_end, as_on_date, sheets, refs, code_version` and `loads` (every current Silver load
+the run read: `load_id, report, as_on_date, source_name, sha256, rows_silver,
+rows_rejected`). Working papers print it so every number traces to a client file.
+
+**Dispositions** (`lekha.review`). Results files never change, so the status, reviewer and
+comment columns of `exceptions.parquet` stay NULL; decisions go to
+`review/dispositions/*.parquet` (`lekha.schemas.DISPOSITIONS_SCHEMA`: `check_ref, entity_id,
+status, reviewer, comment, run_id, decided_at`). `Disposition`: Open; Explained, no
+misstatement; Misstatement; Control deficiency; Follow up with client. The latest row per
+`(check_ref, entity_id)` wins and applies to every run that flags that entity.
+`review.record(e, [(ref, entity_id), ...], status, reviewer, comment, run_id)` and
+`review.latest(e)`.
+
+**Reading a run back** (`lekha.reporting`): `list_runs(e)`, `load_run(e, run_id=None)`
+(newest by default; exceptions with dispositions applied, no decision = Open) and
+`check_table(run)` (one row per check with spec fields, counts by severity, open items;
+status becomes *Reviewed* when no exception of the check is Open).
+`write_working_papers(e, run_id=None, out=None, max_rows=50_000)` writes the workbook: Run
+manifest, A27 Closure, A20/A21 in the workbook layout grouped by section with Status filled,
+Exception Log, and one tab per check with exceptions (details as columns). Exports are never
+overwritten.
+`closure_checklist(run, working_papers)` returns the 19 A27 rows with `P` / `O` / `N/A`
+cells: Working Paper (exported), Data Status (no check in scope *Not run*) and Analytics
+(all ran, none Open) come from the run through the area-to-group map in
+`reporting/closure.py`; Ind AS, TOC & TOD and Sample Docs stay `O` for the auditor; Status
+follows the workbook rule. `write_summary_pdf(e, run_id=None, out=None)` (extra `pdf`,
+ReportLab) writes the PDF: run facts, headline figures, results by group, top checks by
+amount at risk, checks not run, the A27 checklist, portfolio by product and the files read.
+`lekha demo <engagement>` generates a synthetic book next to the engagement, loads it, runs
+A20 and writes both exports.
+
 ## 5a. Check engine (`lekha.checks`)
 
 ```python
@@ -225,6 +261,16 @@ CLI: `lekha check list [--sheet a20]`, `lekha check run <engagement> [--refs A,B
   unexplained exceptions per check against `truth/anomalies.csv` and `truth/touched.csv`.
   `tests/test_checks_golden.py` runs it on a fresh seed.
 
+## 5b. Dashboards (`lekha ui <engagement>`)
+
+Streamlit, bound to localhost, optional extra `.[ui]`. Pages: engagement home, data
+readiness, check runs (run checks, export working papers), exception explorer (filters by
+check, severity, disposition, product, branch, dealer; record dispositions; open a LAN) and
+portfolio analytics (principal outstanding, disbursements, overdue DPD mix, gross NPA %,
+stage migration). Queries live in `lekha.reporting.portfolio` and read Silver only, so PII
+stays tokenised. Charts (`lekha.ui.charts`) use one fixed product-to-colour map and each has
+a table view.
+
 ## 6. For the synthetic data generator
 
 - Render each report with headers drawn from `ColumnSpec.aliases` (or the standard name),
@@ -240,5 +286,7 @@ CLI: `lekha check list [--sheet a20]`, `lekha check run <engagement> [--refs A,B
 1. `birth_date` is tokenised. Age checks (DL-12) read the raw date from Bronze inside the
    query (section 5a); deriving age at Silver would remove that need.
 2. A25 cites `DC-xx`, A20 uses `DCI-xx`.
-3. A25 has no months-on-book column and no covered / uncovered / gross-book-value columns,
-   so DL-16, DL-17 and AC-16 report *Not run, data not received* until A25 gains them.
+3. A25 has no months-on-book column and no covered / uncovered / gross-book-value columns.
+   They are kept in `dictionary/data/extensions.yaml` (EAD: `mob`, `covered_amount`,
+   `uncovered_amount`, `gross_book_value`; `origin: extension`) so DL-16, DL-17 and AC-16 run.
+   The build fails once A25 defines one of them; then drop it from the extensions file.

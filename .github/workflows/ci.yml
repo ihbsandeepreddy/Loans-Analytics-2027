@@ -16,7 +16,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
-      - run: pip install -e ".[dev]"
+      - run: pip install -e ".[dev,ui,pdf]"
       # The golden check test generates a synthetic book; it needs the generator's deps.
       - run: pip install -r synthetic/requirements.txt
       - run: ruff check src tests
