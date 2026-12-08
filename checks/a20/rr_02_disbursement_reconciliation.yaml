@@ -1,0 +1,35 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: RR-02
+source_sheet: A20
+source_row: 70
+group: 5. Roll-forward & Reconciliation
+group_code: RR
+title: Disbursement Reconciliation
+procedure: >-
+  Compare the month's total in the Disbursement Report with the new LANs and amounts added
+  to the EAD. List the difference.
+priority: Optional
+frequency: Monthly
+assertions:
+- COM
+reports:
+- name: Disbursement Report
+- name: EAD
+data_source_raw: Disbursement Report, EAD
+columns:
+- disbursed_amount
+- ead_amount
+builds_on: []
+params: {}
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/rr_02_disbursement_reconciliation.sql
+  status: planned
+entity: portfolio
+amount_at_risk: ead_amount
+judgment:
+  required: false
+  automation: full
+  reasons: []
+spec_status: draft

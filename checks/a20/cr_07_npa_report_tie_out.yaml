@@ -1,0 +1,37 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: CR-07
+source_sheet: A20
+source_row: 28
+group: 2. Cross-Report Completeness
+group_code: CR
+title: NPA Report Tie-out
+procedure: >-
+  Compare the NPA / DPD Report with the EAD. Agree the NPA count and amount, and flag LANs
+  with DPD above 90 in one report but not tagged NPA in the other.
+priority: Core
+frequency: Quarterly
+assertions:
+- CLS
+reports:
+- name: NPA Report
+- name: EAD
+data_source_raw: NPA Report, EAD
+columns:
+- lan
+- dpd
+- npa_flag
+- outstanding_principal
+builds_on: []
+params: {}
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/cr_07_npa_report_tie_out.sql
+  status: planned
+entity: lan
+amount_at_risk: outstanding_principal
+judgment:
+  required: false
+  automation: full
+  reasons: []
+spec_status: draft

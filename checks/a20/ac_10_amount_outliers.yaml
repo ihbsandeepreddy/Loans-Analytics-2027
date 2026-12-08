@@ -1,0 +1,46 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: AC-10
+source_sheet: A20
+source_row: 62
+group: 4. Amount & Terms Consistency
+group_code: AC
+title: Amount Outliers
+procedure: >-
+  Run outlier tests on loan amount. Check the top 1 percent, amounts above the product limit,
+  round amounts, and amounts just below an approval authority limit.
+priority: Optional
+frequency: Quarterly - new loans
+assertions:
+- OCC
+reports:
+- name: Loan Master
+data_source_raw: Loan Master
+columns:
+- disbursed_amount
+- sanction_amount
+- approval_level
+builds_on: []
+params:
+  top_pct:
+    default: 1
+    unit: pct
+    source: workbook
+  near_authority_limit_pct:
+    default: null
+    unit: pct
+    source: auditor
+    note: How close to an authority limit counts as 'just below'.
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/ac_10_amount_outliers.sql
+  status: planned
+entity: lan
+amount_at_risk: disbursed_amount
+judgment:
+  required: true
+  automation: assisted
+  reasons:
+  - investigative_review
+  note: Outliers and round amounts are leads, not errors; each needs review against the file.
+spec_status: draft

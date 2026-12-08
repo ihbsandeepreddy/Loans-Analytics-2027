@@ -1,0 +1,45 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: II-04
+source_sheet: A20
+source_row: 86
+group: 6. Interest Income
+group_code: II
+title: Foreclosure Interest
+procedure: >-
+  Recompute foreclosure interest up to the foreclosure date and the foreclosure charges per
+  policy. Compare with the amount collected.
+priority: Core
+frequency: Monthly
+assertions:
+- COF
+- ACC
+reports:
+- name: Closed Loan List
+- name: Collection Report
+data_source_raw: Closed Loan List, Collection Report
+columns:
+- closure_date
+- outstanding_principal
+- roi_pct
+- foreclosure_charge_amount
+supporting_columns:
+- closure_type
+builds_on: []
+params:
+  foreclosure_charge_pct:
+    default: null
+    unit: pct
+    source: policy
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/ii_04_foreclosure_interest.sql
+  status: planned
+entity: lan
+amount_at_risk: outstanding_principal
+judgment:
+  required: false
+  automation: parameterised
+  reasons:
+  - policy_threshold
+spec_status: draft

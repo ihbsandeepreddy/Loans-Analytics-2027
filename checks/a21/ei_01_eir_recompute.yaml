@@ -1,0 +1,51 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: EI-01
+source_sheet: A21
+source_row: 25
+group: 3. EIR & Ind AS 109 Income
+group_code: EI
+title: EIR Recompute
+procedure: >-
+  Recompute EIR. Build each loan's cash flows: outflow = disbursed amount - fees received
+  + directly attributable costs paid (DSA commission) - subvention received; inflows = scheduled
+  EMIs on their due dates. Compute EIR with XIRR and compare with the system EIR; list differences
+  above the tolerance.
+priority: Core
+frequency: Quarterly
+assertions:
+- ACC
+reports:
+- name: Loan Master
+- name: Repayment Schedule
+- name: EIR Schedule
+data_source_raw: Loan Master, Repayment Schedule, EIR Schedule
+columns:
+- lan
+- disbursed_amount
+- processing_fee
+- dsa_commission_amount
+- subvention_amount
+- emi_amount
+- due_date
+- eir_pct
+builds_on:
+- AC-08
+params:
+  tolerance_abs:
+    default: null
+    unit: INR
+    source: materiality
+    note: Set from performance materiality.
+severity: {}
+impl:
+  kind: python
+  file: checks/a21/ei_01_eir_recompute.py
+  status: planned
+entity: lan
+amount_at_risk: disbursed_amount
+judgment:
+  required: false
+  automation: parameterised
+  reasons:
+  - materiality
+spec_status: draft

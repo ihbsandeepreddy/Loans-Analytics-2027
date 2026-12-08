@@ -1,0 +1,57 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: DS-05
+source_sheet: A21
+source_row: 74
+group: 10. Disclosures & Risk-based Sampling
+group_code: DS
+title: Risk-based Sampling
+procedure: >-
+  Risk-based sample selection. Give each loan a risk score from the exceptions it triggered
+  in basic and advanced analytics (weighted by severity). Select the highest-scoring loans
+  for file review plus a random or monetary-unit sample from the rest; document the method
+  and parameters.
+priority: Core
+frequency: Quarterly
+assertions:
+- OCC
+- COM
+- ACC
+- COF
+- CLS
+- EXS
+- R&O
+- VAL
+reports:
+- name: Exception Log
+- name: EAD
+data_source_raw: Exception log from all analytics, EAD
+columns:
+- lan
+- exception_ref
+- exception_weight
+- outstanding_principal
+builds_on:
+- ALL
+params:
+  severity_weights:
+    default: null
+    unit: table
+    source: auditor
+  sample_size:
+    default: null
+    unit: count
+    source: auditor
+severity: {}
+impl:
+  kind: python
+  file: checks/a21/ds_05_risk_based_sampling.py
+  status: planned
+entity: lan
+amount_at_risk: outstanding_principal
+judgment:
+  required: true
+  automation: assisted
+  reasons:
+  - model_assumptions
+  note: Risk scoring weights and sample design are the auditor's choices and must be documented.
+spec_status: draft

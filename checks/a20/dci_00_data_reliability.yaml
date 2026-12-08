@@ -1,0 +1,49 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: DCI-00
+source_sheet: A20
+source_row: 9
+group: 1. Data Completeness & Integrity
+group_code: DCI
+title: Data Reliability
+procedure: >-
+  Before any analytics, establish that the data is reliable. Obtain reports directly from
+  the system or witness the extraction; record the report name, parameters / query, run date
+  and as-on date; agree record counts and totals to system screens and the GL (SA 500 - information
+  produced by the entity).
+priority: Core
+frequency: Each data cut
+assertions:
+- COM
+- ACC
+reports:
+- name: ALL
+- name: System screens
+- name: GL/TB
+data_source_raw: All reports, System screens, GL/TB
+columns:
+- record_count
+- control_total_amount
+- query_parameters
+supporting_columns:
+- extracted_by
+- report_name
+- run_date
+builds_on: []
+params: {}
+severity: {}
+impl:
+  kind: python
+  file: checks/a20/dci_00_data_reliability.py
+  status: planned
+entity: report
+amount_at_risk: control_total_amount
+judgment:
+  required: true
+  automation: manual_heavy
+  reasons:
+  - external_evidence
+  - documentary_approval
+  note: >-
+    Extraction must be witnessed and counts agreed to system screens; the app records the
+    extraction log and control totals, the auditor concludes on reliability (SA 500).
+spec_status: draft

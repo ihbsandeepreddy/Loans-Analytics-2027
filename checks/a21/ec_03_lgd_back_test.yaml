@@ -1,0 +1,53 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: EC-03
+source_sheet: A21
+source_row: 17
+group: 2. ECL Model Validation
+group_code: EC
+title: LGD Back-test
+procedure: >-
+  LGD back-test. For loans that defaulted at least 24 months ago, discount all recoveries
+  after default (collections, repossession sale, settlement) to the default date at EIR. Realised
+  LGD = 1 - PV of recoveries / EAD at default. Compare with model LGD by product and collateral
+  and flag under-estimates.
+priority: Core
+frequency: Year-end
+assertions:
+- VAL
+reports:
+- name: NPA Report
+- name: Collection Report
+- name: Repossession Register
+- name: Closed Loan List
+- name: ECL Model
+data_source_raw: NPA Report, Collection Report, Repossession Register, Closed Loan List, ECL
+  Model
+columns:
+- lan
+- npa_date
+- ead_amount
+- receipt_amount
+- receipt_date
+- sale_proceeds_amount
+- settlement_amount
+- eir_pct
+- lgd_pct
+builds_on:
+- II-05
+params: {}
+severity: {}
+impl:
+  kind: python
+  file: checks/a21/ec_03_lgd_back_test.py
+  status: planned
+entity: segment
+amount_at_risk: ead_amount
+judgment:
+  required: true
+  automation: assisted
+  reasons:
+  - model_assumptions
+  note: >-
+    Realised LGD depends on workout window and recovery assumptions; under-estimates need
+    judgment.
+spec_status: draft

@@ -1,0 +1,45 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: DCI-11
+source_sheet: A20
+source_row: 20
+group: 1. Data Completeness & Integrity
+group_code: DCI
+title: Post-disbursal Changes
+procedure: >-
+  Use the change log to list LANs where ROI, tenure, EMI, due date or customer details were
+  changed after disbursement. Check each change has an approval and test its effect on interest
+  and DPD.
+priority: Optional
+frequency: Quarterly
+assertions:
+- ACC
+- OCC
+reports:
+- name: Audit Trail / Change Log
+data_source_raw: Audit Trail / Change Log
+columns:
+- lan
+- field_changed
+- old_value
+- new_value
+- maker_id
+- change_date
+builds_on: []
+params: {}
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/dci_11_post_disbursal_changes.sql
+  status: planned
+entity: lan
+amount_at_risk: null
+judgment:
+  required: true
+  automation: assisted
+  reasons:
+  - documentary_approval
+  - investigative_review
+  note: >-
+    Listing changes is automatic; whether each change was approved and its effect on interest
+    and DPD is acceptable needs review of approvals.
+spec_status: draft

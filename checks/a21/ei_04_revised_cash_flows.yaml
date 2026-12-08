@@ -1,0 +1,49 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: EI-04
+source_sheet: A21
+source_row: 28
+group: 3. EIR & Ind AS 109 Income
+group_code: EI
+title: Revised Cash Flows
+procedure: >-
+  Revised cash flows. For floating-rate resets, check EIR was re-estimated from the reset
+  date. For fixed-rate loans with part-prepayment, recompute the catch-up adjustment (PV of
+  revised cash flows at original EIR) and compare with the amount booked.
+priority: Optional
+frequency: Quarterly
+assertions:
+- ACC
+reports:
+- name: Rate Reset Log
+- name: Collection Report
+- name: EIR Schedule
+data_source_raw: Rate Reset Log, Collection Report, EIR Schedule
+columns:
+- lan
+- reset_date
+- roi_after_pct
+- part_payment_amount
+- eir_pct
+- unamortised_fee_amount
+builds_on:
+- AC-12
+params:
+  tolerance_abs:
+    default: null
+    unit: INR
+    source: materiality
+    note: Set from performance materiality.
+severity: {}
+impl:
+  kind: python
+  file: checks/a21/ei_04_revised_cash_flows.py
+  status: planned
+entity: lan
+amount_at_risk: part_payment_amount
+judgment:
+  required: false
+  automation: parameterised
+  reasons:
+  - accounting_judgment
+  - materiality
+spec_status: draft

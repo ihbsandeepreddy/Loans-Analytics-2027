@@ -1,0 +1,50 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: EC-09
+source_sheet: A21
+source_row: 23
+group: 2. ECL Model Validation
+group_code: EC
+title: ECL Sensitivity
+procedure: >-
+  Sensitivity. Recompute ECL with PD +/-10%, LGD +/-5 points, changed scenario weights and
+  a changed Stage 2 threshold. Identify the assumptions that move ECL most, for audit focus
+  and disclosure.
+priority: Optional
+frequency: Year-end
+assertions:
+- VAL
+reports:
+- name: ECL Model
+- name: EAD
+data_source_raw: ECL Model, EAD
+columns:
+- pd_pct
+- lgd_pct
+- ead_amount
+- scenario_weight_pct
+- stage
+builds_on:
+- EC-01
+params:
+  pd_shock_pct:
+    default: 10
+    unit: pct
+    source: workbook
+  lgd_shock_points:
+    default: 5
+    unit: pct points
+    source: workbook
+severity: {}
+impl:
+  kind: python
+  file: checks/a21/ec_09_ecl_sensitivity.py
+  status: planned
+entity: portfolio
+amount_at_risk: ead_amount
+judgment:
+  required: true
+  automation: assisted
+  reasons:
+  - model_assumptions
+  note: Sensitivity output informs audit focus and disclosure; it does not produce exceptions.
+spec_status: draft

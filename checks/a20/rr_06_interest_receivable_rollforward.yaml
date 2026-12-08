@@ -1,0 +1,44 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: RR-06
+source_sheet: A20
+source_row: 74
+group: 5. Roll-forward & Reconciliation
+group_code: RR
+title: Interest Receivable Rollforward
+procedure: >-
+  Roll forward interest receivable: Opening + Accrual - Collected - Reversal / Write-off =
+  Closing. Agree the closing to the EAD and the GL.
+priority: Core
+frequency: Monthly
+assertions:
+- COM
+reports:
+- name: EAD
+- name: Interest File
+- name: GL/TB
+data_source_raw: EAD, Interest File, GL/TB
+columns:
+- opening_accrued_interest
+- interest_accrued
+- interest_collected
+- interest_reversed
+builds_on: []
+params:
+  tolerance_abs:
+    default: null
+    unit: INR
+    source: materiality
+    note: Set from performance materiality.
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/rr_06_interest_receivable_rollforward.sql
+  status: planned
+entity: portfolio
+amount_at_risk: opening_accrued_interest
+judgment:
+  required: false
+  automation: parameterised
+  reasons:
+  - materiality
+spec_status: draft

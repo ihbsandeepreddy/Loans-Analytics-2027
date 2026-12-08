@@ -1,0 +1,49 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: DT-04
+source_sheet: A21
+source_row: 35
+group: 4. Transfers & Derecognition
+group_code: DT
+title: Holding Period & MRR
+procedure: >-
+  Minimum holding period and MRR. Compute MOB at transfer for each loan and compare with the
+  minimum holding period for its tenure; compare retained share with the MRR in the TDC Directions.
+priority: Optional
+frequency: Quarterly
+assertions:
+- R&O
+reports:
+- name: Assignment Register
+- name: Loan Master
+data_source_raw: Assignment Register, Loan Master
+columns:
+- lan
+- disbursement_date
+- assignment_date
+- tenure_months
+- retained_pct
+builds_on:
+- CR-10
+params:
+  min_holding_period_months:
+    default: null
+    unit: months
+    source: regulation
+    note: By tenure, per the RBI transfer / securitisation Directions.
+  mrr_pct:
+    default: null
+    unit: pct
+    source: regulation
+severity: {}
+impl:
+  kind: python
+  file: checks/a21/dt_04_holding_period_mrr.py
+  status: planned
+entity: lan
+amount_at_risk: null
+judgment:
+  required: false
+  automation: parameterised
+  reasons:
+  - regulatory_interpretation
+spec_status: draft

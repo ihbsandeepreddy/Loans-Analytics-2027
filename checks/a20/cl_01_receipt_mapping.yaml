@@ -1,0 +1,35 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: CL-01
+source_sheet: A20
+source_row: 122
+group: 8. Collections & Closure
+group_code: CL
+title: Receipt Mapping
+procedure: >-
+  Check every receipt maps to a valid, open LAN. List receipts in suspense or against unknown
+  LANs.
+priority: Core
+frequency: Monthly
+assertions:
+- COM
+reports:
+- name: Collection Report
+data_source_raw: Collection Report
+columns:
+- receipt_no
+- lan
+- receipt_amount
+builds_on: []
+params: {}
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/cl_01_receipt_mapping.sql
+  status: planned
+entity: receipt
+amount_at_risk: receipt_amount
+judgment:
+  required: false
+  automation: full
+  reasons: []
+spec_status: draft

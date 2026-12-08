@@ -1,0 +1,54 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: FN-01
+source_sheet: A21
+source_row: 42
+group: 6. Fraud Networks & Anomalies
+group_code: FN
+title: Link Analysis
+procedure: >-
+  Link analysis. Build a network with customers as nodes and shared attributes (mobile, email,
+  address, bank account, device ID, employer, guarantor, co-applicant) as links. List clusters
+  above the size threshold with their total exposure and default rate; review clusters with
+  high early default or a single beneficiary account.
+priority: Core
+frequency: Quarterly
+assertions:
+- OCC
+- EXS
+reports:
+- name: Customer Master
+- name: Application Data
+- name: EAD
+data_source_raw: Customer Master, Application Data, EAD
+columns:
+- customer_id
+- mobile_no
+- email
+- address
+- bank_account_no
+- device_id
+- employer_name
+- guarantor_id
+- outstanding_principal
+- dpd
+builds_on:
+- BR-02
+params:
+  min_cluster_size:
+    default: null
+    unit: count
+    source: auditor
+severity: {}
+impl:
+  kind: python
+  file: checks/a21/fn_01_link_analysis.py
+  status: planned
+entity: cluster
+amount_at_risk: outstanding_principal
+judgment:
+  required: true
+  automation: assisted
+  reasons:
+  - investigative_review
+  note: Network clusters are fraud leads that need review.
+spec_status: draft

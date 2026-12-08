@@ -1,0 +1,47 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: FN-02
+source_sheet: A21
+source_row: 43
+group: 6. Fraud Networks & Anomalies
+group_code: FN
+title: Fuzzy De-duplication
+procedure: >-
+  Fuzzy customer de-duplication. Match customers on name similarity (Jaro-Winkler 0.9 or above)
+  together with the same date of birth, father's name or address. Flag one person holding
+  several Customer IDs, which defeats exposure limits and borrower-level NPA tagging.
+priority: Core
+frequency: Annual
+assertions:
+- OCC
+- CLS
+reports:
+- name: Customer Master
+data_source_raw: Customer Master
+columns:
+- customer_id
+- customer_name
+- birth_date
+- father_name
+- address
+- pan
+builds_on:
+- NP-05
+params:
+  jaro_winkler_min:
+    default: 0.9
+    unit: score
+    source: workbook
+severity: {}
+impl:
+  kind: python
+  file: checks/a21/fn_02_fuzzy_de_duplication.py
+  status: planned
+entity: customer
+amount_at_risk: null
+judgment:
+  required: true
+  automation: assisted
+  reasons:
+  - investigative_review
+  note: Fuzzy matches need confirmation that they are the same person.
+spec_status: draft

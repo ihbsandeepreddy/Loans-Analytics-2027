@@ -1,0 +1,52 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: NP-21
+source_sheet: A20
+source_row: 118
+group: 7. NPA & Staging
+group_code: NP
+title: Sharp DPD Improvement
+procedure: >-
+  Flag loans where DPD fell sharply between tapes (e.g. moved down by 30 days or more, or
+  out of a bucket). Agree the fall to receipts in the period; list cures with no matching
+  receipt for review.
+priority: Core
+frequency: Monthly
+assertions:
+- CLS
+- OCC
+reports:
+- name: EAD
+  periods:
+  - previous
+  - current
+- name: NPA Report
+  periods:
+  - previous
+  - current
+- name: Collection Report
+data_source_raw: EAD / NPA Report (previous and current), Collection Report
+columns:
+- lan
+- dpd
+- receipt_amount
+- receipt_date
+- as_on_date
+builds_on: []
+params:
+  dpd_drop_days:
+    default: 30
+    unit: days
+    source: workbook
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/np_21_sharp_dpd_improvement.sql
+  status: planned
+entity: lan
+amount_at_risk: receipt_amount
+judgment:
+  required: false
+  automation: parameterised
+  reasons:
+  - policy_threshold
+spec_status: draft

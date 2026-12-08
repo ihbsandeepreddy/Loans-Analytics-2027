@@ -1,0 +1,38 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: CR-09
+source_sheet: A20
+source_row: 30
+group: 2. Cross-Report Completeness
+group_code: CR
+title: Write-off Match
+procedure: >-
+  Match the Write-off Register to the EAD. Confirm technically written-off LANs are excluded
+  from the live EAD (or reported separately), and that any recovery on them is tracked.
+priority: Core
+frequency: Quarterly
+assertions:
+- EXS
+reports:
+- name: Write-off Register
+- name: EAD
+data_source_raw: Write-off Register, EAD
+columns:
+- lan
+- write_off_date
+- outstanding_principal
+supporting_columns:
+- write_off_type
+builds_on: []
+params: {}
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/cr_09_write_off_match.sql
+  status: planned
+entity: lan
+amount_at_risk: outstanding_principal
+judgment:
+  required: false
+  automation: full
+  reasons: []
+spec_status: draft

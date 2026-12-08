@@ -1,0 +1,47 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: BR-04
+source_sheet: A20
+source_row: 135
+group: 9. Disbursement & Borrower Red Flags
+group_code: BR
+title: Early Defaults
+procedure: >-
+  List early defaults: first EMI unpaid or DPD above 30 within 3 months of disbursement. Group
+  by branch, dealer and agent to identify clusters.
+priority: Core
+frequency: Quarterly
+assertions:
+- OCC
+- EXS
+reports:
+- name: NPA Report
+- name: Loan Master
+data_source_raw: NPA Report, Loan Master
+columns:
+- disbursement_date
+- dpd
+- branch_code
+- dealer_code
+builds_on: []
+params:
+  early_default_dpd:
+    default: 30
+    unit: days
+    source: workbook
+  early_default_window_months:
+    default: 3
+    unit: months
+    source: workbook
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/br_04_early_defaults.sql
+  status: planned
+entity: lan
+amount_at_risk: null
+judgment:
+  required: false
+  automation: parameterised
+  reasons:
+  - policy_threshold
+spec_status: draft

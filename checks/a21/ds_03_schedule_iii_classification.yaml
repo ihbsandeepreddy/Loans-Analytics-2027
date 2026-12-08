@@ -1,0 +1,45 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: DS-03
+source_sheet: A21
+source_row: 72
+group: 10. Disclosures & Risk-based Sampling
+group_code: DS
+title: Schedule III Classification
+procedure: >-
+  Schedule III loan classification. Recompute loans by secured / unsecured, borrower type
+  and amortised cost; agree to the Division III notes.
+priority: Core
+frequency: Year-end
+assertions:
+- CLS
+reports:
+- name: Loan Master
+- name: EAD
+data_source_raw: Loan Master, EAD
+columns:
+- lan
+- security_type
+- borrower_type
+- outstanding_principal
+- provision_amount
+builds_on:
+- DCI-08
+params:
+  tolerance_abs:
+    default: null
+    unit: INR
+    source: materiality
+    note: Set from performance materiality.
+severity: {}
+impl:
+  kind: sql
+  file: checks/a21/ds_03_schedule_iii_classification.sql
+  status: planned
+entity: portfolio
+amount_at_risk: outstanding_principal
+judgment:
+  required: false
+  automation: parameterised
+  reasons:
+  - materiality
+spec_status: draft

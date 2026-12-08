@@ -1,0 +1,44 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: II-02
+source_sheet: A20
+source_row: 84
+group: 6. Interest Income
+group_code: II
+title: Interest Start Bank
+procedure: >-
+  Recompute interest from the actual bank debit date. List LANs where the system start date
+  is earlier or later than the bank date, with the interest impact.
+priority: Core
+frequency: Quarterly
+assertions:
+- OCC
+- COF
+reports:
+- name: Bank Statement
+- name: Loan Master
+data_source_raw: Bank Statement, Loan Master
+columns:
+- bank_debit_date
+- interest_start_date
+- roi_pct
+- disbursed_amount
+builds_on: []
+params:
+  tolerance_abs:
+    default: null
+    unit: INR
+    source: materiality
+    note: Set from performance materiality.
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/ii_02_interest_start_bank.sql
+  status: planned
+entity: lan
+amount_at_risk: disbursed_amount
+judgment:
+  required: false
+  automation: parameterised
+  reasons:
+  - materiality
+spec_status: draft

@@ -1,0 +1,44 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: AC-02
+source_sheet: A20
+source_row: 54
+group: 4. Amount & Terms Consistency
+group_code: AC
+title: Tranche Totals
+procedure: >-
+  For loans disbursed in tranches, sum the tranches per LAN. Flag a cumulative total above
+  sanction and tranches paid after the sanction validity period.
+priority: Optional
+frequency: Quarterly - new loans
+assertions:
+- OCC
+- ACC
+reports:
+- name: Disbursement Report
+data_source_raw: Disbursement Report
+columns:
+- lan
+- tranche_amount
+- tranche_date
+- sanction_amount
+supporting_columns:
+- tranche_no
+builds_on: []
+params:
+  sanction_validity_days:
+    default: null
+    unit: days
+    source: policy
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/ac_02_tranche_totals.sql
+  status: planned
+entity: lan
+amount_at_risk: sanction_amount
+judgment:
+  required: false
+  automation: parameterised
+  reasons:
+  - policy_threshold
+spec_status: draft

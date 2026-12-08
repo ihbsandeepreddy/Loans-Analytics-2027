@@ -1,0 +1,46 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: II-14
+source_sheet: A20
+source_row: 96
+group: 6. Interest Income
+group_code: II
+title: Bounce Charges
+procedure: >-
+  Recompute bounce and late-payment charges (number of bounces or overdue days x rate). Compare
+  with the charges booked, check the timing of recognition (on receipt or accrual per policy),
+  and agree to the GL.
+priority: Optional
+frequency: Quarterly
+assertions:
+- ACC
+- OCC
+reports:
+- name: Collection Report
+- name: GL/TB
+data_source_raw: Collection Report, GL/TB
+columns:
+- bounce_count
+- dpd
+- bounce_charge_rate
+- charges_allocated
+supporting_columns:
+- penal_charge_amount
+builds_on: []
+params:
+  bounce_charge_rate:
+    default: null
+    unit: INR
+    source: policy
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/ii_14_bounce_charges.sql
+  status: planned
+entity: lan
+amount_at_risk: charges_allocated
+judgment:
+  required: false
+  automation: parameterised
+  reasons:
+  - policy_threshold
+spec_status: draft

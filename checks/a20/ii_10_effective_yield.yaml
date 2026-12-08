@@ -1,0 +1,43 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: II-10
+source_sheet: A20
+source_row: 92
+group: 6. Interest Income
+group_code: II
+title: Effective Yield
+procedure: >-
+  Compute effective yield by product: Interest / Average EAD. Compare month on month and against
+  the ROI range. Investigate outliers.
+priority: Optional
+frequency: Monthly
+assertions:
+- ACC
+reports:
+- name: Interest File
+- name: EAD
+data_source_raw: Interest File, EAD
+columns:
+- interest_income
+- ead_amount
+- product_code
+builds_on: []
+params:
+  yield_swing_pct:
+    default: null
+    unit: pct
+    source: auditor
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/ii_10_effective_yield.sql
+  status: planned
+entity: product
+amount_at_risk: ead_amount
+judgment:
+  required: true
+  automation: assisted
+  reasons:
+  - investigative_review
+  note: >-
+    Yield swings and outliers need explanation; the threshold and conclusion are the auditor's.
+spec_status: draft

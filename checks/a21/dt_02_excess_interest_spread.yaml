@@ -1,0 +1,47 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: DT-02
+source_sheet: A21
+source_row: 33
+group: 4. Transfers & Derecognition
+group_code: DT
+title: Excess Interest Spread
+procedure: >-
+  Excess interest spread (EIS). Recompute the EIS receivable = PV of (borrower interest -
+  investor yield - servicing fee) over the pool's expected life using prepayment and default
+  assumptions. Roll forward opening + new - realised +/- fair value change = closing; agree
+  to the books.
+priority: Optional
+frequency: Quarterly
+assertions:
+- VAL
+- ACC
+reports:
+- name: Assignment Register
+- name: EAD
+- name: GL/TB
+data_source_raw: Assignment Register, EAD, GL/TB
+columns:
+- pool_id
+- outstanding_principal
+- roi_pct
+- investor_yield_pct
+- servicing_fee_pct
+- eis_receivable_amount
+builds_on:
+- CR-10
+params: {}
+severity: {}
+impl:
+  kind: python
+  file: checks/a21/dt_02_excess_interest_spread.py
+  status: planned
+entity: pool
+amount_at_risk: outstanding_principal
+judgment:
+  required: true
+  automation: assisted
+  reasons:
+  - model_assumptions
+  - accounting_judgment
+  note: EIS valuation depends on prepayment, default and discount assumptions.
+spec_status: draft

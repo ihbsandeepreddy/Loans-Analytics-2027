@@ -1,0 +1,36 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: NP-11
+source_sheet: A20
+source_row: 108
+group: 7. NPA & Staging
+group_code: NP
+title: Stage Migration
+procedure: >-
+  Build the stage migration matrix (previous vs current stage). Investigate direct jumps (Stage
+  1 to 3, Stage 3 to 1) and large movements.
+priority: Optional
+frequency: Quarterly
+assertions:
+- CLS
+reports:
+- name: EAD
+data_source_raw: EAD
+columns:
+- stage
+- outstanding_principal
+builds_on: []
+params: {}
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/np_11_stage_migration.sql
+  status: planned
+entity: lan
+amount_at_risk: outstanding_principal
+judgment:
+  required: true
+  automation: assisted
+  reasons:
+  - investigative_review
+  note: Direct stage jumps are not necessarily wrong; each needs investigation.
+spec_status: draft

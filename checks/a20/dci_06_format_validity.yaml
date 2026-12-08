@@ -1,0 +1,52 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: DCI-06
+source_sheet: A20
+source_row: 15
+group: 1. Data Completeness & Integrity
+group_code: DCI
+title: Format Validity
+procedure: >-
+  Test the format of key fields. Flag the wrong LAN length or prefix, invalid PAN / mobile
+  / PIN pattern, text in amount or date fields, and default dates (1900, 9999, 01-01-1970).
+priority: Optional
+frequency: Annual
+assertions:
+- ACC
+reports:
+- name: Loan Master
+- name: Customer Master
+data_source_raw: Loan Master, Customer Master
+columns:
+- lan
+- pan
+- mobile_no
+- pin_code
+column_selectors:
+- type:Date
+builds_on: []
+params:
+  lan_pattern:
+    default: null
+    unit: regex
+    source: policy
+    note: Client LAN length and prefix.
+  default_dates:
+    default:
+    - '1900-01-01'
+    - '9999-12-31'
+    - '1970-01-01'
+    unit: date list
+    source: workbook
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/dci_06_format_validity.sql
+  status: planned
+entity: lan
+amount_at_risk: null
+judgment:
+  required: false
+  automation: parameterised
+  reasons:
+  - policy_threshold
+spec_status: draft

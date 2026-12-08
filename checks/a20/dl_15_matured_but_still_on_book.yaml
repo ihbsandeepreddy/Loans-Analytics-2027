@@ -1,0 +1,46 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: DL-15
+source_sheet: A20
+source_row: 49
+group: 3. Date Logic
+group_code: DL
+title: Matured but Still On-Book
+procedure: >-
+  List loans past their maturity date that are still on the books with outstanding balance,
+  including those appearing matured in consecutive tapes. Confirm they are overdue, correctly
+  classified (NP-02) and that interest is handled per II-06.
+priority: Core
+frequency: Monthly
+assertions:
+- CLS
+- EXS
+reports:
+- name: EAD
+  periods:
+  - previous
+  - current
+- name: Loan Master
+data_source_raw: EAD (previous and current), Loan Master
+columns:
+- lan
+- maturity_date
+- outstanding_principal
+- dpd
+- as_on_date
+builds_on: []
+related:
+- NP-02
+- II-06
+params: {}
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/dl_15_matured_but_still_on_book.sql
+  status: planned
+entity: lan
+amount_at_risk: outstanding_principal
+judgment:
+  required: false
+  automation: full
+  reasons: []
+spec_status: draft

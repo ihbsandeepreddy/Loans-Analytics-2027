@@ -1,0 +1,34 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: DL-14
+source_sheet: A20
+source_row: 48
+group: 3. Date Logic
+group_code: DL
+title: Maturity Before Disbursal / Sanction
+procedure: Flag loans whose maturity date is on or before the disbursement or sanction date.
+priority: Core
+frequency: Quarterly - new loans
+assertions:
+- ACC
+- OCC
+reports:
+- name: Loan Master
+data_source_raw: Loan Master
+columns:
+- maturity_date
+- disbursement_date
+- sanction_date
+builds_on: []
+params: {}
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/dl_14_maturity_before_disbursal_sanction.sql
+  status: planned
+entity: lan
+amount_at_risk: null
+judgment:
+  required: false
+  automation: full
+  reasons: []
+spec_status: draft

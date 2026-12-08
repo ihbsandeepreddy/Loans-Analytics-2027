@@ -1,0 +1,50 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: AC-08
+source_sheet: A20
+source_row: 60
+group: 4. Amount & Terms Consistency
+group_code: AC
+title: Upfront Fees
+procedure: >-
+  Compare upfront fees and charges collected (processing fee, documentation, insurance) with
+  the policy rate. Confirm fees forming part of the effective interest rate are deferred through
+  EIR and not taken to income upfront; agree to the GL.
+priority: Optional
+frequency: Quarterly - new loans
+assertions:
+- ACC
+- OCC
+reports:
+- name: Loan Master
+- name: GL/TB
+data_source_raw: Loan Master, GL/TB
+columns:
+- processing_fee
+- sanction_amount
+- gl_balance
+supporting_columns:
+- processing_fee_pct
+builds_on: []
+params:
+  fee_rates:
+    default: null
+    unit: table
+    source: policy
+    note: Policy fee rates by product.
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/ac_08_upfront_fees.sql
+  status: planned
+entity: lan
+amount_at_risk: sanction_amount
+judgment:
+  required: true
+  automation: assisted
+  reasons:
+  - accounting_judgment
+  - policy_threshold
+  note: >-
+    Which fees form part of the effective interest rate is an Ind AS 109 judgment; the check
+    can only compare fees with policy rates and the deferral actually booked.
+spec_status: draft

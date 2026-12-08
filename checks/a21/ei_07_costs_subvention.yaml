@@ -1,0 +1,48 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: EI-07
+source_sheet: A21
+source_row: 31
+group: 3. EIR & Ind AS 109 Income
+group_code: EI
+title: Costs & Subvention
+procedure: >-
+  Costs and subvention in EIR. Agree total DSA commissions, dealer payouts and subvention
+  in the GL to the amounts loaded into EIR schedules. Flag amounts expensed or taken to income
+  upfront instead of amortised.
+priority: Optional
+frequency: Quarterly
+assertions:
+- ACC
+- CLS
+reports:
+- name: GL/TB
+- name: EIR Schedule
+data_source_raw: GL/TB, EIR Schedule
+columns:
+- dsa_commission_amount
+- subvention_amount
+- dealer_payable_amount
+- gl_balance
+- lan
+builds_on:
+- II-11
+params:
+  tolerance_abs:
+    default: null
+    unit: INR
+    source: materiality
+    note: Set from performance materiality.
+severity: {}
+impl:
+  kind: python
+  file: checks/a21/ei_07_costs_subvention.py
+  status: planned
+entity: gl_account
+amount_at_risk: dsa_commission_amount
+judgment:
+  required: false
+  automation: parameterised
+  reasons:
+  - accounting_judgment
+  - materiality
+spec_status: draft

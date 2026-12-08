@@ -1,0 +1,44 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: II-08
+source_sheet: A20
+source_row: 90
+group: 6. Interest Income
+group_code: II
+title: Advance EMI
+procedure: >-
+  List customers who paid more than one EMI in advance. Test that interest charged on the
+  advance EMI amount was reversed and that the reversal is correct (SMS paras 7(5), 8).
+priority: Core
+frequency: Monthly
+assertions:
+- ACC
+- VAL
+reports:
+- name: Collection Report
+- name: Interest File
+data_source_raw: Collection Report, Interest File
+columns:
+- advance_receipt_amount
+- receipt_date
+- due_date
+- interest_reversed
+builds_on: []
+params:
+  advance_emi_threshold:
+    default: 1
+    unit: EMIs
+    source: workbook
+    note: More than one EMI in advance.
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/ii_08_advance_emi.sql
+  status: planned
+entity: lan
+amount_at_risk: advance_receipt_amount
+judgment:
+  required: false
+  automation: parameterised
+  reasons:
+  - regulatory_interpretation
+spec_status: draft

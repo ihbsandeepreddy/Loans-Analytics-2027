@@ -1,0 +1,50 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: FN-06
+source_sheet: A21
+source_row: 47
+group: 6. Fraud Networks & Anomalies
+group_code: FN
+title: Multivariate Outliers
+procedure: >-
+  Multivariate outliers. Score loans with z-scores or an isolation forest on combined features
+  (amount vs income, LTV, tenure, ROI, approval time, dealer, location). Review the top 1%
+  of outliers.
+priority: Optional
+frequency: Annual
+assertions:
+- OCC
+reports:
+- name: Loan Master
+- name: Customer Master
+- name: Event Log
+data_source_raw: Loan Master, Customer Master, Event Log
+columns:
+- disbursed_amount
+- monthly_income
+- asset_cost
+- tenure_months
+- roi_pct
+- dealer_code
+- pin_code
+builds_on:
+- CT-06
+params:
+  top_pct:
+    default: 1
+    unit: pct
+    source: workbook
+severity: {}
+impl:
+  kind: python
+  file: checks/a21/fn_06_multivariate_outliers.py
+  status: planned
+entity: lan
+amount_at_risk: disbursed_amount
+judgment:
+  required: true
+  automation: assisted
+  reasons:
+  - investigative_review
+  - model_assumptions
+  note: Multivariate outliers are leads only.
+spec_status: draft

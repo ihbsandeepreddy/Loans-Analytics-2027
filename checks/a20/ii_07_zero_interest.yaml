@@ -1,0 +1,37 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: II-07
+source_sheet: A20
+source_row: 89
+group: 6. Interest Income
+group_code: II
+title: Zero Interest
+procedure: >-
+  Flag active, performing loans with zero interest for the month, and loans with interest
+  but zero outstanding.
+priority: Core
+frequency: Monthly
+assertions:
+- COM
+- OCC
+reports:
+- name: EAD
+- name: Interest File
+data_source_raw: EAD, Interest File
+columns:
+- outstanding_principal
+- interest_income
+- loan_status
+builds_on: []
+params: {}
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/ii_07_zero_interest.sql
+  status: planned
+entity: lan
+amount_at_risk: outstanding_principal
+judgment:
+  required: false
+  automation: full
+  reasons: []
+spec_status: draft

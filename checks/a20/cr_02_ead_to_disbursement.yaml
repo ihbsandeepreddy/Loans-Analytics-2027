@@ -1,0 +1,37 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: CR-02
+source_sheet: A20
+source_row: 23
+group: 2. Cross-Report Completeness
+group_code: CR
+title: EAD to Disbursement
+procedure: >-
+  Match every LAN in the EAD back to a disbursement record. List LANs with no disbursement
+  record (possible non-existent loans).
+priority: Core
+frequency: Monthly
+assertions:
+- EXS
+- OCC
+reports:
+- name: EAD
+- name: Disbursement Report
+- name: Loan Master
+data_source_raw: EAD, Disbursement Report, Loan Master
+columns:
+- lan
+- disbursement_date
+builds_on: []
+params: {}
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/cr_02_ead_to_disbursement.sql
+  status: planned
+entity: lan
+amount_at_risk: null
+judgment:
+  required: false
+  automation: full
+  reasons: []
+spec_status: draft

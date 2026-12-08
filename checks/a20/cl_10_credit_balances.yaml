@@ -1,0 +1,44 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: CL-10
+source_sheet: A20
+source_row: 131
+group: 8. Collections & Closure
+group_code: CL
+title: Credit Balances
+procedure: >-
+  List loans with a credit balance (over-collection). Check whether a refund is due, and the
+  ageing.
+priority: Optional
+frequency: Quarterly
+assertions:
+- VAL
+reports:
+- name: EAD
+- name: Collection Report
+data_source_raw: EAD, Collection Report
+columns:
+- outstanding_principal
+- receipt_amount
+builds_on: []
+params:
+  ageing_buckets_days:
+    default:
+    - 30
+    - 90
+    - 180
+    - 365
+    unit: days
+    source: auditor
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/cl_10_credit_balances.sql
+  status: planned
+entity: lan
+amount_at_risk: outstanding_principal
+judgment:
+  required: false
+  automation: parameterised
+  reasons:
+  - policy_threshold
+spec_status: draft

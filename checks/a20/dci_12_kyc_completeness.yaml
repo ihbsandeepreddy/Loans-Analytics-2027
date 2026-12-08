@@ -1,0 +1,49 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: DCI-12
+source_sheet: A20
+source_row: 21
+group: 1. Data Completeness & Integrity
+group_code: DCI
+title: KYC Completeness
+procedure: >-
+  Check KYC. KYC completion date must be on or before disbursement; PAN and CKYC number must
+  be present; flag customers whose periodic KYC updation is overdue for their risk category.
+priority: Core
+frequency: Quarterly
+assertions:
+- OCC
+reports:
+- name: Customer Master
+- name: Loan Master
+data_source_raw: Customer Master, Loan Master
+columns:
+- kyc_date
+- disbursement_date
+- pan
+- ckyc_no
+- risk_category
+- last_kyc_update_date
+builds_on: []
+params:
+  kyc_update_years:
+    default:
+      high: 2
+      medium: 8
+      low: 10
+    unit: years
+    source: regulation
+    note: Periodic KYC updation by risk category per the RBI KYC Directions; confirm current
+      values.
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/dci_12_kyc_completeness.sql
+  status: planned
+entity: customer
+amount_at_risk: null
+judgment:
+  required: false
+  automation: parameterised
+  reasons:
+  - regulatory_interpretation
+spec_status: draft

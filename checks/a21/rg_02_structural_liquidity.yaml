@@ -1,0 +1,49 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: RG-02
+source_sheet: A21
+source_row: 63
+group: 9. Regulatory Analytics
+group_code: RG
+title: Structural Liquidity
+procedure: >-
+  Structural liquidity (ALM). Rebuild maturity buckets of loan inflows from repayment schedules
+  as at the reporting date; place NPA balances in the buckets required by the ALM Directions.
+  Agree to the ALM return and check mismatch limits by bucket.
+priority: Core
+frequency: Quarterly
+assertions:
+- CLS
+- VAL
+reports:
+- name: Repayment Schedule
+- name: NPA Report
+- name: Regulatory Returns
+data_source_raw: Repayment Schedule, NPA Report, Regulatory Returns
+columns:
+- due_date
+- principal_due
+- interest_due
+- npa_flag
+- outstanding_principal
+- as_on_date
+builds_on:
+- DL-08
+params:
+  alm_buckets:
+    default: null
+    unit: list
+    source: regulation
+    note: Per the ALM Directions.
+severity: {}
+impl:
+  kind: python
+  file: checks/a21/rg_02_structural_liquidity.py
+  status: planned
+entity: portfolio
+amount_at_risk: outstanding_principal
+judgment:
+  required: false
+  automation: parameterised
+  reasons:
+  - regulatory_interpretation
+spec_status: draft

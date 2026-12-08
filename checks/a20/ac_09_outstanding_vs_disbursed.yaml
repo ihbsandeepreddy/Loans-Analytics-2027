@@ -1,0 +1,35 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: AC-09
+source_sheet: A20
+source_row: 61
+group: 4. Amount & Terms Consistency
+group_code: AC
+title: Outstanding vs Disbursed
+procedure: >-
+  Compare Outstanding Principal with Disbursed Principal. Flag outstanding above disbursed,
+  which should not occur without capitalisation or a topup.
+priority: Core
+frequency: Monthly
+assertions:
+- VAL
+reports:
+- name: EAD
+- name: Loan Master
+data_source_raw: EAD, Loan Master
+columns:
+- outstanding_principal
+- disbursed_amount
+builds_on: []
+params: {}
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/ac_09_outstanding_vs_disbursed.sql
+  status: planned
+entity: lan
+amount_at_risk: outstanding_principal
+judgment:
+  required: false
+  automation: full
+  reasons: []
+spec_status: draft

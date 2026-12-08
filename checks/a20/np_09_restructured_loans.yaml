@@ -1,0 +1,49 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: NP-09
+source_sheet: A20
+source_row: 106
+group: 7. NPA & Staging
+group_code: NP
+title: Restructured Loans
+procedure: >-
+  List restructured or moratorium loans. Compare tenure, ROI and EMI with the original, and
+  check DPD / stage after the restructure.
+priority: Optional
+frequency: Quarterly
+assertions:
+- CLS
+- VAL
+reports:
+- name: Loan Master
+- name: NPA Report
+data_source_raw: Loan Master, NPA Report
+columns:
+- restructure_flag
+- original_tenure_months
+- original_roi_pct
+- original_emi_amount
+- tenure_months
+- roi_pct
+- emi_amount
+- dpd
+supporting_columns:
+- restructure_date
+builds_on: []
+params: {}
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/np_09_restructured_loans.sql
+  status: planned
+entity: lan
+amount_at_risk: original_emi_amount
+judgment:
+  required: true
+  automation: assisted
+  reasons:
+  - regulatory_interpretation
+  - accounting_judgment
+  note: >-
+    Restructure terms and the resulting DPD / stage treatment need review against the RBI
+    restructuring framework.
+spec_status: draft

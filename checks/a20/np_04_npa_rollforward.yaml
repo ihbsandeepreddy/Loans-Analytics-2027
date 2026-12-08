@@ -1,0 +1,48 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: NP-04
+source_sheet: A20
+source_row: 101
+group: 7. NPA & Staging
+group_code: NP
+title: NPA Rollforward
+procedure: >-
+  Roll forward the NPA book: Opening + New NPA - Upgrades - Recoveries - Write-offs = Closing.
+  Agree to the NPA Report. Map March NPA to April NPA plus closed loans.
+priority: Core
+frequency: Quarterly
+assertions:
+- COM
+- CLS
+reports:
+- name: NPA Report
+  periods:
+  - previous
+  - current
+- name: Closed Loan List
+data_source_raw: NPA Report (previous and current), Closed Loan List
+columns:
+- outstanding_principal
+- npa_date
+- upgrade_date
+- recovery_amount
+- write_off_amount
+builds_on: []
+params:
+  tolerance_abs:
+    default: null
+    unit: INR
+    source: materiality
+    note: Set from performance materiality.
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/np_04_npa_rollforward.sql
+  status: planned
+entity: portfolio
+amount_at_risk: outstanding_principal
+judgment:
+  required: false
+  automation: parameterised
+  reasons:
+  - materiality
+spec_status: draft

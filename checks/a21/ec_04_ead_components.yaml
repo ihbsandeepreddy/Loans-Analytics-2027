@@ -1,0 +1,48 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: EC-04
+source_sheet: A21
+source_row: 18
+group: 2. ECL Model Validation
+group_code: EC
+title: EAD Components
+procedure: >-
+  EAD components. Confirm EAD includes principal, accrued interest and the undisbursed committed
+  amount x credit conversion factor for partly disbursed loans. List loans with undisbursed
+  tranches left out of EAD.
+priority: Optional
+frequency: Quarterly
+assertions:
+- VAL
+reports:
+- name: EAD
+- name: Disbursement Report
+- name: ECL Model
+data_source_raw: EAD, Disbursement Report, ECL Model
+columns:
+- lan
+- outstanding_principal
+- accrued_interest
+- sanction_amount
+- tranche_amount
+- ead_amount
+builds_on:
+- AC-02
+params:
+  ccf:
+    default: null
+    unit: ratio
+    source: policy
+    note: Credit conversion factor from the ECL model.
+severity: {}
+impl:
+  kind: python
+  file: checks/a21/ec_04_ead_components.py
+  status: planned
+entity: lan
+amount_at_risk: outstanding_principal
+judgment:
+  required: false
+  automation: parameterised
+  reasons:
+  - model_assumptions
+spec_status: draft
