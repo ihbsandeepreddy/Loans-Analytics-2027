@@ -67,6 +67,32 @@ CHECK_RUNS_SCHEMA = pa.schema(
     ]
 )
 
+
+class Disposition(StrEnum):
+    """An auditor's conclusion on one exception (the Exception Log status)."""
+
+    OPEN = "Open"
+    EXPLAINED = "Explained, no misstatement"
+    MISSTATEMENT = "Misstatement"
+    CONTROL = "Control deficiency"
+    FOLLOW_UP = "Follow up with client"
+
+
+#: ``review/dispositions/part-<stamp>.parquet``: append-only log of auditor decisions. The
+#: latest row per ``(check_ref, entity_id)`` wins, so a decision carries over to later runs
+#: that flag the same entity again.
+DISPOSITIONS_SCHEMA = pa.schema(
+    [
+        pa.field("check_ref", pa.string(), nullable=False),
+        pa.field("entity_id", pa.string(), nullable=False),
+        pa.field("status", pa.string(), nullable=False),  # Disposition
+        pa.field("reviewer", pa.string(), nullable=False),
+        pa.field("comment", pa.string()),
+        pa.field("run_id", pa.string()),  # run the reviewer was looking at
+        pa.field("decided_at", pa.timestamp("us"), nullable=False),
+    ]
+)
+
 _DUCK = {
     pa.string(): "VARCHAR",
     pa.decimal128(18, 2): "DECIMAL(18,2)",

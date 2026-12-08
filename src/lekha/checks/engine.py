@@ -10,7 +10,8 @@ A run:
    :mod:`lekha.checks.sql`); Python checks get a :class:`RunContext`.
 4. **Write.** Exceptions and one summary row per check go to
    ``results/run_id=<uuid>/exceptions.parquet`` and ``check_runs.parquet``
-   (``lekha.schemas.EXCEPTIONS_SCHEMA`` / ``CHECK_RUNS_SCHEMA``).
+   (``lekha.schemas.EXCEPTIONS_SCHEMA`` / ``CHECK_RUNS_SCHEMA``), with ``run.json``: the
+   period, the code version and every client file (SHA-256) the run read.
 """
 
 from __future__ import annotations
@@ -343,11 +344,46 @@ def _json_default(v: Any) -> Any:
     return str(v)
 
 
-def _write(e: Engagement, run_id: str, results: dict[str, CheckResult]) -> Path:
+def _run_manifest(e: Engagement, run_id: str, ctx: RunContext, sheets, refs) -> dict:
+    """``run.json``: what the run covered and which client files it read."""
+    from lekha.storage import Manifest
+
+    loads = [
+        {
+            "load_id": r.load_id,
+            "report": r.report,
+            "as_on_date": r.as_on_date.isoformat(),
+            "source_name": r.source_name,
+            "sha256": r.sha256,
+            "rows_silver": r.rows_silver,
+            "rows_rejected": r.rows_rejected,
+        }
+        for r in Manifest.read(e).current_loads()
+        if r.status == "silver"
+    ]
+    return {
+        "run_id": run_id,
+        "engagement": e.root.name,
+        "created_at": datetime.now(UTC).replace(tzinfo=None).isoformat(timespec="seconds"),
+        "period_start": ctx.period_start.isoformat() if ctx.period_start else None,
+        "period_end": ctx.period_end.isoformat() if ctx.period_end else None,
+        "as_on_date": ctx.as_on_date.isoformat() if ctx.as_on_date else None,
+        "sheets": list(sheets),
+        "refs": list(refs) if refs else None,
+        "code_version": __version__,
+        "loads": loads,
+    }
+
+
+def _write(
+    e: Engagement, run_id: str, results: dict[str, CheckResult], manifest: dict | None = None
+) -> Path:
     out = e.results_dir(run_id)
     if out.exists():
         raise LayerWriteError(f"{out} already exists; results are written once")
     out.mkdir(parents=True)
+    if manifest is not None:
+        (out / "run.json").write_text(json.dumps(manifest, indent=1), encoding="utf-8")
     tables = [r.exceptions for r in results.values() if r.exceptions is not None]
     exc = pa.concat_tables(tables) if tables else EXCEPTIONS_SCHEMA.empty_table()
     rows = []
@@ -446,7 +482,9 @@ def run_checks(
                 continue
             src = need[0] if need else None
             results[ref] = run_check(ctx, spec, impl, run_id, src, (params or {}).get(ref))
-        out = _write(e, run_id, results) if write else None
+        out = None
+        if write:
+            out = _write(e, run_id, results, _run_manifest(e, run_id, ctx, sheets, refs))
     finally:
         con.close()
     return RunSummary(run_id, results, out)

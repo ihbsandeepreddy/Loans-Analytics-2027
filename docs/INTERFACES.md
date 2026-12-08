@@ -83,7 +83,9 @@ expected tokens. The key comes from `LEKHA_PII_KEY`.
   silver/<report>/as_on_date=YYYY-MM-DD/part-<load_id>[.vN].parquet standard names, typed
   silver/_rejects/<report>/as_on_date=YYYY-MM-DD/part-<load_id>[.vN].parquet
   gold/<table>/as_on_date=YYYY-MM-DD/part-<n>.parquet              (Gold module, not built yet)
-  results/run_id=<uuid>/exceptions.parquet, check_runs.parquet      (check engine)
+  results/run_id=<uuid>/exceptions.parquet, check_runs.parquet, run.json   (check engine)
+  review/dispositions/part-<stamp>-<id>.parquet                    auditor decisions, append-only
+  exports/run_id=<uuid>/working_papers_<stamp>-<id>.xlsx           Excel working papers
   mappings/<report>.yaml                                           header mapping, auditor-edited
   manifest.json                                                    every load
   catalog.duckdb                                                   views; safe to delete
@@ -178,6 +180,29 @@ Run, no exceptions; Run, exceptions to review; Reviewed; Run failed.
 Write them to `engagement.results_dir(run_id)/exceptions.parquet` and `check_runs.parquet`.
 `lekha.schemas.ddl(name, schema)` gives the DuckDB `CREATE TABLE`.
 
+`run.json` beside them is the run manifest: `run_id, engagement, created_at, period_start,
+period_end, as_on_date, sheets, refs, code_version` and `loads` (every current Silver load
+the run read: `load_id, report, as_on_date, source_name, sha256, rows_silver,
+rows_rejected`). Working papers print it so every number traces to a client file.
+
+**Dispositions** (`lekha.review`). Results files never change, so the status, reviewer and
+comment columns of `exceptions.parquet` stay NULL; decisions go to
+`review/dispositions/*.parquet` (`lekha.schemas.DISPOSITIONS_SCHEMA`: `check_ref, entity_id,
+status, reviewer, comment, run_id, decided_at`). `Disposition`: Open; Explained, no
+misstatement; Misstatement; Control deficiency; Follow up with client. The latest row per
+`(check_ref, entity_id)` wins and applies to every run that flags that entity.
+`review.record(e, [(ref, entity_id), ...], status, reviewer, comment, run_id)` and
+`review.latest(e)`.
+
+**Reading a run back** (`lekha.reporting`): `list_runs(e)`, `load_run(e, run_id=None)`
+(newest by default; exceptions with dispositions applied, no decision = Open) and
+`check_table(run)` (one row per check with spec fields, counts by severity, open items;
+status becomes *Reviewed* when no exception of the check is Open).
+`write_working_papers(e, run_id=None, out=None, max_rows=50_000)` writes the workbook: Run
+manifest, A20/A21 in the workbook layout grouped by section with Status filled, Exception
+Log, and one tab per check with exceptions (details as columns). Exports are never
+overwritten.
+
 ## 5a. Check engine (`lekha.checks`)
 
 ```python
@@ -224,6 +249,16 @@ CLI: `lekha check list [--sheet a20]`, `lekha check run <engagement> [--refs A,B
   loads a generator book; `score_run(results_dir, truth_dir)` gives found, missed and
   unexplained exceptions per check against `truth/anomalies.csv` and `truth/touched.csv`.
   `tests/test_checks_golden.py` runs it on a fresh seed.
+
+## 5b. Dashboards (`lekha ui <engagement>`)
+
+Streamlit, bound to localhost, optional extra `.[ui]`. Pages: engagement home, data
+readiness, check runs (run checks, export working papers), exception explorer (filters by
+check, severity, disposition, product, branch, dealer; record dispositions; open a LAN) and
+portfolio analytics (principal outstanding, disbursements, overdue DPD mix, gross NPA %,
+stage migration). Queries live in `lekha.reporting.portfolio` and read Silver only, so PII
+stays tokenised. Charts (`lekha.ui.charts`) use one fixed product-to-colour map and each has
+a table view.
 
 ## 6. For the synthetic data generator
 

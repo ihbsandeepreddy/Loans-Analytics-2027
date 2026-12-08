@@ -10,6 +10,8 @@
     lekha check list [--sheet a20|a21]
     lekha check run <engagement> [--refs DCI-03,CR-01] [--sheet a20|a21]
                     [--period-start YYYY-MM-DD] [--period-end YYYY-MM-DD]
+    lekha export <engagement> [--run-id ID] [--out <xlsx>] [--max-rows N]
+    lekha ui <engagement> [--port 8501]          (needs: pip install -e ".[ui]")
 
 The PII key for tokenisation is read from the ``LEKHA_PII_KEY`` environment variable.
 """
@@ -143,6 +145,29 @@ def _cmd_check_run(a: argparse.Namespace) -> int:
     return 1 if any(r.status.value == "Run failed" for r in s.results.values()) else 0
 
 
+def _cmd_export(a: argparse.Namespace) -> int:
+    from lekha.reporting import write_working_papers
+
+    out = write_working_papers(
+        a.engagement, a.run_id, Path(a.out) if a.out else None, max_rows=a.max_rows
+    )
+    print(f"working papers: {out}")
+    return 0
+
+
+def _cmd_ui(a: argparse.Namespace) -> int:
+    import subprocess
+
+    app = Path(__file__).resolve().parent / "ui" / "app.py"
+    cmd = [
+        sys.executable, "-m", "streamlit", "run", str(app),
+        "--server.port", str(a.port), "--server.address", "localhost",
+        "--browser.gatherUsageStats", "false",
+        "--", "--engagement", str(Path(a.engagement).resolve()),
+    ]  # fmt: skip
+    return subprocess.call(cmd)
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="lekha", description="Lekhāparīkṣā loans analytics")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -194,6 +219,18 @@ def build_parser() -> argparse.ArgumentParser:
     cr.add_argument("--period-start")
     cr.add_argument("--period-end")
     cr.set_defaults(fn=_cmd_check_run)
+
+    ex = sub.add_parser("export", help="write the Excel working papers for a run")
+    ex.add_argument("engagement")
+    ex.add_argument("--run-id", help="default: the newest run")
+    ex.add_argument("--out", help="output .xlsx (default: exports/run_id=<id>/)")
+    ex.add_argument("--max-rows", type=int, default=50_000, help="rows per tab")
+    ex.set_defaults(fn=_cmd_export)
+
+    u = sub.add_parser("ui", help="open the dashboards (Streamlit, local only)")
+    u.add_argument("engagement")
+    u.add_argument("--port", type=int, default=8501)
+    u.set_defaults(fn=_cmd_ui)
     return p
 
 
