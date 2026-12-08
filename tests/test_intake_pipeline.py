@@ -18,7 +18,7 @@ def loan_book(tmp_path, name="Loan Book Dec26.csv", extra_rows=()):
     return write_csv(
         tmp_path / name,
         [
-            "L&T Finance - Loan Book as on 31-12-2026",
+            "Sample NBFC - Loan Book as on 31-12-2026",
             "",
             "Loan Account No,Cust ID,Product,Branch,Disb Date,Loan Amount,ROI,Tenure,EMI,Remarks X",
             'L001,C1,twl,MUM01,05-11-2026,"1,00,000.00",12.5%,24,"4,730.73",ok',
