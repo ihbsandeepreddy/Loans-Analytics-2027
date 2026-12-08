@@ -1,9 +1,17 @@
-"""Lekhāparīkṣā dashboards. Start with ``lekha ui <engagement>``.
+"""Lekhāparīkṣā dashboards: the whole audit workflow in the browser.
 
-Pages: engagement home, data readiness, check runs (run, export working papers),
-exception explorer (filter, disposition, open a LAN) and portfolio analytics. Every chart
-has its table beside it. The app reads the engagement folder only; nothing leaves the
-machine.
+Start with ``python -m lekha ui`` (or ``start-lekha.bat`` on Windows). Pages:
+
+* **Start** - choose or create an engagement, try a synthetic book, see where files go.
+* **Load data** - upload client files (or pick a folder) with the tape date and PII key.
+* **Column mapping** - confirm or correct how client headers map to A25 names.
+* **Data readiness** - what was received, rejected rows, missing columns.
+* **Run checks** - run A20 / A21 with a progress bar.
+* **Exception explorer** - filter, record dispositions, open a LAN.
+* **Portfolio analytics** - principal outstanding, disbursements, DPD, NPA, migration.
+* **Outputs** - export the Excel working papers and the PDF summary, and download them.
+
+Everything stays in the engagement folder on this computer.
 """
 
 from __future__ import annotations
@@ -15,8 +23,9 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 
-from lekha import review
+from lekha import review, workflow
 from lekha.checks import run_checks
+from lekha.dictionary import load_dictionary
 from lekha.reporting import (
     check_table,
     list_runs,
@@ -26,17 +35,17 @@ from lekha.reporting import (
 )
 from lekha.reporting import portfolio as pf
 from lekha.schemas import Disposition
-from lekha.storage import Engagement
+from lekha.storage import Engagement, Manifest
 from lekha.ui import charts
 
 st.set_page_config(page_title="Lekhāparīkṣā", layout="wide")
 
 
-def _arg_engagement() -> str:
+def _arg(name: str, env: str) -> str:
     args = sys.argv[1:]
-    if "--engagement" in args:
-        return args[args.index("--engagement") + 1]
-    return os.environ.get("LEKHA_ENGAGEMENT", "")
+    if name in args and args.index(name) + 1 < len(args):
+        return args[args.index(name) + 1]
+    return os.environ.get(env, "")
 
 
 # --------------------------------------------------------------------------- state
@@ -87,32 +96,389 @@ def _with_table(chart, df: pd.DataFrame, label: str = "Show data") -> None:
 
 # --------------------------------------------------------------------------- sidebar
 
-root = st.sidebar.text_input("Engagement folder", value=_arg_engagement())
-if not root or not (Path(root) / "manifest.json").exists():
-    st.title("Lekhāparīkṣā")
-    st.info("Enter the path of an engagement folder (one with a manifest.json) in the sidebar.")
-    st.stop()
-root = str(Path(root).resolve())
-E = Engagement(Path(root))
-runs = _runs(root, _results_stamp(root))
+_arg_eng = _arg("--engagement", "LEKHA_ENGAGEMENT")
+if "workspace" not in st.session_state:
+    st.session_state.workspace = (
+        str(Path(_arg_eng).resolve().parent)
+        if _arg_eng
+        else (_arg("--workspace", "LEKHA_HOME") or str(workflow.default_workspace()))
+    )
+    st.session_state.engagement = Path(_arg_eng).resolve().name if _arg_eng else None
+
+st.sidebar.text_input(
+    "Workspace folder", key="workspace", help="Engagement folders live here, one per review."
+)
+_engs = [p.name for p in workflow.list_engagements(st.session_state.workspace)]
+if st.session_state.get("engagement") not in _engs:
+    st.session_state.engagement = _engs[0] if _engs else None
+if _engs:
+    st.sidebar.selectbox("Engagement", _engs, key="engagement")
+else:
+    st.sidebar.info("No engagements yet: create one on **Start**.")
+
+E: Engagement | None = None
+root: str | None = None
+if st.session_state.get("engagement"):
+    E = Engagement.create(
+        Path(st.session_state.workspace).expanduser() / st.session_state.engagement
+    )
+    root = str(E.root)
+
+st.sidebar.text_input(
+    "PII key (this engagement)",
+    type="password",
+    key="pii_text",
+    help="Used to tokenise PAN, Aadhaar, names, phones and account numbers. Use the same "
+    "key for every load of an engagement. It is kept only for this browser session.",
+)
+PII_KEY: bytes | None = (
+    workflow.key_bytes(st.session_state.pii_text) if st.session_state.get("pii_text") else None
+)
+if E is not None:
+    _ks = workflow.key_status(E, PII_KEY)
+    st.sidebar.caption(
+        {
+            "none": "No PII key entered: files with PII columns cannot be loaded.",
+            "new": "Key will be remembered (as a check value) at the first load.",
+            "match": ":green[Key matches this engagement.]",
+            "mismatch": ":red[This is not the key this engagement was loaded with.]",
+        }[_ks]
+    )
+
+runs: list[dict] = []
 run_id = None
+if root and (Path(root) / "manifest.json").exists():
+    runs = _runs(root, _results_stamp(root))
 if runs:
     labels = {
         r["run_id"]: f"{r['created_at']} · {r.get('period_end') or ''} · {r['checks']} checks"
         for r in runs
     }
     run_id = st.sidebar.selectbox("Check run", list(labels), format_func=labels.get)
-st.sidebar.caption(f"Engagement: **{E.root.name}**")
 
 
-def _need_run() -> bool:
-    if run_id is None:
-        st.warning("No check run yet. Open **Check runs** and run the checks.")
+def _need_engagement() -> bool:
+    if E is None:
+        st.info("Choose an engagement in the sidebar, or create one on **Start**.")
         return False
     return True
 
 
-# --------------------------------------------------------------------------- pages
+def _need_run() -> bool:
+    if not _need_engagement():
+        return False
+    if run_id is None:
+        st.warning("No check run yet. Load data, then open **Run checks**.")
+        return False
+    return True
+
+
+# --------------------------------------------------------------------------- setup pages
+
+
+def start() -> None:
+    st.title("Start")
+    st.markdown(
+        "**Workflow:** 1. create an engagement · 2. enter the PII key (sidebar) · "
+        "3. **Load data** · 4. confirm **Column mapping** if asked · 5. **Run checks** · "
+        "6. review in **Exception explorer** · 7. download from **Outputs**."
+    )
+    a, b = st.columns(2)
+    with a, st.form("new_engagement", clear_on_submit=True):
+        st.subheader("New engagement")
+        name = st.text_input("Name", placeholder="ltf-q3-fy27")
+        if st.form_submit_button("Create", type="primary"):
+            try:
+                e = workflow.create_engagement(st.session_state.workspace, name)
+            except ValueError as exc:
+                st.error(str(exc))
+            else:
+                st.session_state.engagement = e.root.name
+                st.rerun()
+    with b, st.form("demo"):
+        st.subheader("Try with a synthetic book")
+        st.caption(
+            "Generates made-up loans with planted exceptions (no client data), loads them "
+            "and runs the 142 A20 checks. Takes about a minute."
+        )
+        dname = st.text_input("Engagement name", value="demo")
+        loans = st.number_input("Loans", min_value=1000, max_value=20000, value=1000, step=500)
+        if st.form_submit_button("Create demo engagement"):
+            try:
+                with st.status("Building the demo...", expanded=True) as box:
+                    e, s = workflow.run_demo(
+                        st.session_state.workspace, dname, int(loans), progress=box.write
+                    )
+                    box.update(label=f"Demo ready: {s.by_status()}", state="complete")
+            except Exception as exc:  # noqa: BLE001 - shown to the user
+                st.error(f"Demo failed: {exc}")
+            else:
+                st.session_state.engagement = e.root.name
+                st.cache_data.clear()
+                st.rerun()
+    if E is None:
+        return
+    st.subheader(f"Where files go for **{E.root.name}**")
+    st.dataframe(
+        pd.DataFrame(
+            [
+                ("Engagement folder", E.root, "everything for this review"),
+                ("Client files as received", E.root / "landing", "copied here on load"),
+                ("Raw tables", E.root / "bronze", "as read from the files"),
+                ("Standardised tables", E.root / "silver", "A25 names, typed, PII tokenised"),
+                ("Header mappings", E.mappings_dir, "edited on Column mapping"),
+                ("Check results", E.root / "results", "one folder per run"),
+                ("Exports (Excel, PDF)", E.root / "exports", "download them on Outputs"),
+            ],
+            columns=["What", "Folder", "Note"],
+        ).astype(str),
+        hide_index=True,
+        width="stretch",
+    )
+
+
+def _report_names() -> list[str]:
+    return [r.name for r in load_dictionary().reports]
+
+
+def _outcomes(outs: list[workflow.LoadOutcome]) -> None:
+    ok = [o for o in outs if o.ok]
+    if ok:
+        st.success(f"{len(ok)} of {len(outs)} file(s) loaded.")
+        st.dataframe(
+            pd.DataFrame(
+                [
+                    {
+                        "file": o.file,
+                        "report": o.record.report,
+                        "tape": o.record.as_on_date,
+                        "status": o.record.status,
+                        "rows": o.record.rows_silver,
+                        "rejected": o.record.rows_rejected,
+                        "warnings": "; ".join(o.record.warnings),
+                    }
+                    for o in ok
+                ]
+            ),
+            hide_index=True,
+            width="stretch",
+        )
+        if any(o.record.status == "needs_mapping" for o in ok):
+            st.warning("Some files need their key columns mapped: open **Column mapping**.")
+    for o in outs:
+        if not o.ok:
+            hint = f" Best matches: {', '.join(o.candidates)}." if o.candidates else ""
+            st.error(f"**{o.file}**: {o.error}{hint} Pick the report below and load it again.")
+
+
+def _load_form(key: str):
+    c = st.columns([1, 2, 1, 1])
+    tape = c[0].date_input("Tape (as-on) date", value=None, key=f"{key}_tape")
+    rep = c[1].selectbox("Report", ["Detect automatically", *_report_names()], key=f"{key}_report")
+    sheet = c[2].text_input("Sheet (Excel, optional)", key=f"{key}_sheet")
+    hdr = c[3].number_input("Header row (optional)", 0, 1000, 0, key=f"{key}_hdr")
+    force = st.checkbox("Reload even if this exact file was loaded before", key=f"{key}_force")
+    opts = {
+        "report": None if rep == "Detect automatically" else rep,
+        "sheet": sheet or None,
+        "header_row": int(hdr) or None,
+        "pii_key": PII_KEY,
+        "force": force,
+    }
+    return tape, opts
+
+
+def _ready_to_load(tape) -> bool:
+    if tape is None:
+        st.error("Enter the tape (as-on) date of these files.")
+        return False
+    if PII_KEY and not workflow.check_pii_key(E, PII_KEY):
+        st.error("The PII key does not match this engagement. Check the key in the sidebar.")
+        return False
+    return True
+
+
+def load_data() -> None:
+    st.title("Load data")
+    if not _need_engagement():
+        return
+    st.caption(
+        "CSV, TXT, TSV or XLSX (save .xls as .xlsx). Load one tape date at a time; the report "
+        "and header row are detected and headers are mapped to A25 names."
+    )
+    up, folder = st.tabs(["Upload files", "Files in a folder on this computer"])
+    with up:
+        files = st.file_uploader(
+            "Client files",
+            type=[s.lstrip(".") for s in sorted(workflow.SUPPORTED_SUFFIXES)],
+            accept_multiple_files=True,
+        )
+        tape, opts = _load_form("up")
+        if st.button("Load uploaded files", type="primary", disabled=not files):
+            if _ready_to_load(tape):
+                with st.spinner(f"Loading {len(files)} file(s)..."):
+                    outs = workflow.ingest_uploads(
+                        E, [(f.name, f.getvalue()) for f in files], tape, **opts
+                    )
+                st.cache_data.clear()
+                st.cache_resource.clear()
+                _outcomes(outs)
+    with folder:
+        path = st.text_input("Folder path", placeholder=r"C:\Users\me\Client files\Dec-2026")
+        found = workflow.folder_files(path) if path else []
+        if path and not found:
+            st.warning("No CSV, TXT, TSV or XLSX files directly in that folder.")
+        picked = st.multiselect("Files", [p.name for p in found], default=[p.name for p in found])
+        tape2, opts2 = _load_form("dir")
+        if st.button("Load selected files", type="primary", disabled=not picked):
+            if _ready_to_load(tape2):
+                paths = [p for p in found if p.name in picked]
+                bar = st.progress(0.0)
+                outs = []
+                for i, p in enumerate(paths, start=1):
+                    bar.progress(i / len(paths), text=f"Loading {p.name}")
+                    outs += workflow.ingest_paths(E, [p], tape2, **opts2)
+                st.cache_data.clear()
+                st.cache_resource.clear()
+                _outcomes(outs)
+    st.subheader("Loaded so far")
+    _loads_table()
+
+
+def _loads_table() -> None:
+    loads = Manifest.read(E).current_loads() if E else []
+    if not loads:
+        st.info("Nothing loaded yet.")
+        return
+    st.dataframe(
+        pd.DataFrame(
+            [
+                {
+                    "report": r.report,
+                    "tape": r.as_on_date,
+                    "file": r.source_name,
+                    "status": r.status,
+                    "rows": r.rows_silver,
+                    "rejected": r.rows_rejected,
+                    "duplicate keys": r.duplicate_keys,
+                    "missing required": ", ".join(r.missing_required),
+                    "warnings": "; ".join(r.warnings),
+                    "loaded at": r.loaded_at,
+                }
+                for r in sorted(loads, key=lambda x: (x.report, x.as_on_date))
+            ]
+        ),
+        hide_index=True,
+        width="stretch",
+    )
+
+
+_IGNORE = "(ignore this column)"
+_METHOD_NOTE = {
+    "exact": "matched",
+    "confirmed": "confirmed",
+    "ignored": "ignored",
+    "fuzzy": "suggestion: please confirm",
+    "conflict": "two headers for one column: pick one",
+    "other_report": "belongs to another report",
+    "unmapped": "no match",
+}
+
+
+def mapping() -> None:
+    st.title("Column mapping")
+    if not _need_engagement():
+        return
+    loads = Manifest.read(E).current_loads()
+    if not loads:
+        st.info("Load data first.")
+        return
+    d = load_dictionary()
+    by_report: dict[str, list] = {}
+    for r in loads:
+        by_report.setdefault(r.report, []).append(r)
+
+    def _label(slug: str) -> str:
+        recs = by_report[slug]
+        attention = sum(m.method in ("fuzzy", "conflict", "unmapped") for m in recs[-1].mapping)
+        flag = " · needs mapping" if any(x.status == "needs_mapping" for x in recs) else ""
+        return f"{d.report(slug).name} ({attention} to review{flag})"
+
+    def _todo(slug: str) -> tuple:
+        recs = by_report[slug]
+        n = sum(m.method in ("fuzzy", "conflict", "unmapped") for m in recs[-1].mapping)
+        return (not any(x.status == "needs_mapping" for x in recs), -n, slug)
+
+    slugs = sorted(by_report, key=_todo)
+    slug = st.selectbox("Report", slugs, format_func=_label)
+    spec = d.report(slug)
+    rec = sorted(by_report[slug], key=lambda x: x.loaded_at)[-1]
+    st.caption(
+        f"Latest file: {rec.source_name} (tape {rec.as_on_date}). Choose the A25 column for "
+        "each client header; saving applies it to every loaded tape of this report. "
+        f"Key columns: {', '.join(spec.key_columns)}."
+    )
+    options = ["", _IGNORE] + [c.name for c in spec.columns]
+    rows = [
+        {
+            "client header": m.source,
+            "status": _METHOD_NOTE.get(m.method, m.method),
+            "use as": (
+                m.standard
+                if m.method in ("exact", "confirmed", "fuzzy") and m.standard
+                else (_IGNORE if m.method == "ignored" else "")
+            ),
+            "_orig": m.standard if m.method in ("exact", "confirmed") else None,
+            "_method": m.method,
+        }
+        for m in rec.mapping
+    ]
+    df = pd.DataFrame(rows)
+    only = st.toggle("Show only headers to review", value=True)
+    view = df[~df._method.isin(["exact", "confirmed", "ignored"])] if only else df
+    if view.empty:
+        st.success("Every header of this report is mapped. Turn off the toggle to change one.")
+        return
+    edited = st.data_editor(
+        view[["client header", "status", "use as"]],
+        hide_index=True,
+        width="stretch",
+        disabled=["client header", "status"],
+        column_config={
+            "use as": st.column_config.SelectboxColumn("Use as (A25 column)", options=options)
+        },
+        key=f"map_{slug}",
+    )
+    if rec.missing_required:
+        st.warning(f"Required columns not found: {', '.join(rec.missing_required)}")
+    if st.button("Save mapping and rebuild", type="primary"):
+        updates: dict[str, str | None] = {}
+        for i, row in edited.iterrows():
+            orig = view.loc[i]
+            choice = row["use as"] or ""
+            if choice == _IGNORE:
+                if orig._method != "ignored":
+                    updates[row["client header"]] = None
+            elif choice and (choice != orig._orig or orig._method not in ("exact", "confirmed")):
+                updates[row["client header"]] = choice
+        if not updates:
+            st.info("No changes to save.")
+            return
+        try:
+            with st.spinner("Rebuilding the standardised tables..."):
+                recs = workflow.confirm_mappings(E, slug, updates, pii_key=PII_KEY)
+        except Exception as exc:  # noqa: BLE001 - shown to the user
+            st.error(str(exc))
+        else:
+            st.cache_data.clear()
+            st.cache_resource.clear()
+            st.success(
+                f"Saved {len(updates)} mapping(s); rebuilt {len(recs)} load(s): "
+                + ", ".join(f"{r.as_on_date} {r.status}" for r in recs)
+            )
+
+
+# --------------------------------------------------------------------------- analytics pages
 
 
 def home() -> None:
@@ -179,6 +545,8 @@ def home() -> None:
 
 def readiness() -> None:
     st.title("Data readiness")
+    if not _need_engagement():
+        return
     st.caption(
         "Each A24 report: received, tapes, rows, rejected rows and missing required columns."
     )
@@ -196,10 +564,14 @@ def readiness() -> None:
     elif show == "Issues":
         df = df[(df.rejected > 0) | (df.missing_required != "") | (df.warnings > 0)]
     st.dataframe(df, hide_index=True, width="stretch")
+    st.subheader("Loaded files")
+    _loads_table()
 
 
 def check_runs() -> None:
-    st.title("Check runs")
+    st.title("Run checks")
+    if not _need_engagement():
+        return
     with st.form("run"):
         c = st.columns([2, 2, 2, 1])
         sheets = c[0].multiselect("Sheets", ["a20", "a21"], default=["a20"])
@@ -207,36 +579,22 @@ def check_runs() -> None:
         pe = c[2].date_input("Period end (blank = latest tape)", value=None)
         go = c[3].form_submit_button("Run checks", type="primary")
     if go:
-        with st.spinner("Running checks..."):
-            s = run_checks(E, sheets=tuple(sheets) or ("a20",), period_start=ps, period_end=pe)
+        bar = st.progress(0.0, text="Starting...")
+
+        def _tick(done: int, total: int, ref: str) -> None:
+            bar.progress(done / max(total, 1), text=f"{done} of {total} checks · running {ref}")
+
+        s = run_checks(
+            E, sheets=tuple(sheets) or ("a20",), period_start=ps, period_end=pe, progress=_tick
+        )
+        bar.progress(1.0, text="Done")
         st.success(f"Run {s.run_id}: {s.by_status()}")
         st.cache_data.clear()
         st.rerun()
     if not _need_run():
         return
     run, checks, _ = _run(root, run_id, _review_stamp(root))
-    xl, pdf = st.columns(2)
-    if xl.button("Export working papers (Excel)"):
-        with st.spinner("Writing the workbook..."):
-            out = write_working_papers(E, run_id)
-        xl.download_button(
-            "Download " + out.name,
-            out.read_bytes(),
-            file_name=out.name,
-            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        )
-        xl.caption(f"Saved to {out}")
-    if pdf.button("Export summary (PDF, with A27 checklist)"):
-        try:
-            with st.spinner("Writing the PDF..."):
-                out = write_summary_pdf(E, run_id)
-        except RuntimeError as exc:  # ReportLab not installed
-            pdf.error(str(exc))
-        else:
-            pdf.download_button(
-                "Download " + out.name, out.read_bytes(), file_name=out.name, mime="application/pdf"
-            )
-            pdf.caption(f"Saved to {out}")
+    st.caption("Export the Excel working papers and the PDF summary on **Outputs**.")
     c = st.columns(3)
     groups = c[0].multiselect("Group", sorted(checks.group.unique()))
     statuses = c[1].multiselect("Status", sorted(checks.status.unique()))
@@ -402,6 +760,8 @@ def explorer() -> None:
 
 def portfolio() -> None:
     st.title("Portfolio analytics")
+    if not _need_engagement():
+        return
     con = _con(root, _results_stamp(root))
     aum = pf.aum_trend(con)
     if aum.empty:
@@ -430,15 +790,64 @@ def portfolio() -> None:
         _with_table(charts.migration_chart(mig, str(start), str(end)), mig)
 
 
-_PAGES = [
-    (home, "Engagement home", ":material/home:"),
-    (readiness, "Data readiness", ":material/fact_check:"),
-    (check_runs, "Check runs", ":material/play_circle:"),
-    (explorer, "Exception explorer", ":material/search:"),
-    (portfolio, "Portfolio analytics", ":material/monitoring:"),
-]
-_start = os.environ.get("LEKHA_UI_PAGE", "home")  # page to open on (used by tests)
+def outputs() -> None:
+    st.title("Outputs")
+    if not _need_engagement():
+        return
+    st.caption(f"Files are saved in {E.root / 'exports'} and are never overwritten.")
+    if run_id is not None:
+        xl, pdf = st.columns(2)
+        if xl.button("Export working papers (Excel)", type="primary"):
+            with st.spinner("Writing the workbook..."):
+                out = write_working_papers(E, run_id)
+            xl.success(f"Saved {out.name}")
+        if pdf.button("Export summary (PDF, with A27 checklist)", type="primary"):
+            try:
+                with st.spinner("Writing the PDF..."):
+                    out = write_summary_pdf(E, run_id)
+            except RuntimeError as exc:  # ReportLab not installed
+                pdf.error(str(exc))
+            else:
+                pdf.success(f"Saved {out.name}")
+    else:
+        st.warning("No check run yet: run the checks first.")
+    files = workflow.list_exports(E)
+    if not files:
+        st.info("No exports yet.")
+        return
+    st.subheader("Exported files")
+    for i, f in enumerate(files):
+        c = st.columns([4, 2, 1])
+        c[0].markdown(f"**{f.name}**  \n:gray[{f.parent.name}]")
+        c[1].caption(f"{f.stat().st_size / 1024:,.0f} KB")
+        mime = (
+            "application/pdf"
+            if f.suffix.lower() == ".pdf"
+            else "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        )
+        c[2].download_button("Download", f.read_bytes(), file_name=f.name, mime=mime, key=f"dl{i}")
+
+
+_PAGES = {
+    "Setup": [
+        (start, "Start", ":material/rocket_launch:"),
+        (load_data, "Load data", ":material/upload_file:"),
+        (mapping, "Column mapping", ":material/table_edit:"),
+        (readiness, "Data readiness", ":material/fact_check:"),
+    ],
+    "Analytics": [
+        (check_runs, "Run checks", ":material/play_circle:"),
+        (home, "Engagement home", ":material/home:"),
+        (explorer, "Exception explorer", ":material/search:"),
+        (portfolio, "Portfolio analytics", ":material/monitoring:"),
+    ],
+    "Outputs": [(outputs, "Outputs", ":material/download:")],
+}
+_start = os.environ.get("LEKHA_UI_PAGE", "start")  # page to open on (used by tests)
 nav = st.navigation(
-    [st.Page(fn, title=t, icon=i, default=fn.__name__ == _start) for fn, t, i in _PAGES]
+    {
+        sec: [st.Page(fn, title=t, icon=i, default=fn.__name__ == _start) for fn, t, i in items]
+        for sec, items in _PAGES.items()
+    }
 )
 nav.run()

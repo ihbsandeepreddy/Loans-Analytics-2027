@@ -108,7 +108,13 @@ def test_charts_build(book):
     con.close()
 
 
-@pytest.mark.parametrize("page", ["home", "readiness", "check_runs", "explorer", "portfolio"])
+PAGES = [
+    "start", "load_data", "mapping", "readiness", "check_runs", "home", "explorer", "portfolio",
+    "outputs",
+]  # fmt: skip
+
+
+@pytest.mark.parametrize("page", PAGES)
 def test_every_page_renders(book, monkeypatch, page):
     from streamlit.testing.v1 import AppTest
 
@@ -120,3 +126,88 @@ def test_every_page_renders(book, monkeypatch, page):
     at.run()
     assert not at.exception, [x.value for x in at.exception]
     assert at.title
+
+
+@pytest.mark.parametrize("page", PAGES)
+def test_pages_without_an_engagement(tmp_path, monkeypatch, page):
+    from streamlit.testing.v1 import AppTest
+
+    monkeypatch.delenv("LEKHA_ENGAGEMENT", raising=False)
+    monkeypatch.setenv("LEKHA_HOME", str(tmp_path / "ws"))
+    monkeypatch.setenv("LEKHA_UI_PAGE", page)
+    at = AppTest.from_file(str(APP), default_timeout=60)
+    at.run()
+    assert not at.exception, [x.value for x in at.exception]
+
+
+def test_ui_workflow_end_to_end(tmp_path, monkeypatch):
+    """Create an engagement, load files from a folder, fix a mapping, run checks, export."""
+    from streamlit.testing.v1 import AppTest
+
+    monkeypatch.delenv("LEKHA_ENGAGEMENT", raising=False)
+    monkeypatch.setenv("LEKHA_HOME", str(tmp_path / "ws"))
+    root = tmp_path / "checks"
+    _spec(root, "T-01").write_text(
+        "-- requires: loan_master\nSELECT lan AS entity_id, disbursed_amount AS amount_at_risk "
+        "FROM silver_loan_master WHERE disbursed_amount > 200\n"
+    )
+    monkeypatch.setenv("LEKHA_CHECKS_DIR", str(root))
+    src = tmp_path / "client"
+    src.mkdir()
+    write_csv(
+        src / "Loan Book.csv",
+        ["Loan Account No,Loan Amount,Disbursmnt Dt", "L1,100,01-07-2026", "L2,250,02-07-2026"],
+    )
+
+    monkeypatch.setenv("LEKHA_UI_PAGE", "start")
+    at = AppTest.from_file(str(APP), default_timeout=120)
+    at.run()
+    at.text_input(key="pii_text").set_value("engagement-secret")
+    next(t for t in at.text_input if t.label == "Name").set_value("ltf-q3")
+    next(b for b in at.button if b.label == "Create").click().run()
+    assert not at.exception, [x.value for x in at.exception]
+    eng = tmp_path / "ws" / "ltf-q3"
+    assert (eng / "manifest.json").exists()
+
+    monkeypatch.setenv("LEKHA_UI_PAGE", "load_data")
+    at = AppTest.from_file(str(APP), default_timeout=120)
+    at.session_state["pii_text"] = "engagement-secret"
+    at.run()
+    path_box = next(t for t in at.text_input if t.label == "Folder path")
+    path_box.set_value(str(src)).run()
+    at.date_input(key="dir_tape").set_value(date(2026, 12, 31)).run()
+    next(b for b in at.button if b.label == "Load selected files").click().run()
+    assert not at.exception, [x.value for x in at.exception]
+    assert any("1 of 1 file(s) loaded" in s.value for s in at.success)
+
+    from lekha import workflow
+    from lekha.storage import Manifest
+
+    e = Engagement(eng)
+    rec = Manifest.read(e).current_loads()[0]
+    assert {m.source: m.method for m in rec.mapping}["Disbursmnt Dt"] == "fuzzy"
+    assert workflow.key_status(e, b"engagement-secret") == "match"
+    assert workflow.key_status(e, b"typo") == "mismatch"
+
+    monkeypatch.setenv("LEKHA_UI_PAGE", "mapping")
+    at = AppTest.from_file(str(APP), default_timeout=120)
+    at.session_state["pii_text"] = "engagement-secret"
+    at.run()
+    next(b for b in at.button if b.label == "Save mapping and rebuild").click().run()
+    assert not at.exception, [x.value for x in at.exception]
+    rec = Manifest.read(e).current_loads()[0]
+    assert {m.source: m.method for m in rec.mapping}["Disbursmnt Dt"] == "confirmed"
+
+    monkeypatch.setenv("LEKHA_UI_PAGE", "check_runs")
+    at = AppTest.from_file(str(APP), default_timeout=120)
+    at.run()
+    next(b for b in at.button if b.label == "Run checks").click().run()
+    assert not at.exception, [x.value for x in at.exception]
+    assert len(list((eng / "results").glob("run_id=*"))) == 1
+
+    monkeypatch.setenv("LEKHA_UI_PAGE", "outputs")
+    at = AppTest.from_file(str(APP), default_timeout=120)
+    at.run()
+    next(b for b in at.button if b.label.startswith("Export working papers")).click().run()
+    assert not at.exception, [x.value for x in at.exception]
+    assert [p.suffix for p in workflow.list_exports(e)] == [".xlsx"]

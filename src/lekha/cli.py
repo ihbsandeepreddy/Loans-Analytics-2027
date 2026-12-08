@@ -13,8 +13,9 @@
     lekha export <engagement> [--run-id ID] [--out <xlsx>] [--max-rows N]
     lekha demo <engagement> [--loans 1000] [--seed 2027]   (synthetic book, no client data)
     lekha summary <engagement> [--run-id ID] [--out <pdf>]   (needs: pip install -e ".[pdf]")
-    lekha ui <engagement> [--port 8501]          (needs: pip install -e ".[ui]")
+    lekha ui [<engagement>] [--workspace <dir>] [--port 8501]   (needs: pip install -e ".[ui]")
 
+Every command also runs as ``python -m lekha ...`` (where lekha.exe is blocked).
 The PII key for tokenisation is read from the ``LEKHA_PII_KEY`` environment variable.
 """
 
@@ -167,29 +168,15 @@ def _cmd_summary(a: argparse.Namespace) -> int:
 
 def _cmd_demo(a: argparse.Namespace) -> int:
     """Generate a synthetic loan book, load it, run the A20 checks and export the papers."""
-    repo_synth = Path(__file__).resolve().parents[2] / "synthetic"
-    if repo_synth.is_dir() and str(repo_synth) not in sys.path:
-        sys.path.insert(0, str(repo_synth))
+    from lekha.reporting import write_working_papers
+    from lekha.workflow import run_demo
+
+    target = Path(a.engagement).expanduser().resolve()
     try:
-        from lekha_synth.config import Config
-        from lekha_synth.generate import generate
+        e, s = run_demo(target.parent, target.name, a.loans, a.seed, progress=print)
     except ImportError as exc:
         print(f"the demo needs the repository's synthetic/ folder and its requirements: {exc}")
         return 2
-    from lekha.checks import run_checks
-    from lekha.checks.golden import ingest_synthetic
-    from lekha.reporting import write_working_papers
-
-    e = Engagement.create(a.engagement)
-    book = e.root.parent / f"{e.root.name}-synthetic-book"
-    print(f"generating {a.loans:,} synthetic loans into {book} ...")
-    generate(Config(n_loans=a.loans, seed=a.seed, plant=True), book)
-    print("loading the client files ...")
-    recs = ingest_synthetic(book, e, b"synthetic-demo-key")
-    bad = [r for r in recs if r.status != "silver"]
-    print(f"{len(recs)} files loaded, {len(bad)} not standardised")
-    print("running the A20 checks ...")
-    s = run_checks(e, sheets=("a20",))
     print(f"run {s.run_id}: {s.by_status()}")
     print(f"working papers: {write_working_papers(e, s.run_id)}")
     try:
@@ -198,8 +185,8 @@ def _cmd_demo(a: argparse.Namespace) -> int:
         print(f"summary: {write_summary_pdf(e, s.run_id)}")
     except RuntimeError as exc:
         print(f"PDF skipped: {exc}")
-    print(f"planted answers: {book / 'truth' / 'anomalies.csv'}")
-    print(f"next: lekha ui {e.root}")
+    print(f"planted answers: {e.root.parent / (e.root.name + '-synthetic-book') / 'truth'}")
+    print(f"next: python -m lekha ui {e.root}")
     return 0
 
 
@@ -210,9 +197,14 @@ def _cmd_ui(a: argparse.Namespace) -> int:
     cmd = [
         sys.executable, "-m", "streamlit", "run", str(app),
         "--server.port", str(a.port), "--server.address", "localhost",
+        "--server.maxUploadSize", "4096", "--client.toolbarMode", "minimal",
         "--browser.gatherUsageStats", "false",
-        "--", "--engagement", str(Path(a.engagement).resolve()),
+        "--",
     ]  # fmt: skip
+    if a.engagement:
+        cmd += ["--engagement", str(Path(a.engagement).resolve())]
+    if a.workspace:
+        cmd += ["--workspace", str(Path(a.workspace).expanduser().resolve())]
     return subprocess.call(cmd)
 
 
@@ -288,7 +280,8 @@ def build_parser() -> argparse.ArgumentParser:
     sm.set_defaults(fn=_cmd_summary)
 
     u = sub.add_parser("ui", help="open the dashboards (Streamlit, local only)")
-    u.add_argument("engagement")
+    u.add_argument("engagement", nargs="?", help="open this engagement (optional)")
+    u.add_argument("--workspace", help="folder of engagements (default: ~/Lekha/engagements)")
     u.add_argument("--port", type=int, default=8501)
     u.set_defaults(fn=_cmd_ui)
     return p

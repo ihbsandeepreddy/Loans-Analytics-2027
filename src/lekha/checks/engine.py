@@ -20,6 +20,7 @@ import json
 import time
 import traceback
 import uuid
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime
 from decimal import Decimal
@@ -429,10 +430,12 @@ def run_checks(
     catalog_root: Path | None = None,
     write: bool = True,
     dictionary: Dictionary | None = None,
+    progress: Callable[[int, int, str], None] | None = None,
 ) -> RunSummary:
     """Run the catalog (or ``refs``) over an engagement and write the Results layer.
 
     ``params`` overrides parameters per check: ``{"AC-05": {"tolerance_abs": 5}}``.
+    ``progress(done, total, ref)`` is called before each check (for progress bars).
     """
     e = engagement if isinstance(engagement, Engagement) else Engagement(Path(engagement).resolve())
     d = dictionary or load_dictionary()
@@ -450,7 +453,10 @@ def run_checks(
         ctx = _context(con, e, period_start, period_end)
         received = _received(con)
         results: dict[str, CheckResult] = {}
-        for ref in plan(specs):
+        order = plan(specs)
+        for i, ref in enumerate(order):
+            if progress:
+                progress(i, len(order), ref)
             spec = specs[ref]
             now = datetime.now(UTC).replace(tzinfo=None)
             impl = _load_impl(spec, root)
