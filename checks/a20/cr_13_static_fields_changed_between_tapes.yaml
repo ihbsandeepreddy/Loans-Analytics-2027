@@ -37,7 +37,7 @@ severity: {}
 impl:
   kind: sql
   file: checks/a20/cr_13_static_fields_changed_between_tapes.sql
-  status: planned
+  status: implemented
 entity: lan
 amount_at_risk: sanction_amount
 judgment:

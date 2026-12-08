@@ -31,9 +31,9 @@ params:
     note: Set from performance materiality.
 severity: {}
 impl:
-  kind: sql
-  file: checks/a20/ac_16_covered_uncovered_vs_gbv.sql
-  status: planned
+  kind: python
+  file: checks/a20/ac_16_covered_uncovered_vs_gbv.py
+  status: implemented
 entity: lan
 amount_at_risk: null
 judgment:

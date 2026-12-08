@@ -38,7 +38,7 @@ severity: {}
 impl:
   kind: sql
   file: checks/a20/rr_11_collections_to_bank.sql
-  status: planned
+  status: implemented
 entity: receipt
 amount_at_risk: receipt_amount
 judgment:

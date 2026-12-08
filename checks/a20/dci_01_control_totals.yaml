@@ -33,9 +33,9 @@ params:
     note: Set from performance materiality.
 severity: {}
 impl:
-  kind: sql
-  file: checks/a20/dci_01_control_totals.sql
-  status: planned
+  kind: python
+  file: checks/a20/dci_01_control_totals.py
+  status: implemented
 entity: report
 amount_at_risk: outstanding_principal
 judgment:

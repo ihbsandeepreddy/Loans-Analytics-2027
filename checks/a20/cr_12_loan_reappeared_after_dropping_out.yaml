@@ -29,7 +29,7 @@ severity: {}
 impl:
   kind: sql
   file: checks/a20/cr_12_loan_reappeared_after_dropping_out.sql
-  status: planned
+  status: implemented
 entity: lan
 amount_at_risk: null
 judgment:

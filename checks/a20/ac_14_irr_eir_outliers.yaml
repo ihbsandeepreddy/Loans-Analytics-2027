@@ -34,7 +34,7 @@ severity: {}
 impl:
   kind: python
   file: checks/a20/ac_14_irr_eir_outliers.py
-  status: planned
+  status: implemented
 entity: lan
 amount_at_risk: null
 judgment:

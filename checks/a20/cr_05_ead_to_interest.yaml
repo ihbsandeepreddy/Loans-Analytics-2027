@@ -33,7 +33,7 @@ severity: {}
 impl:
   kind: sql
   file: checks/a20/cr_05_ead_to_interest.sql
-  status: planned
+  status: implemented
 entity: lan
 amount_at_risk: outstanding_principal
 judgment:

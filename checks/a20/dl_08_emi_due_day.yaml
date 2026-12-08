@@ -24,7 +24,7 @@ severity: {}
 impl:
   kind: sql
   file: checks/a20/dl_08_emi_due_day.sql
-  status: planned
+  status: implemented
 entity: lan
 amount_at_risk: null
 judgment:

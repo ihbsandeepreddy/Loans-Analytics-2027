@@ -35,9 +35,9 @@ params:
     note: A25 columns with Required = Key or Y for the report.
 severity: {}
 impl:
-  kind: sql
-  file: checks/a20/dci_02_blank_fields.sql
-  status: planned
+  kind: python
+  file: checks/a20/dci_02_blank_fields.py
+  status: implemented
 entity: lan
 amount_at_risk: emi_amount
 judgment:

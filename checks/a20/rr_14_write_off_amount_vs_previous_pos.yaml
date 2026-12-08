@@ -30,7 +30,7 @@ severity: {}
 impl:
   kind: sql
   file: checks/a20/rr_14_write_off_amount_vs_previous_pos.sql
-  status: planned
+  status: implemented
 entity: lan
 amount_at_risk: outstanding_principal
 judgment:

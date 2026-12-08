@@ -26,9 +26,9 @@ builds_on: []
 params: {}
 severity: {}
 impl:
-  kind: sql
-  file: checks/a20/dl_16_mob_vs_disbursal_date.sql
-  status: planned
+  kind: python
+  file: checks/a20/dl_16_mob_vs_disbursal_date.py
+  status: implemented
 entity: lan
 amount_at_risk: null
 judgment:

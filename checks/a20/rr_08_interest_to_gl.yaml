@@ -30,7 +30,7 @@ severity: {}
 impl:
   kind: sql
   file: checks/a20/rr_08_interest_to_gl.sql
-  status: planned
+  status: implemented
 entity: product
 amount_at_risk: interest_income
 judgment:

@@ -29,7 +29,7 @@ severity: {}
 impl:
   kind: python
   file: checks/a20/np_01_dpd_rebuild.py
-  status: planned
+  status: implemented
 entity: lan
 amount_at_risk: receipt_amount
 judgment:

@@ -28,7 +28,7 @@ severity: {}
 impl:
   kind: sql
   file: checks/a20/cl_04_bounced_receipts.sql
-  status: planned
+  status: implemented
 entity: receipt
 amount_at_risk: receipt_amount
 judgment:

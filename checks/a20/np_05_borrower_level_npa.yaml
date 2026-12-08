@@ -26,7 +26,7 @@ severity: {}
 impl:
   kind: sql
   file: checks/a20/np_05_borrower_level_npa.sql
-  status: planned
+  status: implemented
 entity: customer
 amount_at_risk: null
 judgment:

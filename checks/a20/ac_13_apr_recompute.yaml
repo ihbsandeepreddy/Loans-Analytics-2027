@@ -38,7 +38,7 @@ severity: {}
 impl:
   kind: python
   file: checks/a20/ac_13_apr_recompute.py
-  status: planned
+  status: implemented
 entity: lan
 amount_at_risk: disbursed_amount
 judgment:

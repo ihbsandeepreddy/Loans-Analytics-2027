@@ -41,7 +41,7 @@ severity: {}
 impl:
   kind: sql
   file: checks/a20/np_02_stage_mapping.sql
-  status: planned
+  status: implemented
 entity: lan
 amount_at_risk: null
 judgment:

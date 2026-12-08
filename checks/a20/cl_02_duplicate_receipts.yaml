@@ -26,7 +26,7 @@ severity: {}
 impl:
   kind: sql
   file: checks/a20/cl_02_duplicate_receipts.sql
-  status: planned
+  status: implemented
 entity: receipt
 amount_at_risk: receipt_amount
 judgment:

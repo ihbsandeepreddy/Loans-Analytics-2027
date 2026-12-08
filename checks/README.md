@@ -21,7 +21,15 @@ checks/
   REVIEW.md            checks needing judgment, open parameters, dictionary gaps
 ```
 
-Implementation files (`impl.file`) will sit next to their spec, for example `checks/a20/ac_05_emi_recompute.sql`. None exist yet: every spec has `impl.status: planned` and `spec_status: draft`.
+Implementation files (`impl.file`) sit next to their spec, for example `checks/a20/ac_05_emi_recompute.sql`. All 142 A20 checks are implemented (`impl.status: implemented`); the A21 checks are still `planned`. Every spec is still `spec_status: draft`. The engine that runs them is `lekha.checks` (`lekha check run <engagement>`); the file format, parameters and output columns are in [docs/INTERFACES.md](../docs/INTERFACES.md) section 5a. Regenerating from the workbook keeps `impl` pointing at an existing implementation file.
+
+### A20 results on the synthetic books
+
+Scored by `tests/test_checks_golden.py` (and on the 3,000-loan seed-2027 book):
+
+- Every planted case is found except II-05's: a repossession sold before the Collection Report window, so the register's interest cannot be agreed to receipts (noted in the SQL header).
+- DL-16, DL-17 and AC-16 are *Not run*: A25 has no months-on-book or covered / uncovered columns.
+- On the clean book only listing and analytical checks flag anything, by design: AC-10, AC-14, BR-04 to BR-07, BR-11, CL-07, CT-03 to CT-06, DCI-12, DL-15, NP-07, NP-11. CT-06 (Benford) does not conform on synthetic amounts, which are bounded per product.
 
 ## Running
 

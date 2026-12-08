@@ -39,9 +39,9 @@ params:
     source: workbook
 severity: {}
 impl:
-  kind: sql
-  file: checks/a20/dci_06_format_validity.sql
-  status: planned
+  kind: python
+  file: checks/a20/dci_06_format_validity.py
+  status: implemented
 entity: lan
 amount_at_risk: null
 judgment:

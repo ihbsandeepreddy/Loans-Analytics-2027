@@ -30,7 +30,7 @@ severity: {}
 impl:
   kind: sql
   file: checks/a20/np_08_write_off_review.sql
-  status: planned
+  status: implemented
 entity: lan
 amount_at_risk: write_off_amount
 judgment:

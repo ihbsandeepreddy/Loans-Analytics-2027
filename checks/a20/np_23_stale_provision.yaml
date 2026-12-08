@@ -29,7 +29,7 @@ severity: {}
 impl:
   kind: sql
   file: checks/a20/np_23_stale_provision.sql
-  status: planned
+  status: implemented
 entity: lan
 amount_at_risk: ead_amount
 judgment:

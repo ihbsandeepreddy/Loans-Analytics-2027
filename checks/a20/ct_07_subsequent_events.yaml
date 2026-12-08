@@ -29,7 +29,7 @@ severity: {}
 impl:
   kind: sql
   file: checks/a20/ct_07_subsequent_events.sql
-  status: planned
+  status: implemented
 entity: lan
 amount_at_risk: recovery_amount
 judgment:

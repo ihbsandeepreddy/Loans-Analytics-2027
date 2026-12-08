@@ -110,7 +110,7 @@ def standardise(
 
     con.execute(
         "CREATE OR REPLACE TEMP VIEW _bronze AS SELECT * FROM "
-        f"read_parquet({sql_str(str(bronze_path))})"
+        f"read_parquet({sql_str(str(bronze_path))}, hive_partitioning=false)"
     )
 
     date_formats: dict[str, str | None] = {}
@@ -205,7 +205,7 @@ def standardise(
         write_query(con, rej_q, rejects_path)
         rejects_written = True
 
-    silver = f"read_parquet({sql_str(str(silver_path))})"
+    silver = f"read_parquet({sql_str(str(silver_path))}, hive_partitioning=false)"
     dup = 0
     keys = report.key_columns
     if keys and all(k in cols for k in keys):

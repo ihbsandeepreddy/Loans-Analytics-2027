@@ -32,7 +32,7 @@ severity: {}
 impl:
   kind: sql
   file: checks/a20/rr_09_disbursement_to_bank.sql
-  status: planned
+  status: implemented
 entity: transaction
 amount_at_risk: disbursed_amount
 judgment:

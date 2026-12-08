@@ -26,7 +26,7 @@ severity: {}
 impl:
   kind: python
   file: checks/a20/dci_05_sequence_gaps.py
-  status: planned
+  status: implemented
 entity: lan
 amount_at_risk: null
 judgment:

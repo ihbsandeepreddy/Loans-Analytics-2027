@@ -27,7 +27,7 @@ severity: {}
 impl:
   kind: sql
   file: checks/a20/br_01_beneficiary_match.sql
-  status: planned
+  status: implemented
 entity: transaction
 amount_at_risk: null
 judgment:

@@ -32,7 +32,7 @@ severity: {}
 impl:
   kind: sql
   file: checks/a20/ac_04_ltv_check.sql
-  status: planned
+  status: implemented
 entity: lan
 amount_at_risk: disbursed_amount
 judgment:

@@ -35,7 +35,7 @@ severity: {}
 impl:
   kind: sql
   file: checks/a20/ac_08_upfront_fees.sql
-  status: planned
+  status: implemented
 entity: lan
 amount_at_risk: sanction_amount
 judgment:

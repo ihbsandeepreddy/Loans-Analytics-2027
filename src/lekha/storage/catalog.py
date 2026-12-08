@@ -27,6 +27,10 @@ from lekha.storage.engagement import Engagement
 from lekha.storage.manifest import Manifest
 from lekha.types import quote_ident, sql_str
 
+# Layer folders are named like ``as_on_date=2026-12-31``; DuckDB must not read those as
+# hive partitions, or the folder name would replace a report's own ``as_on_date`` column.
+_READ = "union_by_name=true, hive_partitioning=false"
+
 _LINEAGE_DUCK = {
     "_load_id": "VARCHAR",
     "_source_file": "VARCHAR",
@@ -69,7 +73,7 @@ def refresh_catalog(
             if bronze:
                 con.execute(
                     f"CREATE OR REPLACE VIEW {quote_ident('bronze_' + s)} AS SELECT * FROM "
-                    f"read_parquet({_file_list(e, bronze)}, union_by_name=true)"
+                    f"read_parquet({_file_list(e, bronze)}, {_READ})"
                 )
             else:
                 con.execute(f"DROP VIEW IF EXISTS {quote_ident('bronze_' + s)}")
@@ -80,7 +84,7 @@ def refresh_catalog(
                     f"CAST({quote_ident(c.name)} AS {c.physical_type}) AS {quote_ident(c.name)}"
                     for c in report.columns
                 ] + [quote_ident(n) for n in _LINEAGE_DUCK]
-                src = f"read_parquet({_file_list(e, silver)}, union_by_name=true)"
+                src = f"read_parquet({_file_list(e, silver)}, {_READ})"
                 con.execute(
                     f"CREATE OR REPLACE VIEW {quote_ident('silver_' + s)} AS "
                     f"SELECT {', '.join(cols)} FROM {src}"
@@ -91,7 +95,7 @@ def refresh_catalog(
             if rejects:
                 con.execute(
                     f"CREATE OR REPLACE VIEW {quote_ident('rejects_' + s)} AS SELECT * FROM "
-                    f"read_parquet({_file_list(e, rejects)}, union_by_name=true)"
+                    f"read_parquet({_file_list(e, rejects)}, {_READ})"
                 )
             else:
                 con.execute(f"DROP VIEW IF EXISTS {quote_ident('rejects_' + s)}")
@@ -130,8 +134,7 @@ def refresh_catalog(
             if files:
                 lst = "[" + ", ".join(sql_str(str(f)) for f in files) + "]"
                 con.execute(
-                    f"CREATE OR REPLACE VIEW {name} AS SELECT * FROM "
-                    f"read_parquet({lst}, union_by_name=true)"
+                    f"CREATE OR REPLACE VIEW {name} AS SELECT * FROM read_parquet({lst}, {_READ})"
                 )
             else:
                 con.execute(f"DROP VIEW IF EXISTS {name}")

@@ -27,9 +27,9 @@ builds_on: []
 params: {}
 severity: {}
 impl:
-  kind: sql
-  file: checks/a20/dl_17_mob_movement_between_tapes.sql
-  status: planned
+  kind: python
+  file: checks/a20/dl_17_mob_movement_between_tapes.py
+  status: implemented
 entity: lan
 amount_at_risk: null
 judgment:

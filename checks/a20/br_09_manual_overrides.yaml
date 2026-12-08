@@ -31,7 +31,7 @@ severity: {}
 impl:
   kind: sql
   file: checks/a20/br_09_manual_overrides.sql
-  status: planned
+  status: implemented
 entity: user
 amount_at_risk: transaction_amount
 judgment:

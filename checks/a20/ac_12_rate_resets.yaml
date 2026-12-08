@@ -33,7 +33,7 @@ severity: {}
 impl:
   kind: sql
   file: checks/a20/ac_12_rate_resets.sql
-  status: planned
+  status: implemented
 entity: lan
 amount_at_risk: emi_amount
 judgment:

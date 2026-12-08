@@ -57,7 +57,7 @@ non-alphanumeric run -> one space (`"Loan A/c No."` -> `"loan a c no"`).
 | Amount | `DECIMAL(18,2)` | `1,00,000.50`, `(500)` = -500, `-500`, `₹ 5,000`, `Rs. 75`, `INR 10`, `1,500 Cr` = -1500, `1500Dr` = 1500, `1.5E+07` |
 | Rate | `DECIMAL(9,4)` | `12.5`, `12.5%`. Stored as percent. A warning is logged if most values are under 1 |
 | Integer | `INTEGER` (`BIGINT` for `*_count`) | `12`, `1,200`, `12.0`. `12.5` is rejected |
-| Date | `DATE` (`TIMESTAMP` for `*_timestamp`) | One format detected per column (day-first wins ties); same field order with other separators; ISO; Excel serials. Years outside 1900-2100 rejected |
+| Date | `DATE` (`TIMESTAMP` for `*_timestamp`) | One format detected per column (day-first wins ties; only years 1900-2100 count, so `01-Jul-26` is `%d-%b-%y`); same field order with other separators; a time of day on a `DATE` column is dropped (`01-Jul-2026 10:34:08`); ISO; Excel serials. Years outside 1900-2100 rejected |
 | Flag | `BOOLEAN` | Y/N, Yes/No, 1/0, True/False, T/F |
 | Code | `VARCHAR` | Upper-cased, trimmed, inner spaces collapsed |
 | Text | `VARCHAR` | Trimmed, Unicode NFC |
@@ -132,6 +132,10 @@ counted in the manifest.
 Check readiness should use `loads` (is the report received for the tape? are its required
 columns present?) rather than counting rows in an empty view.
 
+Layer folders are named `as_on_date=<tape>`. Every `read_parquet` over a layer passes
+`hive_partitioning=false`; otherwise DuckDB reads the folder name as a column and overwrites
+a report's own `as_on_date` (or a raw Bronze header of that name).
+
 ## 4. Intake
 
 ```python
@@ -174,6 +178,53 @@ Run, no exceptions; Run, exceptions to review; Reviewed; Run failed.
 Write them to `engagement.results_dir(run_id)/exceptions.parquet` and `check_runs.parquet`.
 `lekha.schemas.ddl(name, schema)` gives the DuckDB `CREATE TABLE`.
 
+## 5a. Check engine (`lekha.checks`)
+
+```python
+from lekha.checks import run_checks
+s = run_checks(engagement, refs=None, sheets=("a20", "a21"),
+               period_start=None, period_end=None,          # default: first / last EAD tape
+               params={"AC-05": {"tolerance_abs": 5}})      # per-check overrides
+s.results["AC-05"].status, s.flagged("AC-05"), s.results_dir
+```
+
+CLI: `lekha check list [--sheet a20]`, `lekha check run <engagement> [--refs A,B]
+[--sheet a20] [--period-start D] [--period-end D]`.
+
+- **Catalog.** Specs are `checks/<sheet>/*.yaml` (override the folder with
+  `LEKHA_CHECKS_DIR`). The implementation is the spec's `impl.file`, next to it: a `.sql`
+  file, or a `.py` module with `run(ctx)` returning a SQL string, an Arrow table or a
+  DataFrame. Python modules may set `REQUIRES`, `POPULATION`, `PARAMS` and `SEVERITY`.
+- **SQL header directives:** `-- requires: loan_master, ead` (report slugs; else the spec's
+  A24 reports), `-- population: <SQL returning one count>`, `-- param name = <yaml value>`
+  (implementation default), `-- severity high = <SQL condition>`.
+- **Parameters:** implementation defaults, then non-null spec defaults, then run
+  overrides. `{{name}}` in SQL becomes a literal of a parameter or of `period_start`,
+  `period_end`, `as_on_date` (latest tape in the period) or `prev_tape`. An unknown name is
+  an error.
+- **Helper views and macros** (installed per run): `v_loan` and `v_customer` (one row per
+  key), `v_ead` / `v_npa` / `v_int` with `tape`, `v_tapes(tape, prev_tape)`,
+  `pmt(roi_pct, n, principal)`, `days(a, b)`, `mdiff(a, b)`.
+- **Output columns:** `entity_id` (required), `entity_type`, `severity`, `amount_at_risk`,
+  `expected`, `actual`, `difference`, `as_on_date`, `source_report`, `source_load_id`,
+  `source_row_no`. Any other column goes into `details` (JSON), including `reason`.
+  Severity comes from the output column, else the severity rules, else Medium.
+- **Statuses:** no implementation file = Not started; a required report not received, or
+  `lekha.checks.raw.DataNotAvailable` raised = Not run, data not received; an error = Run
+  failed (the message is stored and the run continues).
+- **Order:** `builds_on` (topological); `ALL` runs after everything else.
+- **PII:** Silver holds tokens. A check that must test the raw value (PAN format, age from
+  birth date, name matches) builds a query with `lekha.checks.raw.bronze_sql(ctx, report,
+  columns, keys)`. The raw value is used inside that query only; outputs carry keys and
+  derived values, never the PII.
+- **Results** are written once per run to `results/run_id=<uuid>/` (section 5).
+- **Interest checks** (II-01, RR-07) use the schedule method: the instalment's interest
+  times days elapsed over days in the instalment period, not principal x ROI x days.
+- **Golden scoring:** `lekha.checks.golden.ingest_synthetic(synth_dir, engagement, key)`
+  loads a generator book; `score_run(results_dir, truth_dir)` gives found, missed and
+  unexplained exceptions per check against `truth/anomalies.csv` and `truth/touched.csv`.
+  `tests/test_checks_golden.py` runs it on a fresh seed.
+
 ## 6. For the synthetic data generator
 
 - Render each report with headers drawn from `ColumnSpec.aliases` (or the standard name),
@@ -186,6 +237,8 @@ Write them to `engagement.results_dir(run_id)/exceptions.parquet` and `check_run
 
 ## Open questions
 
-1. `birth_date` is tokenised, so age-based checks need age derived before tokenisation (a
-   Gold-stage decision).
+1. `birth_date` is tokenised. Age checks (DL-12) read the raw date from Bronze inside the
+   query (section 5a); deriving age at Silver would remove that need.
 2. A25 cites `DC-xx`, A20 uses `DCI-xx`.
+3. A25 has no months-on-book column and no covered / uncovered / gross-book-value columns,
+   so DL-16, DL-17 and AC-16 report *Not run, data not received* until A25 gains them.

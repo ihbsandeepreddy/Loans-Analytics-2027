@@ -211,15 +211,20 @@ def detect_date_format(con, values: list[str], timestamp: bool = False) -> str |
     """Pick the format that parses the most of ``values`` (a sample of raw strings).
 
     Returns one of :data:`DATE_FORMATS` / :data:`TIMESTAMP_FORMATS`, :data:`EXCEL_SERIAL`,
-    or ``None`` when the sample is empty or nothing parses. Ties go to the earlier format,
-    so day-first wins over month-first when both parse everything.
+    or ``None`` when the sample is empty or nothing parses. Only years in range count, so
+    ``01-Jul-26`` picks ``%d-%b-%y`` rather than ``%d-%b-%Y`` (which reads year 26). Ties go
+    to the earlier format, so day-first wins over month-first when both parse everything.
     """
     sample = [v.strip() for v in values if v is not None and v.strip().upper() not in NULL_TOKENS]
     if not sample:
         return None
-    formats = TIMESTAMP_FORMATS + DATE_FORMATS if timestamp else DATE_FORMATS
+    # A date column may still carry a time of day (journal entry stamps): date formats are
+    # tried first, then timestamp formats, whose result is cast to a date.
+    formats = TIMESTAMP_FORMATS + DATE_FORMATS if timestamp else DATE_FORMATS + TIMESTAMP_FORMATS
     selects = ", ".join(
-        f"count(try_strptime(v, {sql_str(f)})) AS c{i}" for i, f in enumerate(formats)
+        f"count(*) FILTER (WHERE year(try_strptime(v, {sql_str(f)})) "
+        f"BETWEEN {DATE_MIN_YEAR} AND {DATE_MAX_YEAR}) AS c{i}"
+        for i, f in enumerate(formats)
     )
     serial = "count(*) FILTER (WHERE regexp_full_match(v, '[0-9]{4,5}(\\.[0-9]+)?')) AS cs"
     row = con.execute(

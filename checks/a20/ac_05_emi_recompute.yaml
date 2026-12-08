@@ -36,7 +36,7 @@ severity: {}
 impl:
   kind: sql
   file: checks/a20/ac_05_emi_recompute.sql
-  status: planned
+  status: implemented
 entity: lan
 amount_at_risk: disbursed_amount
 judgment:

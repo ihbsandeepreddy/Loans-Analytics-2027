@@ -34,7 +34,7 @@ severity: {}
 impl:
   kind: python
   file: checks/a20/dci_00_data_reliability.py
-  status: planned
+  status: implemented
 entity: report
 amount_at_risk: control_total_amount
 judgment:

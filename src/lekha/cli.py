@@ -7,6 +7,9 @@
                  [--sheet <name>] [--header-row N] [--force]
     lekha standardise <engagement> <load_id>
     lekha status <engagement>
+    lekha check list [--sheet a20|a21]
+    lekha check run <engagement> [--refs DCI-03,CR-01] [--sheet a20|a21]
+                    [--period-start YYYY-MM-DD] [--period-end YYYY-MM-DD]
 
 The PII key for tokenisation is read from the ``LEKHA_PII_KEY`` environment variable.
 """
@@ -107,6 +110,39 @@ def _cmd_status(a: argparse.Namespace) -> int:
     return 0
 
 
+def _sheets(a: argparse.Namespace) -> tuple[str, ...]:
+    return tuple(a.sheet) if a.sheet else ("a20", "a21")
+
+
+def _cmd_check_list(a: argparse.Namespace) -> int:
+    from lekha.checks import load_catalog
+
+    for ref, s in load_catalog(sheets=_sheets(a)).items():
+        print(f"{ref:8} {s.impl_status:12} {s.impl_kind:7} {s.title}")
+    return 0
+
+
+def _cmd_check_run(a: argparse.Namespace) -> int:
+    from lekha.checks import run_checks
+
+    refs = [r.strip() for r in a.refs.split(",") if r.strip()] if a.refs else None
+    s = run_checks(
+        a.engagement,
+        refs,
+        sheets=_sheets(a),
+        period_start=date.fromisoformat(a.period_start) if a.period_start else None,
+        period_end=date.fromisoformat(a.period_end) if a.period_end else None,
+    )
+    for ref, r in s.results.items():
+        line = f"{ref:8} {r.status.value:30} {r.exception_count:6}"
+        if r.message:
+            line += "  " + r.message.splitlines()[0][:120]
+        print(line)
+    counts = ", ".join(f"{k}: {v}" for k, v in s.by_status().items())
+    print(f"\nrun {s.run_id}: {counts}\nresults: {s.results_dir}")
+    return 1 if any(r.status.value == "Run failed" for r in s.results.values()) else 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="lekha", description="Lekhāparīkṣā loans analytics")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -144,6 +180,20 @@ def build_parser() -> argparse.ArgumentParser:
     st = sub.add_parser("status", help="show current loads")
     st.add_argument("engagement")
     st.set_defaults(fn=_cmd_status)
+
+    chk = sub.add_parser("check", help="audit checks (A20 / A21)").add_subparsers(
+        dest="sub", required=True
+    )
+    cl = chk.add_parser("list", help="list the check catalog")
+    cl.add_argument("--sheet", action="append", choices=["a20", "a21"])
+    cl.set_defaults(fn=_cmd_check_list)
+    cr = chk.add_parser("run", help="run checks and write a Results run")
+    cr.add_argument("engagement")
+    cr.add_argument("--refs", help="comma-separated check refs (default: all)")
+    cr.add_argument("--sheet", action="append", choices=["a20", "a21"])
+    cr.add_argument("--period-start")
+    cr.add_argument("--period-end")
+    cr.set_defaults(fn=_cmd_check_run)
     return p
 
 

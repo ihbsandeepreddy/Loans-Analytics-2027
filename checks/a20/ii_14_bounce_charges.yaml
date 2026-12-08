@@ -35,7 +35,7 @@ severity: {}
 impl:
   kind: sql
   file: checks/a20/ii_14_bounce_charges.sql
-  status: planned
+  status: implemented
 entity: lan
 amount_at_risk: charges_allocated
 judgment:

@@ -25,7 +25,7 @@ severity: {}
 impl:
   kind: sql
   file: checks/a20/ac_09_outstanding_vs_disbursed.sql
-  status: planned
+  status: implemented
 entity: lan
 amount_at_risk: outstanding_principal
 judgment:
