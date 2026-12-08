@@ -1,0 +1,49 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: CL-08
+source_sheet: A20
+source_row: 129
+group: 8. Collections & Closure
+group_code: CL
+title: Prepayments
+procedure: >-
+  For part-prepayments and foreclosures, check the schedule was recast (EMI or tenure) and
+  the prepayment charges follow RBI rules (none on floating-rate loans to individuals for
+  non-business purposes and to eligible MSEs) and the policy (RBC).
+priority: Core
+frequency: Quarterly
+assertions:
+- ACC
+reports:
+- name: Collection Report
+- name: Loan Master
+data_source_raw: Collection Report, Loan Master
+columns:
+- part_payment_amount
+- emi_amount
+- tenure_months
+- prepayment_charge_amount
+supporting_columns:
+- borrower_type
+- field_changed
+- loan_purpose
+- new_value
+- old_value
+- rate_type
+builds_on: []
+params: {}
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/cl_08_prepayments.sql
+  status: planned
+entity: lan
+amount_at_risk: part_payment_amount
+judgment:
+  required: true
+  automation: assisted
+  reasons:
+  - regulatory_interpretation
+  note: >-
+    Whether prepayment charges are barred depends on borrower type, purpose and MSE eligibility,
+    which needs interpretation.
+spec_status: draft

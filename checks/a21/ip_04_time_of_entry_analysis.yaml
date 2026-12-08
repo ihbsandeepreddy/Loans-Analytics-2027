@@ -1,0 +1,46 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: IP-04
+source_sheet: A21
+source_row: 55
+group: 7. Insider & Process Analytics
+group_code: IP
+title: Time-of-entry Analysis
+procedure: >-
+  Time-of-entry analysis. List entries posted outside business hours, on holidays, and in
+  bulk near period-end close; review the users and transaction types involved.
+priority: Optional
+frequency: Quarterly
+assertions:
+- OCC
+- COF
+reports:
+- name: GL Journals / Transaction Log
+- name: Holiday Calendar
+data_source_raw: GL Journals / Transaction Log, Holiday Calendar
+columns:
+- entry_date
+- event_timestamp
+- maker_id
+- transaction_type
+- transaction_amount
+- holiday_date
+builds_on:
+- CT-08
+params:
+  business_hours:
+    default: null
+    unit: time range
+    source: policy
+severity: {}
+impl:
+  kind: sql
+  file: checks/a21/ip_04_time_of_entry_analysis.sql
+  status: planned
+entity: transaction
+amount_at_risk: transaction_amount
+judgment:
+  required: false
+  automation: parameterised
+  reasons:
+  - policy_threshold
+spec_status: draft

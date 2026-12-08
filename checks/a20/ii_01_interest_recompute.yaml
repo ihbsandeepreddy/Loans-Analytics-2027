@@ -1,0 +1,53 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: II-01
+source_sheet: A20
+source_row: 83
+group: 6. Interest Income
+group_code: II
+title: Interest Recompute
+procedure: >-
+  Recompute contractual interest per LAN per month: Opening Principal x ROI x Days / day-count
+  basis in the agreement (or the schedule method). Compare with the Interest File and list
+  differences above the tolerance, by count and amount. The Ind AS EIR adjustment (fee deferral)
+  is tested separately under AC-08.
+priority: Core
+frequency: Monthly
+assertions:
+- ACC
+- OCC
+reports:
+- name: EAD
+- name: Interest File
+data_source_raw: EAD, Interest File
+columns:
+- opening_principal
+- roi_pct
+- accrual_days
+- interest_income
+builds_on: []
+related:
+- AC-08
+params:
+  day_count_basis:
+    default: null
+    unit: days
+    source: policy
+    note: Per the loan agreement or schedule method.
+  tolerance_abs:
+    default: null
+    unit: INR
+    source: materiality
+    note: Set from performance materiality.
+severity: {}
+impl:
+  kind: python
+  file: checks/a20/ii_01_interest_recompute.py
+  status: planned
+entity: lan
+amount_at_risk: opening_principal
+judgment:
+  required: false
+  automation: parameterised
+  reasons:
+  - materiality
+spec_status: draft

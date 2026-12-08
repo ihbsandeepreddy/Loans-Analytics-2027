@@ -1,0 +1,43 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: RE-04
+source_sheet: A21
+source_row: 60
+group: 8. Collections & Recovery Effectiveness
+group_code: RE
+title: NACH Bounce Analysis
+procedure: >-
+  NACH bounce analysis. Compute bounce rate by sponsor bank, presentation date, product and
+  first presentation. Relate spikes to DPD movement and mandate or processing issues.
+priority: Optional
+frequency: Quarterly
+assertions:
+- EXS
+- CLS
+reports:
+- name: NACH Presentation Report
+- name: Collection Report
+data_source_raw: NACH Presentation Report, Collection Report
+columns:
+- lan
+- presentation_date
+- nach_bank
+- receipt_status
+- product_code
+- dpd
+builds_on:
+- CL-04
+params: {}
+severity: {}
+impl:
+  kind: sql
+  file: checks/a21/re_04_nach_bounce_analysis.sql
+  status: planned
+entity: segment
+amount_at_risk: null
+judgment:
+  required: true
+  automation: assisted
+  reasons:
+  - investigative_review
+  note: Bounce spikes need explanation (mandate or processing issues).
+spec_status: draft

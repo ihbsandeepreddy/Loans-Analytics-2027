@@ -1,0 +1,42 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: II-05
+source_sheet: A20
+source_row: 87
+group: 6. Interest Income
+group_code: II
+title: Repossession Interest
+procedure: >-
+  For repossessed assets, check interest after the repossession date against policy. Check
+  how the sale proceeds were applied and any shortfall recorded.
+priority: Optional
+frequency: Quarterly
+assertions:
+- R&O
+- ACC
+reports:
+- name: Repossession Register
+- name: Interest File
+data_source_raw: Repossession Register, Interest File
+columns:
+- repossession_date
+- interest_income
+- sale_proceeds_amount
+builds_on: []
+params: {}
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/ii_05_repossession_interest.sql
+  status: planned
+entity: lan
+amount_at_risk: interest_income
+judgment:
+  required: true
+  automation: assisted
+  reasons:
+  - policy_threshold
+  - accounting_judgment
+  note: >-
+    Interest after repossession and the application of sale proceeds depend on policy wording
+    and accounting treatment that must be read and judged.
+spec_status: draft

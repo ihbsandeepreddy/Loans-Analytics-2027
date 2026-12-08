@@ -1,0 +1,64 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: PB-02
+source_sheet: A21
+source_row: 10
+group: 1. Portfolio Behaviour
+group_code: PB
+title: Roll-rate Matrix
+procedure: >-
+  Roll-rate matrix. Each month, move outstanding between DPD buckets (Current, 1-30, 31-60,
+  61-90, 91-180, 180+, Written off, Closed). Compute forward-roll and cure rates, average
+  them over 12 months and compare with the rates implied in the ECL model. Flag unusually
+  high cures in the last month of a quarter (possible window dressing).
+priority: Core
+frequency: Quarterly
+assertions:
+- VAL
+- CLS
+reports:
+- name: EAD
+  periods:
+  - history
+- name: Write-off Register
+- name: Closed Loan List
+data_source_raw: EAD (monthly history), Write-off Register, Closed Loan List
+columns:
+- lan
+- as_on_date
+- dpd
+- outstanding_principal
+- write_off_amount
+- closure_date
+builds_on:
+- NP-11
+params:
+  buckets:
+    default:
+    - Current
+    - 1-30
+    - 31-60
+    - 61-90
+    - 91-180
+    - 180+
+    - Written off
+    - Closed
+    unit: list
+    source: workbook
+  averaging_months:
+    default: 12
+    unit: months
+    source: workbook
+severity: {}
+impl:
+  kind: python
+  file: checks/a21/pb_02_roll_rate_matrix.py
+  status: planned
+entity: segment
+amount_at_risk: outstanding_principal
+judgment:
+  required: true
+  automation: assisted
+  reasons:
+  - model_assumptions
+  note: Comparing observed roll and cure rates with ECL-implied rates involves model judgment.
+spec_status: draft

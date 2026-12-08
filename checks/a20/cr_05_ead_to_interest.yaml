@@ -1,0 +1,44 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: CR-05
+source_sheet: A20
+source_row: 26
+group: 2. Cross-Report Completeness
+group_code: CR
+title: EAD to Interest
+procedure: >-
+  Match LANs in the EAD (active, outstanding above zero) to the Interest File. Flag LANs with
+  no interest booked and LANs in the Interest File that are not in the EAD. Compare counts
+  and amounts.
+priority: Core
+frequency: Monthly
+assertions:
+- COM
+- ACC
+reports:
+- name: EAD
+- name: Interest File
+data_source_raw: EAD, Interest File
+columns:
+- lan
+- outstanding_principal
+- interest_income
+builds_on: []
+params:
+  tolerance_abs:
+    default: null
+    unit: INR
+    source: materiality
+    note: Set from performance materiality.
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/cr_05_ead_to_interest.sql
+  status: planned
+entity: lan
+amount_at_risk: outstanding_principal
+judgment:
+  required: false
+  automation: parameterised
+  reasons:
+  - materiality
+spec_status: draft

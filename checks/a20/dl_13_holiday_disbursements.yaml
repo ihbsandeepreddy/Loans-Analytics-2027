@@ -1,0 +1,38 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: DL-13
+source_sheet: A20
+source_row: 47
+group: 3. Date Logic
+group_code: DL
+title: Holiday Disbursements
+procedure: >-
+  List disbursements dated on Sundays or bank holidays. Check against the bank debit date
+  for each.
+priority: Optional
+frequency: Quarterly - new loans
+assertions:
+- OCC
+reports:
+- name: Disbursement Report
+- name: Bank Statement
+data_source_raw: Disbursement Report, Bank Statement
+columns:
+- disbursement_date
+- bank_debit_date
+supporting_columns:
+- holiday_date
+- holiday_name
+builds_on: []
+params: {}
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/dl_13_holiday_disbursements.sql
+  status: planned
+entity: lan
+amount_at_risk: null
+judgment:
+  required: false
+  automation: full
+  reasons: []
+spec_status: draft

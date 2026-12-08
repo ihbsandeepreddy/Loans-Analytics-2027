@@ -1,0 +1,42 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: CT-08
+source_sheet: A20
+source_row: 150
+group: 10. Cut-off & Trend
+group_code: CT
+title: Backdated Entries
+procedure: >-
+  Compare the system entry date with the value date on transactions. List backdated entries,
+  especially after the period end, and check their effect on income, DPD and closing balances.
+priority: Optional
+frequency: Quarterly
+assertions:
+- COF
+- OCC
+reports:
+- name: GL Journals / Transaction Log
+data_source_raw: Transaction Log, GL Journals
+columns:
+- entry_date
+- value_date
+- transaction_type
+- transaction_amount
+- maker_id
+supporting_columns:
+- voucher_no
+builds_on: []
+params: {}
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/ct_08_backdated_entries.sql
+  status: planned
+entity: transaction
+amount_at_risk: transaction_amount
+judgment:
+  required: true
+  automation: assisted
+  reasons:
+  - investigative_review
+  note: Backdated entries need review of their purpose and effect.
+spec_status: draft

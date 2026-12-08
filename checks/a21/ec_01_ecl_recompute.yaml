@@ -1,0 +1,52 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: EC-01
+source_sheet: A21
+source_row: 15
+group: 2. ECL Model Validation
+group_code: EC
+title: ECL Recompute
+procedure: >-
+  Recompute ECL per loan. ECL = PD (12-month for Stage 1, lifetime for Stage 2 and 3) x LGD
+  x EAD, discounted at EIR where the model requires, using the model parameters for the loan's
+  segment. Compare with the provision booked per loan and summarise differences by stage and
+  product.
+priority: Core
+frequency: Quarterly
+assertions:
+- VAL
+reports:
+- name: EAD
+- name: ECL Model
+- name: EIR Schedule
+data_source_raw: EAD, ECL Model, EIR Schedule
+columns:
+- lan
+- stage
+- product_code
+- ead_amount
+- pd_pct
+- lgd_pct
+- eir_pct
+- provision_amount
+builds_on:
+- NP-12
+params:
+  tolerance_abs:
+    default: null
+    unit: INR
+    source: materiality
+    note: Set from performance materiality.
+severity: {}
+impl:
+  kind: python
+  file: checks/a21/ec_01_ecl_recompute.py
+  status: planned
+entity: lan
+amount_at_risk: ead_amount
+judgment:
+  required: false
+  automation: parameterised
+  reasons:
+  - model_assumptions
+  - materiality
+spec_status: draft

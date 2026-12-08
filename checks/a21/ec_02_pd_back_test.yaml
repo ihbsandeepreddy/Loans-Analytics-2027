@@ -1,0 +1,48 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: EC-02
+source_sheet: A21
+source_row: 16
+group: 2. ECL Model Validation
+group_code: EC
+title: PD Back-test
+procedure: >-
+  PD back-test. For loans in Stage 1 and 2 at the start of last year, compute the observed
+  12-month default rate (reached 90+ DPD or written off) by segment and compare with the PD
+  used. Apply a binomial or traffic-light test; also test rank-ordering of the model score
+  (Gini / AUC).
+priority: Core
+frequency: Year-end
+assertions:
+- VAL
+reports:
+- name: EAD
+  periods:
+  - history
+- name: ECL Model
+- name: Write-off Register
+data_source_raw: EAD (monthly history), ECL Model, Write-off Register
+columns:
+- lan
+- stage
+- pd_pct
+- dpd
+- write_off_date
+- product_code
+- as_on_date
+builds_on:
+- PB-02
+params: {}
+severity: {}
+impl:
+  kind: python
+  file: checks/a21/ec_02_pd_back_test.py
+  status: planned
+entity: segment
+amount_at_risk: null
+judgment:
+  required: true
+  automation: assisted
+  reasons:
+  - model_assumptions
+  note: Back-test results need interpretation (traffic-light zones, sample size, Gini thresholds).
+spec_status: draft

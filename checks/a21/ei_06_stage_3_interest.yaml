@@ -1,0 +1,51 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: EI-06
+source_sheet: A21
+source_row: 30
+group: 3. EIR & Ind AS 109 Income
+group_code: EI
+title: Stage 3 Interest
+procedure: >-
+  Stage 3 interest amount. Recompute Stage 3 interest per loan per month as EIR x (gross carrying
+  amount - ECL) and compare with the income booked. Reconcile the difference with the IRACP
+  income reversal used in the Impairment Reserve working.
+priority: Core
+frequency: Quarterly
+assertions:
+- ACC
+- OCC
+reports:
+- name: EAD
+- name: Interest File
+- name: EIR Schedule
+data_source_raw: EAD, Interest File, EIR Schedule
+columns:
+- lan
+- stage
+- eir_pct
+- outstanding_principal
+- accrued_interest
+- provision_amount
+- interest_income
+builds_on:
+- NP-06
+params:
+  tolerance_abs:
+    default: null
+    unit: INR
+    source: materiality
+    note: Set from performance materiality.
+severity: {}
+impl:
+  kind: python
+  file: checks/a21/ei_06_stage_3_interest.py
+  status: planned
+entity: lan
+amount_at_risk: outstanding_principal
+judgment:
+  required: false
+  automation: parameterised
+  reasons:
+  - accounting_judgment
+  - materiality
+spec_status: draft

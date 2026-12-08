@@ -1,0 +1,47 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: RR-05
+source_sheet: A20
+source_row: 73
+group: 5. Roll-forward & Reconciliation
+group_code: RR
+title: EAD to Trial Balance
+procedure: >-
+  Agree EAD totals (principal, accrued interest, ECL provision) to the Trial Balance by product.
+  Reconcile the difference.
+priority: Core
+frequency: Quarterly
+assertions:
+- EXS
+- VAL
+reports:
+- name: EAD
+- name: GL/TB
+data_source_raw: EAD, GL/TB
+columns:
+- outstanding_principal
+- accrued_interest
+- provision_amount
+supporting_columns:
+- credit_total
+- debit_total
+- gl_description
+builds_on: []
+params:
+  tolerance_abs:
+    default: null
+    unit: INR
+    source: materiality
+    note: Set from performance materiality.
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/rr_05_ead_to_trial_balance.sql
+  status: planned
+entity: gl_account
+amount_at_risk: outstanding_principal
+judgment:
+  required: false
+  automation: parameterised
+  reasons:
+  - materiality
+spec_status: draft

@@ -1,0 +1,38 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: CL-04
+source_sheet: A20
+source_row: 125
+group: 8. Collections & Closure
+group_code: CL
+title: Bounced Receipts
+procedure: >-
+  List bounced or reversed receipts. Check the reversal was posted in the right period and
+  that DPD and interest were updated.
+priority: Optional
+frequency: Monthly
+assertions:
+- COF
+- ACC
+reports:
+- name: Collection Report
+data_source_raw: Collection Report
+columns:
+- receipt_amount
+- reversal_date
+- receipt_date
+supporting_columns:
+- receipt_status
+builds_on: []
+params: {}
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/cl_04_bounced_receipts.sql
+  status: planned
+entity: receipt
+amount_at_risk: receipt_amount
+judgment:
+  required: false
+  automation: full
+  reasons: []
+spec_status: draft

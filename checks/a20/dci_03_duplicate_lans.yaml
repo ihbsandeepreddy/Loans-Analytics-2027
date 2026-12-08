@@ -1,0 +1,38 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: DCI-03
+source_sheet: A20
+source_row: 12
+group: 1. Data Completeness & Integrity
+group_code: DCI
+title: Duplicate LANs
+procedure: >-
+  Check for duplicate LANs within each report. Flag the same LAN appearing twice, especially
+  with different amounts or dates.
+priority: Core
+frequency: Monthly
+assertions:
+- COM
+- OCC
+reports:
+- name: Disbursement Report
+- name: EAD
+- name: Interest File
+data_source_raw: Disbursement Report, EAD, Interest File
+columns:
+- lan
+- disbursed_amount
+- disbursement_date
+builds_on: []
+params: {}
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/dci_03_duplicate_lans.sql
+  status: planned
+entity: lan
+amount_at_risk: disbursed_amount
+judgment:
+  required: false
+  automation: full
+  reasons: []
+spec_status: draft

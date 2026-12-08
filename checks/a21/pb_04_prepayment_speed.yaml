@@ -1,0 +1,46 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: PB-04
+source_sheet: A21
+source_row: 12
+group: 1. Portfolio Behaviour
+group_code: PB
+title: Prepayment Speed
+procedure: >-
+  Prepayment speed. Compute monthly SMM = prepaid principal / (opening principal - scheduled
+  principal) and annualised CPR by product and vintage. Compare with the prepayment assumption
+  used in the EIR and the ALM behavioural maturity; flag large gaps.
+priority: Optional
+frequency: Quarterly
+assertions:
+- ACC
+- VAL
+reports:
+- name: EAD
+- name: Repayment Schedule
+- name: Collection Report
+- name: Closed Loan List
+data_source_raw: EAD, Repayment Schedule, Collection Report, Closed Loan List
+columns:
+- opening_principal
+- principal_due
+- part_payment_amount
+- closure_type
+- outstanding_principal
+- product_code
+builds_on:
+- CL-08
+params: {}
+severity: {}
+impl:
+  kind: python
+  file: checks/a21/pb_04_prepayment_speed.py
+  status: planned
+entity: segment
+amount_at_risk: outstanding_principal
+judgment:
+  required: true
+  automation: assisted
+  reasons:
+  - model_assumptions
+  note: Comparison with EIR and ALM prepayment assumptions involves model judgment.
+spec_status: draft

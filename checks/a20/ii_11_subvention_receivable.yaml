@@ -1,0 +1,45 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: II-11
+source_sheet: A20
+source_row: 93
+group: 6. Interest Income
+group_code: II
+title: Subvention Receivable
+procedure: >-
+  For two-wheeler loans, recompute subvention receivable (scheme % x amount). Agree to the
+  income recognised over the tenure and to the amount claimed from the dealer / OEM.
+priority: Optional
+frequency: Monthly
+assertions:
+- ACC
+- OCC
+reports:
+- name: Loan Master
+- name: GL/TB
+data_source_raw: Loan Master, GL/TB
+columns:
+- subvention_pct
+- disbursed_amount
+- subvention_amount
+supporting_columns:
+- gl_balance
+builds_on: []
+params:
+  subvention_scheme_pct:
+    default: null
+    unit: pct
+    source: policy
+    note: By scheme / OEM.
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/ii_11_subvention_receivable.sql
+  status: planned
+entity: lan
+amount_at_risk: disbursed_amount
+judgment:
+  required: false
+  automation: parameterised
+  reasons:
+  - policy_threshold
+spec_status: draft

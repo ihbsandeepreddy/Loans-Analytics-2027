@@ -1,0 +1,52 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: DS-01
+source_sheet: A21
+source_row: 70
+group: 10. Disclosures & Risk-based Sampling
+group_code: DS
+title: Credit Risk Tables
+procedure: >-
+  Ind AS 107 credit risk tables. Recompute gross carrying amount and ECL by stage, and the
+  stage-wise movement (opening, new loans, transfers between stages, repayments, write-offs,
+  closing). Agree to the notes.
+priority: Core
+frequency: Year-end
+assertions:
+- VAL
+- CLS
+reports:
+- name: EAD
+  periods:
+  - previous
+  - current
+- name: Write-off Register
+data_source_raw: EAD (previous and current), Write-off Register
+columns:
+- lan
+- stage
+- outstanding_principal
+- provision_amount
+- disbursement_date
+- write_off_amount
+- as_on_date
+builds_on:
+- SA-03
+params:
+  tolerance_abs:
+    default: null
+    unit: INR
+    source: materiality
+    note: Set from performance materiality.
+severity: {}
+impl:
+  kind: sql
+  file: checks/a21/ds_01_credit_risk_tables.sql
+  status: planned
+entity: portfolio
+amount_at_risk: outstanding_principal
+judgment:
+  required: false
+  automation: parameterised
+  reasons:
+  - materiality
+spec_status: draft

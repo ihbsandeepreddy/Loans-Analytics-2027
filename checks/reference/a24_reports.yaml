@@ -1,0 +1,285 @@
+# Snapshot of sheet A24 (Loans Reports) plus sources A20/A21 cite that are not A24 reports.
+Data Extraction Log:
+  purpose: 'One line per report received: proves data reliability before analytics (SA 500)'
+  client_variants:
+  - IPE Log
+  - Data Receipt Log
+  in_a24: true
+Loan Master:
+  purpose: Static terms of every loan
+  client_variants:
+  - Loan Book
+  - Loan Details
+  - Contract Master
+  - Loan Static Data
+  in_a24: true
+Customer Master:
+  purpose: Borrower KYC and identity data
+  client_variants:
+  - CIF Master
+  - Borrower Master
+  - KYC Master
+  in_a24: true
+Disbursement Report:
+  purpose: All disbursements in the period
+  client_variants:
+  - Disbursal Report
+  - Disb Register
+  - Payout Report
+  in_a24: true
+Repayment Schedule:
+  purpose: Instalment-wise contractual schedule
+  client_variants:
+  - Amortisation Schedule
+  - EMI Schedule
+  - Repayment Plan
+  in_a24: true
+EAD:
+  purpose: Month-end exposure and balances (EAD / POS report)
+  client_variants:
+  - Exposure Report
+  - POS Report
+  - Portfolio Report
+  - ECL Input File
+  in_a24: true
+Interest File:
+  purpose: Monthly interest income by loan
+  client_variants:
+  - Interest Income Report
+  - Income Report
+  - Accrual Report
+  in_a24: true
+Collection Report:
+  purpose: All receipts and their allocation
+  client_variants:
+  - Receipt Report
+  - Collection Register
+  - Repayment Report
+  in_a24: true
+NPA Report:
+  purpose: Delinquency, stage and NPA classification
+  client_variants:
+  - DPD Report
+  - Asset Classification Report
+  - IRACP Report
+  in_a24: true
+Closed Loan List:
+  purpose: Loans closed in the period
+  client_variants:
+  - Closure Report
+  - Foreclosed Loans
+  - Closed Accounts
+  in_a24: true
+Write-off Register:
+  purpose: Technical and actual write-offs
+  client_variants:
+  - Write-off Report
+  - Bad Debt Register
+  in_a24: true
+Repossession Register:
+  purpose: Repossessed assets and sale
+  client_variants:
+  - Repo Register
+  - Asset Seizure Report
+  in_a24: true
+Bank Statement:
+  purpose: Bank statement of disbursement and collection accounts
+  client_variants:
+  - Bank Book
+  - Bank Ledger
+  in_a24: true
+GL/TB:
+  purpose: Trial balance and GL ledger
+  client_variants:
+  - Trial Balance
+  - GL Report
+  - Ledger
+  in_a24: true
+GL Journals / Transaction Log:
+  purpose: Journal and transaction posting log
+  client_variants:
+  - Journal Register
+  - Voucher Register
+  - Day Book
+  in_a24: true
+Audit Trail / Change Log:
+  purpose: System log of changes to loan fields
+  client_variants:
+  - Audit Log
+  - Master Change Report
+  - Amendment Log
+  in_a24: true
+Product Master / Rate Grid:
+  purpose: Policy limits by product
+  client_variants:
+  - Product Setup
+  - Rate Card
+  - Policy Matrix
+  in_a24: true
+Authority Matrix:
+  purpose: Sanction authority limits
+  client_variants:
+  - Delegation of Powers
+  - Sanction Matrix
+  in_a24: true
+Rate Reset Log:
+  purpose: Floating rate resets
+  client_variants:
+  - Rate Change Log
+  - Repricing Report
+  in_a24: true
+KFS:
+  purpose: Key Fact Statement data
+  client_variants:
+  - Key Fact Statement
+  - KFS Register
+  in_a24: true
+Penny-check Report:
+  purpose: Bank account verification
+  client_variants:
+  - Penny Drop Report
+  - Account Validation
+  in_a24: true
+Assignment Register:
+  purpose: Assigned / securitised / co-lent loans
+  client_variants:
+  - Securitisation Register
+  - DA Register
+  - Co-lending Report
+  in_a24: true
+CIC Submission File:
+  purpose: Data reported to credit bureaus
+  client_variants:
+  - Bureau File
+  - CIBIL Submission
+  - CRILC/CIC Upload
+  in_a24: true
+Insurer / Dealer Statements:
+  purpose: Third-party payable and remittance
+  client_variants:
+  - Insurance Remittance
+  - Dealer Payout Statement
+  in_a24: true
+ECL Model:
+  purpose: ECL parameters
+  client_variants:
+  - ECL Parameters
+  - PD LGD Table
+  in_a24: true
+Related Party List:
+  purpose: Employees, directors and related parties
+  client_variants:
+  - Employee Master
+  - Related Party Register
+  - Director List
+  in_a24: true
+Holiday Calendar:
+  purpose: Bank and public holidays
+  client_variants:
+  - Holiday List
+  - Bank Holiday Calendar
+  in_a24: true
+EIR Schedule:
+  purpose: EIR and amortisation of fees and costs per loan
+  client_variants:
+  - EIR Report
+  - Amortisation Report
+  - Ind AS EIR Workings
+  in_a24: true
+Bureau Refresh File:
+  purpose: Periodic bureau refresh of existing borrowers
+  client_variants:
+  - CIBIL Refresh
+  - Portfolio Review File
+  - Soft Pull
+  in_a24: true
+Overlay Register:
+  purpose: Management overlays on ECL
+  client_variants:
+  - Post-model Adjustments
+  - Overlay Workings
+  in_a24: true
+Application Data:
+  purpose: Application and onboarding data
+  client_variants:
+  - LOS Data
+  - Lead Report
+  - Application Register
+  in_a24: true
+Event Log:
+  purpose: Loan lifecycle events with timestamps
+  client_variants:
+  - LOS Audit Trail
+  - Workflow Log
+  - Activity Log
+  in_a24: true
+HR Master:
+  purpose: Employees and system users
+  client_variants:
+  - Employee Master
+  - User Master
+  in_a24: true
+Agent Collection Register:
+  purpose: Field / cash collections by agent
+  client_variants:
+  - Field Collection Report
+  - Cash Receipt Register
+  in_a24: true
+NACH Presentation Report:
+  purpose: Mandate presentations and results
+  client_variants:
+  - NACH Report
+  - ECS Bounce Report
+  in_a24: true
+Legal Tracker:
+  purpose: Legal and recovery actions
+  client_variants:
+  - Legal MIS
+  - SARFAESI Tracker
+  in_a24: true
+CRILC Return:
+  purpose: Large exposure and SMA reporting
+  client_variants:
+  - CRILC Report
+  in_a24: true
+Regulatory Returns:
+  purpose: RBI return figures
+  client_variants:
+  - DNBS Returns
+  - XBRL Returns
+  in_a24: true
+DLG Register:
+  purpose: Default loss guarantee arrangements
+  client_variants:
+  - FLDG Register
+  - DLG Invocation Report
+  in_a24: true
+Branch Master:
+  purpose: Branch details
+  client_variants:
+  - Branch List
+  in_a24: true
+Dealer Price List:
+  purpose: Model-wise price list for financed assets
+  client_variants:
+  - Model Price List
+  - Ex-showroom List
+  in_a24: true
+Exception Log:
+  purpose: Exceptions raised by all analytics
+  client_variants:
+  - Exception Register
+  in_a24: true
+Collateral Register:
+  purpose: Not an A24 report; collateral fields may come from the Loan Master or a separate
+    register.
+  client_variants: []
+  in_a24: false
+Pool Agreements:
+  purpose: Documents, not a data extract.
+  client_variants: []
+  in_a24: false
+System screens:
+  purpose: Evidence viewed in the client system, not a data extract.
+  client_variants: []
+  in_a24: false

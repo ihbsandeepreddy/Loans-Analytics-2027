@@ -1,0 +1,46 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: BR-05
+source_sheet: A20
+source_row: 136
+group: 9. Disbursement & Borrower Red Flags
+group_code: BR
+title: Concentration Analysis
+procedure: >-
+  Analyse concentration by top 10 borrowers, branch, dealer and state. Compare with internal
+  limits and regulatory exposure norms.
+priority: Optional
+frequency: Quarterly
+assertions:
+- VAL
+reports:
+- name: EAD
+data_source_raw: EAD
+columns:
+- customer_id
+- branch_code
+- dealer_code
+- state
+- outstanding_principal
+builds_on: []
+params:
+  top_n_borrowers:
+    default: 10
+    unit: count
+    source: workbook
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/br_05_concentration_analysis.sql
+  status: planned
+entity: segment
+amount_at_risk: outstanding_principal
+judgment:
+  required: true
+  automation: assisted
+  reasons:
+  - regulatory_interpretation
+  - policy_threshold
+  note: >-
+    Comparison with internal and regulatory exposure limits needs judgment on group and exposure
+    definitions.
+spec_status: draft

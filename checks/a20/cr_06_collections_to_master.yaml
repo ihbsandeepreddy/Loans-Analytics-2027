@@ -1,0 +1,35 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: CR-06
+source_sheet: A20
+source_row: 27
+group: 2. Cross-Report Completeness
+group_code: CR
+title: Collections to Master
+procedure: >-
+  Match LANs in the Collection Report to the Loan Master / EAD. Flag collections against unknown
+  LANs.
+priority: Optional
+frequency: Monthly
+assertions:
+- COM
+reports:
+- name: Collection Report
+- name: Loan Master
+data_source_raw: Collection Report, Loan Master
+columns:
+- lan
+- receipt_amount
+builds_on: []
+params: {}
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/cr_06_collections_to_master.sql
+  status: planned
+entity: receipt
+amount_at_risk: receipt_amount
+judgment:
+  required: false
+  automation: full
+  reasons: []
+spec_status: draft

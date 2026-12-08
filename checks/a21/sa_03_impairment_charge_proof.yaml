@@ -1,0 +1,50 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: SA-03
+source_sheet: A21
+source_row: 40
+group: 5. Substantive Analytical Models
+group_code: SA
+title: Impairment Charge Proof
+procedure: >-
+  Impairment charge proof. P&L impairment = closing ECL - opening ECL + write-offs - recoveries
+  of written-off loans. Split the ECL movement into new loans, repayments, stage transfers,
+  model or parameter changes and write-offs; reconcile to the P&L charge.
+priority: Core
+frequency: Quarterly
+assertions:
+- VAL
+reports:
+- name: EAD
+  periods:
+  - previous
+  - current
+- name: Write-off Register
+- name: GL/TB
+data_source_raw: EAD (previous and current), Write-off Register, GL/TB
+columns:
+- lan
+- stage
+- provision_amount
+- write_off_amount
+- recovery_amount
+- disbursement_date
+- as_on_date
+builds_on:
+- NP-12
+params: {}
+severity: {}
+impl:
+  kind: python
+  file: checks/a21/sa_03_impairment_charge_proof.py
+  status: planned
+entity: portfolio
+amount_at_risk: write_off_amount
+judgment:
+  required: true
+  automation: assisted
+  reasons:
+  - materiality
+  - accounting_judgment
+  note: >-
+    Splitting the ECL movement and reconciling to the P&L charge needs judgment on attribution.
+spec_status: draft

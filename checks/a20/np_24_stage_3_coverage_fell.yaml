@@ -1,0 +1,45 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: NP-24
+source_sheet: A20
+source_row: 121
+group: 7. NPA & Staging
+group_code: NP
+title: Stage 3 Coverage Fell
+procedure: >-
+  Compute Stage 3 coverage (provision / EAD) by product for the current and previous period.
+  Flag a fall in coverage and obtain the reason (model change, recoveries, write-offs, collateral).
+priority: Core
+frequency: Quarterly
+assertions:
+- VAL
+reports:
+- name: EAD
+  periods:
+  - previous
+  - current
+- name: ECL Model
+data_source_raw: EAD (previous and current), ECL Model
+columns:
+- stage
+- ead_amount
+- provision_amount
+- product_code
+builds_on: []
+params: {}
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/np_24_stage_3_coverage_fell.sql
+  status: planned
+entity: product
+amount_at_risk: ead_amount
+judgment:
+  required: true
+  automation: assisted
+  reasons:
+  - model_assumptions
+  - accounting_judgment
+  note: >-
+    A fall in Stage 3 coverage needs an explanation (model change, recoveries, collateral)
+    that the auditor must assess.
+spec_status: draft

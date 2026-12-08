@@ -1,0 +1,45 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: EC-10
+source_sheet: A21
+source_row: 24
+group: 2. ECL Model Validation
+group_code: EC
+title: Write-off vs Provision
+procedure: >-
+  Write-off versus provision held. For loans written off in the period, compare the ECL held
+  at the previous quarter-end with the amount written off. Large write-offs with low prior
+  ECL indicate under-provisioning.
+priority: Core
+frequency: Quarterly
+assertions:
+- VAL
+reports:
+- name: Write-off Register
+- name: EAD
+  periods:
+  - previous
+data_source_raw: Write-off Register, EAD (previous quarter)
+columns:
+- lan
+- write_off_date
+- write_off_amount
+- provision_amount
+- as_on_date
+builds_on:
+- NP-08
+params: {}
+severity: {}
+impl:
+  kind: python
+  file: checks/a21/ec_10_write_off_vs_provision.py
+  status: planned
+entity: lan
+amount_at_risk: write_off_amount
+judgment:
+  required: true
+  automation: assisted
+  reasons:
+  - model_assumptions
+  - accounting_judgment
+  note: Large write-offs with low prior ECL indicate possible under-provisioning; needs judgment.
+spec_status: draft

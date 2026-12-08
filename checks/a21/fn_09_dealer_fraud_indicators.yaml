@@ -1,0 +1,45 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: FN-09
+source_sheet: A21
+source_row: 50
+group: 6. Fraud Networks & Anomalies
+group_code: FN
+title: Dealer Fraud Indicators
+procedure: >-
+  Dealer fraud indicators. Flag the same invoice number on more than one loan, disbursement
+  before the invoice date, invoice value above the model price list, and dealers with high
+  first-EMI default or cancellations after disbursement.
+priority: Optional
+frequency: Quarterly
+assertions:
+- OCC
+- VAL
+reports:
+- name: Loan Master
+- name: Dealer Price List
+data_source_raw: Loan Master, Dealer Price List
+columns:
+- invoice_no
+- invoice_date
+- asset_cost
+- disbursement_date
+- dealer_code
+- cancelled_flag
+- dpd
+builds_on:
+- DCI-04
+params: {}
+severity: {}
+impl:
+  kind: python
+  file: checks/a21/fn_09_dealer_fraud_indicators.py
+  status: planned
+entity: dealer
+amount_at_risk: asset_cost
+judgment:
+  required: true
+  automation: assisted
+  reasons:
+  - investigative_review
+  note: Dealer indicators need review of invoices and dealer files.
+spec_status: draft

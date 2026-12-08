@@ -1,0 +1,41 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: RG-03
+source_sheet: A21
+source_row: 64
+group: 9. Regulatory Analytics
+group_code: RG
+title: Rate Sensitivity
+procedure: >-
+  Interest rate sensitivity. Place each loan in a time bucket by repricing date (fixed: maturity;
+  floating: next reset). Agree to the interest rate sensitivity statement.
+priority: Optional
+frequency: Quarterly
+assertions:
+- CLS
+reports:
+- name: Loan Master
+- name: Rate Reset Log
+- name: Regulatory Returns
+data_source_raw: Loan Master, Rate Reset Log, Regulatory Returns
+columns:
+- lan
+- rate_type
+- next_reset_date
+- maturity_date
+- outstanding_principal
+builds_on:
+- AC-12
+params: {}
+severity: {}
+impl:
+  kind: python
+  file: checks/a21/rg_03_rate_sensitivity.py
+  status: planned
+entity: portfolio
+amount_at_risk: outstanding_principal
+judgment:
+  required: false
+  automation: parameterised
+  reasons:
+  - regulatory_interpretation
+spec_status: draft

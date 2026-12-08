@@ -1,0 +1,37 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: II-06
+source_sheet: A20
+source_row: 88
+group: 6. Interest Income
+group_code: II
+title: Post-maturity Interest
+procedure: >-
+  Flag interest accrued after the maturity date on loans still on the books. Confirm they
+  are overdue and correctly classified.
+priority: Optional
+frequency: Monthly
+assertions:
+- OCC
+- ACC
+reports:
+- name: Loan Master
+- name: Interest File
+data_source_raw: Loan Master, Interest File
+columns:
+- maturity_date
+- interest_income
+- outstanding_principal
+builds_on: []
+params: {}
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/ii_06_post_maturity_interest.sql
+  status: planned
+entity: lan
+amount_at_risk: outstanding_principal
+judgment:
+  required: false
+  automation: full
+  reasons: []
+spec_status: draft

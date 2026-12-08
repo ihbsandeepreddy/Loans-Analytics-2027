@@ -1,0 +1,47 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: AC-14
+source_sheet: A20
+source_row: 66
+group: 4. Amount & Terms Consistency
+group_code: AC
+title: IRR / EIR Outliers
+procedure: >-
+  Run outlier tests on the accounting IRR (EIR) by product: values outside the product range,
+  far from the contractual ROI, or beyond mean +/- 3 standard deviations. Investigate the
+  outliers.
+priority: Optional
+frequency: Quarterly
+assertions:
+- ACC
+- VAL
+reports:
+- name: EAD
+- name: EIR Schedule
+- name: Loan Master
+data_source_raw: EAD, EIR Schedule, Loan Master
+columns:
+- lan
+- eir_pct
+- roi_pct
+- product_code
+builds_on: []
+params:
+  sd_threshold:
+    default: 3
+    unit: std dev
+    source: workbook
+severity: {}
+impl:
+  kind: python
+  file: checks/a20/ac_14_irr_eir_outliers.py
+  status: planned
+entity: lan
+amount_at_risk: null
+judgment:
+  required: true
+  automation: assisted
+  reasons:
+  - investigative_review
+  - model_assumptions
+  note: Statistical outliers on EIR are leads to investigate, not exceptions in themselves.
+spec_status: draft

@@ -1,0 +1,42 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: RR-09
+source_sheet: A20
+source_row: 77
+group: 5. Roll-forward & Reconciliation
+group_code: RR
+title: Disbursement to Bank
+procedure: >-
+  Agree each disbursement to the bank debit. Match LAN to bank reference (UTR), amount and
+  date. List unmatched disbursements and debits with no LAN.
+priority: Core
+frequency: Quarterly
+assertions:
+- EXS
+- OCC
+reports:
+- name: Disbursement Report
+- name: Bank Statement
+data_source_raw: Disbursement Report, Bank Statement
+columns:
+- lan
+- disbursed_amount
+- disbursement_date
+- utr_no
+supporting_columns:
+- debit_amount
+- narration
+- txn_date
+builds_on: []
+params: {}
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/rr_09_disbursement_to_bank.sql
+  status: planned
+entity: transaction
+amount_at_risk: disbursed_amount
+judgment:
+  required: false
+  automation: full
+  reasons: []
+spec_status: draft

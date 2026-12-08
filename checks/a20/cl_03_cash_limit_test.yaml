@@ -1,0 +1,46 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: CL-03
+source_sheet: A20
+source_row: 124
+group: 8. Collections & Closure
+group_code: CL
+title: Cash Limit Test
+procedure: >-
+  Total cash collected per customer per day. Flag amounts of Rs 2 lakh or more (Sec 269ST)
+  and a pattern of just-below-limit amounts.
+priority: Core
+frequency: Quarterly
+assertions:
+- OCC
+reports:
+- name: Collection Report
+data_source_raw: Collection Report
+columns:
+- customer_id
+- receipt_date
+- receipt_mode
+- receipt_amount
+builds_on: []
+params:
+  cash_limit_inr:
+    default: 200000
+    unit: INR
+    source: regulation
+    note: Income-tax Act s.269ST.
+  near_limit_band_pct:
+    default: null
+    unit: pct
+    source: auditor
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/cl_03_cash_limit_test.sql
+  status: planned
+entity: customer
+amount_at_risk: receipt_amount
+judgment:
+  required: false
+  automation: parameterised
+  reasons:
+  - regulatory_interpretation
+spec_status: draft

@@ -1,0 +1,35 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: DL-05
+source_sheet: A20
+source_row: 39
+group: 3. Date Logic
+group_code: DL
+title: Maturity Recompute
+procedure: >-
+  Recompute Maturity Date as First EMI Date + (Tenure - 1) months. Flag differences from the
+  reported date.
+priority: Optional
+frequency: Quarterly - new loans
+assertions:
+- ACC
+reports:
+- name: Loan Master
+data_source_raw: Loan Master
+columns:
+- first_emi_date
+- tenure_months
+- maturity_date
+builds_on: []
+params: {}
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/dl_05_maturity_recompute.sql
+  status: planned
+entity: lan
+amount_at_risk: null
+judgment:
+  required: false
+  automation: full
+  reasons: []
+spec_status: draft

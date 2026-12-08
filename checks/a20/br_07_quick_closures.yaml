@@ -1,0 +1,45 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: BR-07
+source_sheet: A20
+source_row: 138
+group: 9. Disbursement & Borrower Red Flags
+group_code: BR
+title: Quick Closures
+procedure: >-
+  List loans closed within a short period of disbursement (for example 90 days) and large
+  disbursement spikes in the last days of a period. Check for round-tripping.
+priority: Optional
+frequency: Quarterly
+assertions:
+- OCC
+- COF
+reports:
+- name: Loan Master
+- name: Closed Loan List
+data_source_raw: Loan Master, Closed Loan List
+columns:
+- disbursement_date
+- closure_date
+- disbursed_amount
+builds_on: []
+params:
+  quick_closure_days:
+    default: 90
+    unit: days
+    source: workbook
+    note: Example value in the workbook.
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/br_07_quick_closures.sql
+  status: planned
+entity: lan
+amount_at_risk: disbursed_amount
+judgment:
+  required: true
+  automation: assisted
+  reasons:
+  - investigative_review
+  note: >-
+    Quick closures and period-end spikes are round-tripping indicators that need investigation.
+spec_status: draft

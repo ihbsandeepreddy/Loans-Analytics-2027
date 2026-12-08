@@ -1,0 +1,47 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: PB-03
+source_sheet: A21
+source_row: 11
+group: 1. Portfolio Behaviour
+group_code: PB
+title: Static Pool Loss
+procedure: >-
+  Static pool loss. For each vintage compute cumulative gross loss (write-offs + 90+ DPD balance)
+  and net loss after recoveries as % of disbursed amount. Project lifetime loss using chain-ladder
+  on MOB and compare with lifetime ECL held on Stage 2 and 3 loans of the same vintages.
+priority: Optional
+frequency: Year-end
+assertions:
+- VAL
+reports:
+- name: EAD
+  periods:
+  - history
+- name: Write-off Register
+data_source_raw: EAD (monthly history), Write-off Register
+columns:
+- lan
+- disbursement_date
+- disbursed_amount
+- dpd
+- write_off_amount
+- recovery_amount
+- provision_amount
+- stage
+builds_on:
+- PB-01
+params: {}
+severity: {}
+impl:
+  kind: python
+  file: checks/a21/pb_03_static_pool_loss.py
+  status: planned
+entity: cohort
+amount_at_risk: disbursed_amount
+judgment:
+  required: true
+  automation: assisted
+  reasons:
+  - model_assumptions
+  note: Chain-ladder projection and comparison with lifetime ECL rest on model assumptions.
+spec_status: draft

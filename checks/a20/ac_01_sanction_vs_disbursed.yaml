@@ -1,0 +1,51 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: AC-01
+source_sheet: A20
+source_row: 53
+group: 4. Amount & Terms Consistency
+group_code: AC
+title: Sanction vs Disbursed
+procedure: >-
+  Compare Sanction Amount and Disbursed Amount per LAN. Flag disbursed above sanction. For
+  disbursed below sanction, test that Sanction - (processing fee + insurance + documentation
+  charges + advance EMI + subvention + old-loan adjustment) = Disbursed within a tolerance,
+  and list the unexplained difference.
+priority: Core
+frequency: Quarterly - new loans
+assertions:
+- OCC
+- ACC
+reports:
+- name: Loan Master
+- name: Disbursement Report
+data_source_raw: Loan Master, Disbursement Report
+columns:
+- sanction_amount
+- disbursed_amount
+- processing_fee
+- other_charges
+- insurance_amount
+- advance_emi_deducted
+- subvention_amount
+supporting_columns:
+- net_disbursed_amount
+builds_on: []
+params:
+  tolerance_abs:
+    default: null
+    unit: INR
+    source: materiality
+    note: Set from performance materiality.
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/ac_01_sanction_vs_disbursed.sql
+  status: planned
+entity: lan
+amount_at_risk: disbursed_amount
+judgment:
+  required: false
+  automation: parameterised
+  reasons:
+  - materiality
+spec_status: draft

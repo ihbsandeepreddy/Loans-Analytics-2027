@@ -1,0 +1,43 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: II-13
+source_sheet: A20
+source_row: 95
+group: 6. Interest Income
+group_code: II
+title: Penal Charges
+procedure: >-
+  Check penal charges. Confirm they are levied as charges on the overdue amount only, not
+  capitalised, no interest computed on them, not added to the interest rate, and within the
+  board-approved policy (RBC).
+priority: Core
+frequency: Quarterly
+assertions:
+- ACC
+- CLS
+reports:
+- name: Interest File
+- name: Collection Report
+data_source_raw: Interest File, Collection Report
+columns:
+- penal_charge_amount
+- overdue_amount
+- roi_pct
+builds_on: []
+params: {}
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/ii_13_penal_charges.sql
+  status: planned
+entity: lan
+amount_at_risk: penal_charge_amount
+judgment:
+  required: true
+  automation: assisted
+  reasons:
+  - regulatory_interpretation
+  - policy_threshold
+  note: >-
+    Compliance with the RBI penal-charges circular and the board policy needs interpretation
+    beyond the arithmetic.
+spec_status: draft

@@ -1,0 +1,34 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: DL-08
+source_sheet: A20
+source_row: 42
+group: 3. Date Logic
+group_code: DL
+title: EMI Due Day
+procedure: >-
+  Check the EMI due day in the repayment schedule. Flag LANs where the due day changes during
+  the loan without a recorded reason.
+priority: Optional
+frequency: Quarterly - new loans
+assertions:
+- ACC
+reports:
+- name: Repayment Schedule
+data_source_raw: Repayment Schedule
+columns:
+- lan
+- due_date
+builds_on: []
+params: {}
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/dl_08_emi_due_day.sql
+  status: planned
+entity: lan
+amount_at_risk: null
+judgment:
+  required: false
+  automation: full
+  reasons: []
+spec_status: draft

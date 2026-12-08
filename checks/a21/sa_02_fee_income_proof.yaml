@@ -1,0 +1,45 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: SA-02
+source_sheet: A21
+source_row: 39
+group: 5. Substantive Analytical Models
+group_code: SA
+title: Fee Income Proof
+procedure: >-
+  Fee income proof. Expectation = new loans x policy fee % for upfront fees not part of EIR,
+  plus EIR amortisation of fees; compare with fee income booked.
+priority: Optional
+frequency: Quarterly
+assertions:
+- OCC
+- ACC
+reports:
+- name: Loan Master
+- name: Product Master / Rate Grid
+- name: EIR Schedule
+- name: GL/TB
+data_source_raw: Loan Master, Product Master / Rate Grid, EIR Schedule, GL/TB
+columns:
+- disbursed_amount
+- processing_fee_pct
+- eir_amortisation_amount
+- gl_balance
+builds_on:
+- AC-08
+params: {}
+severity: {}
+impl:
+  kind: python
+  file: checks/a21/sa_02_fee_income_proof.py
+  status: planned
+entity: segment
+amount_at_risk: disbursed_amount
+judgment:
+  required: true
+  automation: assisted
+  reasons:
+  - materiality
+  - model_assumptions
+  note: 'Substantive analytical procedure: expectation and threshold set by the auditor (SA
+    520).'
+spec_status: draft

@@ -1,0 +1,42 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: CL-07
+source_sheet: A20
+source_row: 128
+group: 8. Collections & Closure
+group_code: CL
+title: Settlements/Waivers
+procedure: >-
+  List one-time settlements and waivers. Compare the waiver with the approved amount, and
+  check the related income reversal.
+priority: Optional
+frequency: Quarterly
+assertions:
+- VAL
+- ACC
+reports:
+- name: Closed Loan List
+- name: Collection Report
+data_source_raw: Closed Loan List, Collection Report
+columns:
+- settlement_amount
+- outstanding_principal
+- waiver_amount
+- approval_ref
+supporting_columns:
+- closure_type
+builds_on: []
+params: {}
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/cl_07_settlements_waivers.sql
+  status: planned
+entity: lan
+amount_at_risk: outstanding_principal
+judgment:
+  required: true
+  automation: manual_heavy
+  reasons:
+  - documentary_approval
+  note: The approved settlement amount comes from approval documents, not the loan data.
+spec_status: draft

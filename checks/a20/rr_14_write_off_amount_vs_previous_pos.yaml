@@ -1,0 +1,40 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: RR-14
+source_sheet: A20
+source_row: 82
+group: 5. Roll-forward & Reconciliation
+group_code: RR
+title: Write-off Amount vs Previous POS
+procedure: >-
+  For loans written off in the period, compare the write-off amount with the POS / EAD in
+  the previous tape. Flag write-offs above the prior balance and unexplained differences.
+priority: Core
+frequency: Quarterly
+assertions:
+- VAL
+- EXS
+reports:
+- name: Write-off Register
+- name: EAD
+  periods:
+  - previous
+data_source_raw: Write-off Register, EAD (previous)
+columns:
+- lan
+- write_off_amount
+- outstanding_principal
+- ead_amount
+builds_on: []
+params: {}
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/rr_14_write_off_amount_vs_previous_pos.sql
+  status: planned
+entity: lan
+amount_at_risk: outstanding_principal
+judgment:
+  required: false
+  automation: full
+  reasons: []
+spec_status: draft

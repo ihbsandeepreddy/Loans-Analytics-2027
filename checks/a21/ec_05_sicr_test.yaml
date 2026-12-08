@@ -1,0 +1,51 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: EC-05
+source_sheet: A21
+source_row: 19
+group: 2. ECL Model Validation
+group_code: EC
+title: SICR Test
+procedure: >-
+  Significant increase in credit risk (SICR). Flag Stage 1 loans that show qualitative triggers:
+  restructured, bureau score fallen beyond the threshold since origination, SMA-2 or NPA with
+  another lender (bureau refresh), or another loan of the same borrower in Stage 2/3.
+priority: Core
+frequency: Quarterly
+assertions:
+- VAL
+- CLS
+reports:
+- name: EAD
+- name: Loan Master
+- name: Bureau Refresh File
+data_source_raw: EAD, Loan Master, Bureau Refresh File
+columns:
+- lan
+- customer_id
+- stage
+- restructure_flag
+- bureau_score
+- current_bureau_score
+- external_dpd
+builds_on:
+- NP-05
+params:
+  bureau_score_drop:
+    default: null
+    unit: points
+    source: policy
+    note: SICR threshold.
+severity: {}
+impl:
+  kind: python
+  file: checks/a21/ec_05_sicr_test.py
+  status: planned
+entity: lan
+amount_at_risk: null
+judgment:
+  required: false
+  automation: parameterised
+  reasons:
+  - policy_threshold
+  - model_assumptions
+spec_status: draft

@@ -1,0 +1,44 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: EC-08
+source_sheet: A21
+source_row: 22
+group: 2. ECL Model Validation
+group_code: EC
+title: ECL Segmentation
+procedure: >-
+  Segmentation. Test that ECL segments are homogeneous: compare default rates within and between
+  segments (chi-square). Flag segments mixing products with different loss behaviour and segments
+  with too few defaults to estimate PD reliably.
+priority: Optional
+frequency: Annual
+assertions:
+- VAL
+reports:
+- name: EAD
+  periods:
+  - history
+- name: ECL Model
+data_source_raw: EAD (monthly history), ECL Model
+columns:
+- product_code
+- stage
+- pd_pct
+- dpd
+- write_off_date
+builds_on:
+- EC-02
+params: {}
+severity: {}
+impl:
+  kind: python
+  file: checks/a21/ec_08_ecl_segmentation.py
+  status: planned
+entity: segment
+amount_at_risk: null
+judgment:
+  required: true
+  automation: assisted
+  reasons:
+  - model_assumptions
+  note: Segment homogeneity tests need statistical judgment on what is acceptable.
+spec_status: draft

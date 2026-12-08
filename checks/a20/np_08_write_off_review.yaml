@@ -1,0 +1,44 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: NP-08
+source_sheet: A20
+source_row: 105
+group: 7. NPA & Staging
+group_code: NP
+title: Write-off Review
+procedure: >-
+  For written-off LANs, check the approval, write-off date and amount against the write-off
+  policy, and that later recoveries are credited to bad debts recovered, not to principal
+  of live loans.
+priority: Optional
+frequency: Quarterly
+assertions:
+- EXS
+reports:
+- name: Write-off Register
+- name: EAD
+data_source_raw: Write-off Register, EAD
+columns:
+- write_off_date
+- write_off_amount
+- recovery_amount
+supporting_columns:
+- approval_ref
+- write_off_type
+builds_on: []
+params: {}
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/np_08_write_off_review.sql
+  status: planned
+entity: lan
+amount_at_risk: write_off_amount
+judgment:
+  required: true
+  automation: manual_heavy
+  reasons:
+  - documentary_approval
+  - policy_threshold
+  note: >-
+    Approval, date and amount must be checked against the write-off policy and approval documents.
+spec_status: draft

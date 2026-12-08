@@ -1,0 +1,47 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: DT-05
+source_sheet: A21
+source_row: 36
+group: 4. Transfers & Derecognition
+group_code: DT
+title: Stressed Loan Sales
+procedure: >-
+  Transfer of stressed loans. For loans sold to ARCs or others, compare sale value with net
+  book value, test valuation of security receipts held, and confirm no transferred loans were
+  bought back or re-financed.
+priority: Optional
+frequency: Year-end
+assertions:
+- VAL
+- R&O
+reports:
+- name: Assignment Register
+- name: EAD
+- name: Loan Master
+data_source_raw: Assignment Register, EAD, Loan Master
+columns:
+- lan
+- assignment_date
+- sale_proceeds_amount
+- outstanding_principal
+- provision_amount
+- sr_value_amount
+- customer_id
+builds_on:
+- CR-10
+params: {}
+severity: {}
+impl:
+  kind: python
+  file: checks/a21/dt_05_stressed_loan_sales.py
+  status: planned
+entity: lan
+amount_at_risk: outstanding_principal
+judgment:
+  required: true
+  automation: manual_heavy
+  reasons:
+  - accounting_judgment
+  - external_evidence
+  note: Sale value versus NBV and security receipt valuation need valuation evidence and judgment.
+spec_status: draft

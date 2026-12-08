@@ -1,0 +1,47 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: CT-05
+source_sheet: A20
+source_row: 147
+group: 10. Cut-off & Trend
+group_code: CT
+title: Trend Analysis
+procedure: >-
+  Trend analysis by product and branch. Compare month on month disbursement, EAD, interest,
+  yield, NPA % and collection efficiency, and flag swings above the threshold.
+priority: Optional
+frequency: Monthly
+assertions:
+- ACC
+reports:
+- name: ALL
+data_source_raw: All reports
+columns:
+- disbursed_amount
+- ead_amount
+- interest_income
+derived_columns:
+- npa_pct
+- collection_efficiency_pct
+builds_on: []
+params:
+  swing_threshold_pct:
+    default: null
+    unit: pct
+    source: auditor
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/ct_05_trend_analysis.sql
+  status: planned
+entity: segment
+amount_at_risk: ead_amount
+judgment:
+  required: true
+  automation: assisted
+  reasons:
+  - investigative_review
+  - materiality
+  note: >-
+    Trend swings above a threshold need explanation; the threshold and conclusion are the
+    auditor's.
+spec_status: draft

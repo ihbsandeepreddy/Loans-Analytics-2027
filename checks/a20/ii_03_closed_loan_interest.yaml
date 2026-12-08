@@ -1,0 +1,35 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: II-03
+source_sheet: A20
+source_row: 85
+group: 6. Interest Income
+group_code: II
+title: Closed Loan Interest
+procedure: >-
+  Test interest on closed loans. No interest should accrue after the closure date, and interest
+  to the closure date should agree to the closed-loan interest.
+priority: Core
+frequency: Monthly
+assertions:
+- COF
+reports:
+- name: Closed Loan List
+- name: Interest File
+data_source_raw: Closed Loan List, Interest File
+columns:
+- closure_date
+- interest_income
+builds_on: []
+params: {}
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/ii_03_closed_loan_interest.sql
+  status: planned
+entity: lan
+amount_at_risk: interest_income
+judgment:
+  required: false
+  automation: full
+  reasons: []
+spec_status: draft

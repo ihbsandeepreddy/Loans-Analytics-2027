@@ -1,0 +1,39 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: DL-17
+source_sheet: A20
+source_row: 51
+group: 3. Date Logic
+group_code: DL
+title: MOB Movement Between Tapes
+procedure: >-
+  Check that MOB in the current tape minus MOB in the previous tape equals the months elapsed
+  between the tape dates. Flag LANs that did not move or moved by a different amount.
+priority: Optional
+frequency: Monthly
+assertions:
+- ACC
+reports:
+- name: EAD
+  periods:
+  - previous
+  - current
+data_source_raw: EAD (previous and current)
+columns:
+- lan
+- as_on_date
+derived_columns:
+- mob
+builds_on: []
+params: {}
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/dl_17_mob_movement_between_tapes.sql
+  status: planned
+entity: lan
+amount_at_risk: null
+judgment:
+  required: false
+  automation: full
+  reasons: []
+spec_status: draft

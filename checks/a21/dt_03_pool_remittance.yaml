@@ -1,0 +1,51 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: DT-03
+source_sheet: A21
+source_row: 34
+group: 4. Transfers & Derecognition
+group_code: DT
+title: Pool Remittance
+procedure: >-
+  Pool collections and remittance. For each pool, compare collections from pool loans with
+  amounts remitted to investors for their share. Confirm the investor share is not taken to
+  own income.
+priority: Optional
+frequency: Quarterly
+assertions:
+- COM
+- R&O
+reports:
+- name: Collection Report
+- name: Assignment Register
+- name: Bank Statement
+data_source_raw: Collection Report, Assignment Register, Bank Statement
+columns:
+- pool_id
+- lan
+- receipt_amount
+- investor_share_pct
+- remittance_date
+- transaction_amount
+supporting_columns:
+- debit_amount
+builds_on:
+- RR-12
+params:
+  tolerance_abs:
+    default: null
+    unit: INR
+    source: materiality
+    note: Set from performance materiality.
+severity: {}
+impl:
+  kind: python
+  file: checks/a21/dt_03_pool_remittance.py
+  status: planned
+entity: pool
+amount_at_risk: receipt_amount
+judgment:
+  required: false
+  automation: parameterised
+  reasons:
+  - materiality
+spec_status: draft

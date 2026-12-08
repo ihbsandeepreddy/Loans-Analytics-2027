@@ -1,0 +1,54 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: EC-06
+source_sheet: A21
+source_row: 20
+group: 2. ECL Model Validation
+group_code: EC
+title: Cure & Probation
+procedure: >-
+  Cure and probation. For loans moved back from Stage 3 or 2, check the probation period in
+  the policy was completed. Compute the re-default rate of cured loans within 12 months; a
+  high rate shows premature cures.
+priority: Core
+frequency: Quarterly
+assertions:
+- CLS
+- VAL
+reports:
+- name: EAD
+  periods:
+  - history
+- name: Collection Report
+data_source_raw: EAD (monthly history), Collection Report
+columns:
+- lan
+- as_on_date
+- stage
+- dpd
+- receipt_date
+builds_on:
+- NP-03
+params:
+  probation_months:
+    default: null
+    unit: months
+    source: policy
+  redefault_window_months:
+    default: 12
+    unit: months
+    source: workbook
+severity: {}
+impl:
+  kind: python
+  file: checks/a21/ec_06_cure_probation.py
+  status: planned
+entity: lan
+amount_at_risk: null
+judgment:
+  required: true
+  automation: assisted
+  reasons:
+  - policy_threshold
+  - model_assumptions
+  note: Probation compliance is rule based, but a "high" re-default rate is a judgment.
+spec_status: draft

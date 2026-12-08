@@ -1,0 +1,41 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: BR-03
+source_sheet: A20
+source_row: 134
+group: 9. Disbursement & Borrower Red Flags
+group_code: BR
+title: Related Parties
+procedure: >-
+  Match borrowers to the employee, director and related-party lists. Flag matches and check
+  approval and terms.
+priority: Core
+frequency: Annual
+assertions:
+- OCC
+reports:
+- name: Customer Master
+- name: HR Master
+- name: Related Party List
+data_source_raw: Customer Master, HR / Related Party List
+columns:
+- customer_name
+- pan
+- party_name
+- relationship
+builds_on: []
+params: {}
+severity: {}
+impl:
+  kind: python
+  file: checks/a20/br_03_related_parties.py
+  status: planned
+entity: customer
+amount_at_risk: null
+judgment:
+  required: true
+  automation: assisted
+  reasons:
+  - documentary_approval
+  - investigative_review
+  note: Matches must be reviewed for approval and arm's-length terms.
+spec_status: draft

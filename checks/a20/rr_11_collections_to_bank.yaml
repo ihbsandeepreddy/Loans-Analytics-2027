@@ -1,0 +1,49 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: RR-11
+source_sheet: A20
+source_row: 79
+group: 5. Roll-forward & Reconciliation
+group_code: RR
+title: Collections to Bank
+procedure: >-
+  Agree total collections to bank credits by mode (cash, NACH, UPI, cheque). List unapplied
+  or suspense receipts and age them.
+priority: Core
+frequency: Monthly
+assertions:
+- COM
+- EXS
+reports:
+- name: Collection Report
+- name: Bank Statement
+data_source_raw: Collection Report, Bank Statement
+columns:
+- receipt_amount
+- receipt_mode
+- credit_amount
+- suspense_amount
+supporting_columns:
+- txn_date
+builds_on: []
+params:
+  ageing_buckets_days:
+    default:
+    - 30
+    - 60
+    - 90
+    - 180
+    unit: days
+    source: auditor
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/rr_11_collections_to_bank.sql
+  status: planned
+entity: receipt
+amount_at_risk: receipt_amount
+judgment:
+  required: false
+  automation: parameterised
+  reasons:
+  - policy_threshold
+spec_status: draft

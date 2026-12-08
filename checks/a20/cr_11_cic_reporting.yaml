@@ -1,0 +1,46 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: CR-11
+source_sheet: A20
+source_row: 32
+group: 2. Cross-Report Completeness
+group_code: CR
+title: CIC Reporting
+procedure: >-
+  Compare the credit information company (CIC) submission file with the EAD. Agree count,
+  outstanding, DPD / asset class and closures reported; flag closed loans still reported as
+  open and NPA loans reported as standard.
+priority: Optional
+frequency: Quarterly
+assertions:
+- CLS
+- ACC
+reports:
+- name: CIC Submission File
+- name: EAD
+- name: Closed Loan List
+data_source_raw: CIC Submission File, EAD, Closed Loan List
+columns:
+- lan
+- outstanding_principal
+- dpd
+- asset_class
+- closure_date
+supporting_columns:
+- reported_asset_class
+- reported_dpd
+- reported_outstanding
+- reported_status
+builds_on: []
+params: {}
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/cr_11_cic_reporting.sql
+  status: planned
+entity: lan
+amount_at_risk: outstanding_principal
+judgment:
+  required: false
+  automation: full
+  reasons: []
+spec_status: draft

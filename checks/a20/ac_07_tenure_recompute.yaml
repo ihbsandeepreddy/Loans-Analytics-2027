@@ -1,0 +1,48 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: AC-07
+source_sheet: A20
+source_row: 59
+group: 4. Amount & Terms Consistency
+group_code: AC
+title: Tenure Recompute
+procedure: >-
+  Recompute Tenure from (Maturity Date - First EMI Date). Flag mismatches and tenure outside
+  the product minimum and maximum.
+priority: Optional
+frequency: Quarterly - new loans
+assertions:
+- ACC
+reports:
+- name: Loan Master
+data_source_raw: Loan Master
+columns:
+- tenure_months
+- first_emi_date
+- maturity_date
+- product_code
+supporting_columns:
+- max_tenure_months
+- min_tenure_months
+builds_on: []
+params:
+  tenure_min_months:
+    default: null
+    unit: months
+    source: policy
+  tenure_max_months:
+    default: null
+    unit: months
+    source: policy
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/ac_07_tenure_recompute.sql
+  status: planned
+entity: lan
+amount_at_risk: null
+judgment:
+  required: false
+  automation: parameterised
+  reasons:
+  - policy_threshold
+spec_status: draft

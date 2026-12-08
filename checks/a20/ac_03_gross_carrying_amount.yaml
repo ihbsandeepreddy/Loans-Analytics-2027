@@ -1,0 +1,42 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: AC-03
+source_sheet: A20
+source_row: 55
+group: 4. Amount & Terms Consistency
+group_code: AC
+title: Gross Carrying Amount
+procedure: >-
+  Agree the gross carrying amount at disbursement in the EAD to the disbursed principal (plus
+  capitalised charges, if any). List LANs that differ.
+priority: Core
+frequency: Monthly
+assertions:
+- VAL
+reports:
+- name: Disbursement Report
+- name: EAD
+data_source_raw: Disbursement Report, EAD
+columns:
+- lan
+- disbursed_amount
+- opening_principal
+builds_on: []
+params:
+  tolerance_abs:
+    default: null
+    unit: INR
+    source: materiality
+    note: Set from performance materiality.
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/ac_03_gross_carrying_amount.sql
+  status: planned
+entity: lan
+amount_at_risk: disbursed_amount
+judgment:
+  required: false
+  automation: parameterised
+  reasons:
+  - materiality
+spec_status: draft

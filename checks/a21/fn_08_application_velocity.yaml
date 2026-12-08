@@ -1,0 +1,52 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: FN-08
+source_sheet: A21
+source_row: 49
+group: 6. Fraud Networks & Anomalies
+group_code: FN
+title: Application Velocity
+procedure: >-
+  Application velocity. Count applications and loans per mobile, device, email, address and
+  DSA in rolling 7 and 30 days. Flag bursts above the threshold.
+priority: Optional
+frequency: Quarterly
+assertions:
+- OCC
+reports:
+- name: Application Data
+data_source_raw: Application Data
+columns:
+- application_id
+- application_date
+- mobile_no
+- device_id
+- email
+- address
+- dealer_code
+builds_on:
+- FN-01
+params:
+  windows_days:
+    default:
+    - 7
+    - 30
+    unit: days
+    source: workbook
+  burst_threshold:
+    default: null
+    unit: count
+    source: auditor
+severity: {}
+impl:
+  kind: python
+  file: checks/a21/fn_08_application_velocity.py
+  status: planned
+entity: customer
+amount_at_risk: null
+judgment:
+  required: true
+  automation: assisted
+  reasons:
+  - investigative_review
+  note: Velocity bursts are leads that need review.
+spec_status: draft

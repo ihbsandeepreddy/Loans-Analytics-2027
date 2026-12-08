@@ -1,0 +1,43 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: RE-03
+source_sheet: A21
+source_row: 59
+group: 8. Collections & Recovery Effectiveness
+group_code: RE
+title: Settlement Haircuts
+procedure: >-
+  Settlement haircuts. Analyse haircut % (waiver / outstanding) by approver, branch and DPD
+  bucket; flag settlements above the policy grid and approvers with unusually generous settlements.
+priority: Optional
+frequency: Quarterly
+assertions:
+- VAL
+reports:
+- name: Closed Loan List
+data_source_raw: Closed Loan List
+columns:
+- lan
+- settlement_amount
+- waiver_amount
+- outstanding_at_closure
+- approval_ref
+- branch_code
+- dpd
+builds_on:
+- CL-07
+params: {}
+severity: {}
+impl:
+  kind: sql
+  file: checks/a21/re_03_settlement_haircuts.sql
+  status: planned
+entity: lan
+amount_at_risk: settlement_amount
+judgment:
+  required: true
+  automation: assisted
+  reasons:
+  - policy_threshold
+  - investigative_review
+  note: Generous settlements by approver need judgment beyond the policy grid.
+spec_status: draft

@@ -1,0 +1,51 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: FN-10
+source_sheet: A21
+source_row: 51
+group: 6. Fraud Networks & Anomalies
+group_code: FN
+title: Agent Leakage
+procedure: >-
+  Collection agent leakage. By agent, measure the lag between cash receipt date and bank deposit
+  date, receipts cancelled or reversed after issue, and customers with receipts issued but
+  later shown overdue. Flag agents above the threshold.
+priority: Core
+frequency: Monthly
+assertions:
+- EXS
+- COM
+reports:
+- name: Agent Collection Register
+- name: Collection Report
+- name: Bank Statement
+data_source_raw: Agent Collection Register, Collection Report, Bank Statement
+columns:
+- agent_id
+- receipt_no
+- receipt_date
+- deposit_date
+- receipt_mode
+- receipt_amount
+- reversal_date
+- dpd
+builds_on:
+- CL-04
+params:
+  deposit_lag_days:
+    default: null
+    unit: days
+    source: policy
+severity: {}
+impl:
+  kind: python
+  file: checks/a21/fn_10_agent_leakage.py
+  status: planned
+entity: agent
+amount_at_risk: receipt_amount
+judgment:
+  required: true
+  automation: assisted
+  reasons:
+  - investigative_review
+  note: Agent leakage indicators need review of receipts and deposits.
+spec_status: draft

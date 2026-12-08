@@ -1,0 +1,41 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: IP-01
+source_sheet: A21
+source_row: 52
+group: 7. Insider & Process Analytics
+group_code: IP
+title: Process Mining
+procedure: >-
+  Process mining. Build each loan's event log from system timestamps (application, credit
+  check, sanction, KFS issued, agreement, disbursement). Compare actual paths with the standard
+  path; list loans with skipped, repeated or out-of-order steps and abnormal cycle times (minutes,
+  or months).
+priority: Core
+frequency: Annual
+assertions:
+- OCC
+reports:
+- name: Event Log
+data_source_raw: Event Log
+columns:
+- lan
+- event_name
+- event_timestamp
+- maker_id
+builds_on:
+- DL-01
+params: {}
+severity: {}
+impl:
+  kind: python
+  file: checks/a21/ip_01_process_mining.py
+  status: planned
+entity: lan
+amount_at_risk: null
+judgment:
+  required: true
+  automation: assisted
+  reasons:
+  - investigative_review
+  note: Path deviations and abnormal cycle times need review against the standard process.
+spec_status: draft

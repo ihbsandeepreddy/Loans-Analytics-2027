@@ -1,0 +1,47 @@
+# Generated from the audit program workbook by check_spec.generate; reviewed edits welcome.
+ref: DCI-02
+source_sheet: A20
+source_row: 11
+group: 1. Data Completeness & Integrity
+group_code: DCI
+title: Blank Fields
+procedure: >-
+  Count blanks in every mandatory field and list the LANs. Flag any blank in a field that
+  drives income or classification.
+priority: Core
+frequency: Quarterly - new loans
+assertions:
+- COM
+reports:
+- name: Loan Master
+data_source_raw: Loan Master
+columns:
+- lan
+- customer_id
+- sanction_date
+- disbursement_date
+- roi_pct
+- tenure_months
+- emi_amount
+- first_emi_date
+- product_code
+- branch_code
+builds_on: []
+params:
+  mandatory_fields:
+    default: null
+    unit: list
+    source: dictionary
+    note: A25 columns with Required = Key or Y for the report.
+severity: {}
+impl:
+  kind: sql
+  file: checks/a20/dci_02_blank_fields.sql
+  status: planned
+entity: lan
+amount_at_risk: emi_amount
+judgment:
+  required: false
+  automation: full
+  reasons: []
+spec_status: draft

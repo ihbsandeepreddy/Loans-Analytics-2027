@@ -1,0 +1,4 @@
+pydantic>=2.6
+PyYAML>=6.0
+openpyxl>=3.1   # only for check_spec.generate
+pytest>=8       # tests
