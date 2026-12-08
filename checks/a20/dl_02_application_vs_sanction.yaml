@@ -23,7 +23,7 @@ severity: {}
 impl:
   kind: sql
   file: checks/a20/dl_02_application_vs_sanction.sql
-  status: planned
+  status: implemented
 entity: lan
 amount_at_risk: null
 judgment:

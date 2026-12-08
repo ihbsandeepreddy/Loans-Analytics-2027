@@ -28,7 +28,7 @@ severity: {}
 impl:
   kind: sql
   file: checks/a20/dl_13_holiday_disbursements.sql
-  status: planned
+  status: implemented
 entity: lan
 amount_at_risk: null
 judgment:

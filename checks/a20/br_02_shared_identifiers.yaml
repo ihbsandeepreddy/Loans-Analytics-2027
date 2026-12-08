@@ -26,9 +26,9 @@ builds_on: []
 params: {}
 severity: {}
 impl:
-  kind: python
-  file: checks/a20/br_02_shared_identifiers.py
-  status: planned
+  kind: sql
+  file: checks/a20/br_02_shared_identifiers.sql
+  status: implemented
 entity: customer
 amount_at_risk: null
 judgment:

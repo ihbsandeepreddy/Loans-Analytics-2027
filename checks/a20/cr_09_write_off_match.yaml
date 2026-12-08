@@ -28,7 +28,7 @@ severity: {}
 impl:
   kind: sql
   file: checks/a20/cr_09_write_off_match.sql
-  status: planned
+  status: implemented
 entity: lan
 amount_at_risk: outstanding_principal
 judgment:

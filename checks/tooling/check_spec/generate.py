@@ -35,6 +35,18 @@ from .annotations import (
 from .model import CheckSpec
 
 CHECKS_DIR = Path(__file__).resolve().parents[2]
+
+
+def existing_impl(sheet: str, fname: str, kind: str) -> dict:
+    """The impl block: an implementation file already next to the spec wins (so regenerating
+    keeps implemented checks), else the annotated kind with status planned."""
+    for ext, k in (("sql", "sql"), ("py", "python")):
+        if (CHECKS_DIR / sheet / f"{fname}.{ext}").exists():
+            return {"kind": k, "file": f"checks/{sheet}/{fname}.{ext}", "status": "implemented"}
+    ext = "sql" if kind == "sql" else "py"
+    return {"kind": kind, "file": f"checks/{sheet}/{fname}.{ext}", "status": "planned"}
+
+
 REF_RE = re.compile(r"^[A-Z]{2,3}-\d{2}$")
 REF_IN_TEXT = re.compile(r"\b([A-Z]{2,3}-\d{2})\b")
 
@@ -260,11 +272,7 @@ def build_specs(wb, dictionary: dict) -> list[dict]:
                 "related": related,
                 "params": params,
                 "severity": {},
-                "impl": {
-                    "kind": kind,
-                    "file": f"checks/{sheet.lower()}/{fname}.{'sql' if kind == 'sql' else 'py'}",
-                    "status": "planned",
-                },
+                "impl": existing_impl(sheet.lower(), fname, kind),
                 "entity": a["entity"],
                 "amount_at_risk": pick_amount(cols, dictionary),
                 "judgment": {

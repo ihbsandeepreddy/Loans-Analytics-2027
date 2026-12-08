@@ -247,3 +247,23 @@ def test_layer_files_are_written_once(engagement, con):
     assert write_query(con, "SELECT 1 AS a", p) == 1
     with pytest.raises(LayerWriteError):
         write_query(con, "SELECT 2 AS a", p)
+
+
+def test_report_date_column_is_not_replaced_by_folder_partition(engagement, tmp_path):
+    """Bronze and Silver sit under ``as_on_date=<tape>`` folders; reading them must not let
+    that folder name override a raw ``as_on_date`` column (hive partitioning)."""
+    from datetime import date
+
+    from lekha.intake import ingest_file
+    from lekha.storage import open_catalog
+
+    f = write_csv(
+        tmp_path / "Portfolio.csv",
+        ["Loan Account No,as_on_date,Outstanding", "L1,15-07-2026,100", "L2,15-07-2026,200"],
+    )
+    rec = ingest_file(engagement, f, date(2026, 7, 31), report="EAD", pii_key=PII_KEY)
+    assert rec.status == "silver" and rec.rows_rejected == 0
+    c = open_catalog(engagement)
+    got = c.execute("SELECT DISTINCT as_on_date FROM silver_ead").fetchall()
+    c.close()
+    assert got == [(date(2026, 7, 15),)]

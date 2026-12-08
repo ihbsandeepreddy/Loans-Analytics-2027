@@ -32,7 +32,7 @@ severity: {}
 impl:
   kind: sql
   file: checks/a20/rr_13_ead_rose_while_future_pos_fell.sql
-  status: planned
+  status: implemented
 entity: lan
 amount_at_risk: ead_amount
 judgment:

@@ -35,7 +35,7 @@ severity: {}
 impl:
   kind: sql
   file: checks/a20/cl_08_prepayments.sql
-  status: planned
+  status: implemented
 entity: lan
 amount_at_risk: part_payment_amount
 judgment:

@@ -36,7 +36,7 @@ severity: {}
 impl:
   kind: sql
   file: checks/a20/br_04_early_defaults.sql
-  status: planned
+  status: implemented
 entity: lan
 amount_at_risk: null
 judgment:

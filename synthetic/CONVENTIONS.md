@@ -73,7 +73,8 @@ tolerance to match.
 * GL/TB by product at each tape: principal (110100) = EAD principal; interest receivable
   (110200) = EAD accrued interest; ECL (119100) = minus EAD provision. Income (410100) is
   financial-year-to-date (from 1 April) and its `credit_total` is the month's income across
-  the Interest File, Closed Loan List and Repossession Register. Credit balances are
+  the Interest File, Closed Loan List and Repossession Register, excluding income on
+  assigned loans from their assignment date (they are off the book). Credit balances are
   negative in the standard tables and rendered with a `Cr` suffix; `Dr` means positive.
 * Journals: one voucher per disbursement, receipt and write-off in the window, plus a
   month-end interest accrual per product; maker and checker always differ and are active

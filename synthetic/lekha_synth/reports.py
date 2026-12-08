@@ -407,6 +407,11 @@ def _gl(w: World, out, rng):
     cfg = w.cfg
     ead, eir = out["EAD"], out["EIR Schedule"]
     mi = w["_month_income"]
+    # Loans sold under direct assignment leave the book (EAD, Interest File) from the
+    # assignment date, so their later income is not the NBFC's either.
+    asg = w["_assigned"].set_index("lan").assignment_date
+    a_dt = mi.lan.map(asg)
+    mi = mi[~(a_dt.notna() & (pd.to_datetime(mi.as_on_date) >= pd.to_datetime(a_dt)))]
     fy_start = date(cfg.period_start.year if cfg.period_start.month >= 4 else cfg.period_start.year - 1, 4, 1)
     disb, coll = out["Disbursement Report"], out["Collection Report"]
     wo = out["Write-off Register"]

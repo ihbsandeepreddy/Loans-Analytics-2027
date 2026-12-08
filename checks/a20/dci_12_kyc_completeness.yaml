@@ -38,7 +38,7 @@ severity: {}
 impl:
   kind: sql
   file: checks/a20/dci_12_kyc_completeness.sql
-  status: planned
+  status: implemented
 entity: customer
 amount_at_risk: null
 judgment:

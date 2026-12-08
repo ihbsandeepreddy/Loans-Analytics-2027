@@ -29,7 +29,7 @@ severity: {}
 impl:
   kind: sql
   file: checks/a20/np_13_overdue_ageing.sql
-  status: planned
+  status: implemented
 entity: portfolio
 amount_at_risk: overdue_principal
 judgment:

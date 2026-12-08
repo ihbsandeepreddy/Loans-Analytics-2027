@@ -43,6 +43,7 @@ out/
   truth/
     anomalies.csv            planted cases: case_id, check_ref, report, report_slug,
                              entity_type, entity_id, as_on_date, description
+    touched.csv              entities planting changed besides the recorded case (knock-ons)
     coverage.csv             all 208 procedures: planted or not, and why not
     header_map.csv           client header -> standard column, per report
     render_profile.json      file name, format, date/amount/flag style per report

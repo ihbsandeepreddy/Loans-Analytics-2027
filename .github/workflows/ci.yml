@@ -17,6 +17,8 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - run: pip install -e ".[dev]"
+      # The golden check test generates a synthetic book; it needs the generator's deps.
+      - run: pip install -r synthetic/requirements.txt
       - run: ruff check src tests
       - run: ruff format --check src tests
       # Synthetic and hand-written fixtures only. No client data ever reaches CI.

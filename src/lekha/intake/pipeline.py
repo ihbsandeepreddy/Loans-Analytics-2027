@@ -207,7 +207,8 @@ def restandardise(
         headers = [
             r[0]
             for r in con.execute(
-                "DESCRIBE SELECT * FROM read_parquet(?)", [str(e.absolute(rec.bronze_path))]
+                "DESCRIBE SELECT * FROM read_parquet(?, hive_partitioning=false)",
+                [str(e.absolute(rec.bronze_path))],
             ).fetchall()
             if r[0] not in LINEAGE_COLUMNS
         ]

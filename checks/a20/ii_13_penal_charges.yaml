@@ -28,7 +28,7 @@ severity: {}
 impl:
   kind: sql
   file: checks/a20/ii_13_penal_charges.sql
-  status: planned
+  status: implemented
 entity: lan
 amount_at_risk: penal_charge_amount
 judgment:

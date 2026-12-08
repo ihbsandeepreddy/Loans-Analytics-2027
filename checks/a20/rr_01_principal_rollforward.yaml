@@ -39,7 +39,7 @@ severity: {}
 impl:
   kind: sql
   file: checks/a20/rr_01_principal_rollforward.sql
-  status: planned
+  status: implemented
 entity: lan
 amount_at_risk: ead_amount
 judgment:

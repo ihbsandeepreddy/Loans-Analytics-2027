@@ -27,7 +27,7 @@ severity: {}
 impl:
   kind: sql
   file: checks/a20/cr_07_npa_report_tie_out.sql
-  status: planned
+  status: implemented
 entity: lan
 amount_at_risk: outstanding_principal
 judgment:

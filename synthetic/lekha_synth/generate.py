@@ -51,7 +51,7 @@ def generate(cfg: Config, out_dir: str | Path, keep_clean: bool = False) -> dict
     if out.exists():
         shutil.rmtree(out)
     (out / "truth" / "standard").mkdir(parents=True)
-    clean, planted, truth, _ = build(cfg)
+    clean, planted, truth, touched = build(cfg)
 
     files, prof = write_client_files(planted, out, cfg)
     for rep, df in planted.items():
@@ -61,6 +61,9 @@ def generate(cfg: Config, out_dir: str | Path, keep_clean: bool = False) -> dict
         for rep, df in clean.items():
             _save_table(df, out / "truth" / "clean" / slug(rep))
     truth.to_csv(out / "truth" / "anomalies.csv", index=False)
+    # Entities a planter changed beyond its recorded case (a customer, a GL product|date):
+    # a check may legitimately flag them as a knock-on of a planted case.
+    pd.DataFrame({"entity_id": sorted(touched)}).to_csv(out / "truth" / "touched.csv", index=False)
     coverage(truth).to_csv(out / "truth" / "coverage.csv", index=False)
     header_map(prof).to_csv(out / "truth" / "header_map.csv", index=False)
     save_profile(prof, out / "truth" / "render_profile.json")

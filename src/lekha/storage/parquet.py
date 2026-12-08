@@ -40,4 +40,6 @@ def write_query(con: duckdb.DuckDBPyConnection, query: str, path: Path) -> int:
     tmp = path.with_name(path.name + ".tmp")
     con.execute(f"COPY ({query}) TO {sql_str(str(tmp))} ({copy_options()})").fetchall()
     os.replace(tmp, path)
-    return con.execute(f"SELECT count(*) FROM read_parquet({sql_str(str(path))})").fetchall()[0][0]
+    return con.execute(
+        f"SELECT count(*) FROM read_parquet({sql_str(str(path))}, hive_partitioning=false)"
+    ).fetchall()[0][0]

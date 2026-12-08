@@ -144,3 +144,20 @@ def test_physical_types():
     assert physical_type("Flag", "x") == "BOOLEAN"
     assert physical_type("Code", "x") == "VARCHAR"
     assert physical_type("Text", "x") == "VARCHAR"
+
+
+def test_detect_two_digit_year_format(con):
+    from lekha.types import detect_date_format
+
+    assert detect_date_format(con, ["01-Jul-26", "15-Aug-26"]) == "%d-%b-%y"
+    assert detect_date_format(con, ["01-Jul-2026"]) == "%d-%b-%Y"
+
+
+def test_date_column_with_time_of_day(con):
+    from lekha.types import DataType, cast_sql, detect_date_format
+
+    fmt = detect_date_format(con, ["01-Jul-2026 10:34:08", "02-Jul-2026 09:01:00"])
+    assert fmt == "%d-%b-%Y %H:%M:%S"
+    expr = cast_sql("v", DataType.DATE, "entry_date", fmt)
+    got = con.execute(f"SELECT {expr} FROM (SELECT '01-Jul-2026 10:34:08' AS v)").fetchall()
+    assert str(got[0][0]) == "2026-07-01"

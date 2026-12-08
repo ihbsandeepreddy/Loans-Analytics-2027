@@ -33,7 +33,7 @@ severity: {}
 impl:
   kind: sql
   file: checks/a20/np_15_npa_by_co_borrower.sql
-  status: planned
+  status: implemented
 entity: customer
 amount_at_risk: outstanding_principal
 judgment:

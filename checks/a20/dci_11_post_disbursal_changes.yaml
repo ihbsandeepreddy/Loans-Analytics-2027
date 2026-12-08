@@ -30,7 +30,7 @@ severity: {}
 impl:
   kind: sql
   file: checks/a20/dci_11_post_disbursal_changes.sql
-  status: planned
+  status: implemented
 entity: lan
 amount_at_risk: null
 judgment:

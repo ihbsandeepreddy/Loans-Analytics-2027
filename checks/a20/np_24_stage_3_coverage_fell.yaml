@@ -30,7 +30,7 @@ severity: {}
 impl:
   kind: sql
   file: checks/a20/np_24_stage_3_coverage_fell.sql
-  status: planned
+  status: implemented
 entity: product
 amount_at_risk: ead_amount
 judgment:

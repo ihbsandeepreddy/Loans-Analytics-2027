@@ -35,7 +35,7 @@ severity: {}
 impl:
   kind: sql
   file: checks/a20/dl_04_interest_start_date.sql
-  status: planned
+  status: implemented
 entity: lan
 amount_at_risk: disbursed_amount
 judgment:

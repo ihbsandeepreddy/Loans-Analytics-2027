@@ -26,7 +26,7 @@ severity: {}
 impl:
   kind: sql
   file: checks/a20/dci_09_period_cut_off.sql
-  status: planned
+  status: implemented
 entity: report
 amount_at_risk: null
 judgment:

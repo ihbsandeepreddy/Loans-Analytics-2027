@@ -31,7 +31,7 @@ severity: {}
 impl:
   kind: sql
   file: checks/a20/np_14_npa_by_primary_kyc.sql
-  status: planned
+  status: implemented
 entity: customer
 amount_at_risk: outstanding_principal
 judgment:

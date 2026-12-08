@@ -27,7 +27,7 @@ severity: {}
 impl:
   kind: sql
   file: checks/a20/ct_02_interest_cut_off.sql
-  status: planned
+  status: implemented
 entity: lan
 amount_at_risk: accrued_interest
 judgment:

@@ -24,7 +24,7 @@ severity: {}
 impl:
   kind: sql
   file: checks/a20/np_11_stage_migration.sql
-  status: planned
+  status: implemented
 entity: lan
 amount_at_risk: outstanding_principal
 judgment:

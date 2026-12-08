@@ -30,7 +30,7 @@ severity: {}
 impl:
   kind: sql
   file: checks/a20/ii_10_effective_yield.sql
-  status: planned
+  status: implemented
 entity: product
 amount_at_risk: ead_amount
 judgment:

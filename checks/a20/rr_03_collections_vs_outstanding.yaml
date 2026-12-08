@@ -31,7 +31,7 @@ severity: {}
 impl:
   kind: sql
   file: checks/a20/rr_03_collections_vs_outstanding.sql
-  status: planned
+  status: implemented
 entity: lan
 amount_at_risk: outstanding_principal
 judgment:
