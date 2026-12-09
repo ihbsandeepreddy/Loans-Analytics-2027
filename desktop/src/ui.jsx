@@ -1,0 +1,28 @@
+import React from "react";
+
+export const Header = ({ eyebrow, title, children }) => (
+  <header className="head">
+    <div><div className="eyebrow">{eyebrow}</div><h1>{title}</h1></div>
+    <div className="head-actions">{children}</div>
+  </header>
+);
+export const Card = ({ children, className = "", ...p }) => <section className={"card " + className} {...p}>{children}</section>;
+export const Btn = ({ kind = "primary", children, ...p }) => <button className={"btn " + kind} {...p}>{children}</button>;
+export const Badge = ({ tone = "gray", children }) => <span className={"badge " + tone}>{children}</span>;
+export const Field = ({ id, label, children }) => (
+  <div className="field"><label htmlFor={id}>{label}</label>{children}</div>
+);
+export const Stat = ({ tone = "white", label, value, sub }) => (
+  <div className={"stat " + tone}><div className="stat-label">{label}</div><div className="stat-value">{value}</div>{sub && <div className="stat-sub">{sub}</div>}</div>
+);
+export const Ring = ({ pct }) => {
+  const c = 2 * Math.PI * 44;
+  return (
+    <svg width="104" height="104" viewBox="0 0 104 104" role="img" aria-label={pct + " percent complete"}>
+      <circle cx="52" cy="52" r="44" fill="none" stroke="#ffffff33" strokeWidth="10" />
+      <circle cx="52" cy="52" r="44" fill="none" stroke="#c6f24e" strokeWidth="10" strokeLinecap="round"
+        strokeDasharray={`${(c * pct) / 100} ${c}`} transform="rotate(-90 52 52)" />
+      <text x="52" y="59" textAnchor="middle" fontFamily="Sora, sans-serif" fontWeight="700" fontSize="22" fill="#fff">{pct}%</text>
+    </svg>
+  );
+};
