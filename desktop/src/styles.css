@@ -70,3 +70,29 @@ input[type=text],input[type=password],input[type=date],input:not([type]){height:
 .box.on{background:var(--vio);border-color:var(--vio);color:#fff}
 .chart{width:100%;max-width:560px}
 @media (max-width:1000px){.shell{flex-direction:column}.rail{position:static;height:auto;flex:none}}
+/* Added with the engine wiring */
+select{height:48px;border-radius:14px;border:1px solid var(--line);padding:0 12px;background:#fff;color:var(--ink);font-family:inherit;font-size:14px;max-width:100%}
+.row select{height:40px;min-width:220px;max-width:340px}
+input[type=number]{height:48px;border-radius:14px;border:1px solid var(--line);padding:0 14px;background:#fff;color:var(--ink)}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--vio);flex:none}
+select:focus-visible,summary:focus-visible{outline:2px solid var(--vio);outline-offset:2px}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;align-items:end}
+.label{font-size:13px;font-weight:600}
+.msg{border-radius:18px;padding:12px 18px;background:#fff;border-left:6px solid var(--vio)}
+.msg.ok{border-color:#7ea51c}.msg.err{border-color:#e0661f;color:#8a3a10}
+.dark .msg{color:var(--ink)}
+.banner{border-left:6px solid #e0661f;flex-direction:row;gap:8px;padding:16px 22px}
+.table-wrap{overflow:auto;max-height:560px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{position:sticky;top:0;background:#fff;text-align:left;font-weight:600;color:var(--mut);padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:8px 10px;border-bottom:1px solid #ecebf3;vertical-align:top}
+.r{text-align:right;font-variant-numeric:tabular-nums}
+.plain{background:none;border:0;padding:0;color:inherit;font:inherit}
+.list{max-height:620px;overflow:auto}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0}.facts dt{color:#c9ccd6}.facts dd{margin:0;word-break:break-word}
+.card.dark hr{border:0;border-top:1px solid #2c3142;width:100%}
+.card.dark pre{white-space:pre-wrap;word-break:break-word;color:#c9ccd6}
+.card.dark select{border:0}
+code{font-family:ui-monospace,Consolas,monospace;font-size:12px;word-break:break-all}
+.foot{display:flex;justify-content:flex-end}
+summary{cursor:pointer}

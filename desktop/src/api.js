@@ -1,0 +1,78 @@
+// Client for the local Lekhāparīkṣā API (python -m lekha desktop). The server writes its
+// per-run token into index.html; in `npm run dev` it comes from VITE_LEKHA_TOKEN.
+const meta = document.querySelector('meta[name="lekha-token"]');
+const TOKEN = (meta && meta.content) || import.meta.env.VITE_LEKHA_TOKEN || "";
+
+let piiKey = "";
+export const setPiiKey = (k) => { piiKey = k || ""; };
+
+async function call(method, path, { body, raw, query } = {}) {
+  const qs = query ? "?" + new URLSearchParams(Object.entries(query).filter(([, v]) => v !== undefined && v !== null && v !== "")) : "";
+  const headers = { "X-Lekha-Token": TOKEN };
+  if (piiKey) headers["X-Lekha-Key"] = piiKey;
+  let payload;
+  if (raw !== undefined) { payload = raw; headers["Content-Type"] = "application/octet-stream"; }
+  else if (body !== undefined) { payload = JSON.stringify(body); headers["Content-Type"] = "application/json"; }
+  let res;
+  try {
+    res = await fetch("/api" + path + qs, { method, headers, body: payload });
+  } catch {
+    throw new Error("Cannot reach the Lekhāparīkṣā engine. Is python -m lekha desktop running?");
+  }
+  if (path.startsWith("/e/") && path.includes("/exports/file")) {
+    if (!res.ok) throw new Error((await res.json()).error || res.statusText);
+    return res.blob();
+  }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || res.statusText);
+  return data;
+}
+
+const e = (name) => "/e/" + encodeURIComponent(name);
+
+export const api = {
+  state: () => call("GET", "/state"),
+  setWorkspace: (path) => call("POST", "/workspace", { body: { path } }),
+  create: (name) => call("POST", "/engagements", { body: { name } }),
+  demo: (name, loans) => call("POST", "/demo", { body: { name, loans } }),
+  job: (id) => call("GET", "/jobs/" + id),
+  folder: (path) => call("GET", "/folder", { query: { path } }),
+  overview: (name) => call("GET", e(name)),
+  loads: (name) => call("GET", e(name) + "/loads"),
+  upload: (name, file, opts) => file.arrayBuffer().then((buf) => call("POST", e(name) + "/upload", { raw: buf, query: { file: file.name, ...opts } })),
+  loadFolder: (name, body) => call("POST", e(name) + "/load-folder", { body }),
+  mapping: (name) => call("GET", e(name) + "/mapping"),
+  saveMapping: (name, report, updates) => call("POST", e(name) + "/mapping", { body: { report, updates } }),
+  readiness: (name) => call("GET", e(name) + "/readiness"),
+  portfolio: (name) => call("GET", e(name) + "/portfolio"),
+  lan: (name, lan) => call("GET", e(name) + "/lan/" + encodeURIComponent(lan)),
+  runChecks: (name, body) => call("POST", e(name) + "/runs", { body }),
+  checks: (name, run) => call("GET", e(name) + "/runs/" + run + "/checks"),
+  exceptions: (name, run, query) => call("GET", e(name) + "/runs/" + run + "/exceptions", { query }),
+  closure: (name, run) => call("GET", e(name) + "/runs/" + run + "/closure"),
+  dispose: (name, body) => call("POST", e(name) + "/dispositions", { body }),
+  exports: (name) => call("GET", e(name) + "/exports"),
+  exportRun: (name, kind, run_id) => call("POST", e(name) + "/exports", { body: { kind, run_id } }),
+  download: (name, path) => call("GET", e(name) + "/exports/file", { query: { path } }),
+};
+
+// Poll a background task until it ends; onTick gets each update.
+export async function waitJob(job, onTick) {
+  let j = job;
+  while (j.state === "running") {
+    onTick && onTick(j);
+    await new Promise((r) => setTimeout(r, 400));
+    j = await api.job(j.id);
+  }
+  onTick && onTick(j);
+  if (j.state === "failed") throw new Error(j.error || "Task failed");
+  return j;
+}
+
+export const money = (v) => {
+  if (v === null || v === undefined || v === "") return "-";
+  const n = Number(v);
+  return Number.isFinite(n) ? "₹ " + n.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : String(v);
+};
+export const crore = (v) => (v === null || v === undefined ? "-" : "₹ " + (Number(v) / 1e7).toLocaleString("en-IN", { maximumFractionDigits: 2 }) + " cr");
+export const count = (v) => (v === null || v === undefined ? "-" : Number(v).toLocaleString("en-IN"));

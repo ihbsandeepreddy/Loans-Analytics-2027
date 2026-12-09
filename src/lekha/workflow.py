@@ -38,15 +38,14 @@ def default_workspace() -> Path:
 
 
 def list_engagements(workspace: str | Path) -> list[Path]:
-    """Engagement folders (those with a manifest or the layer folders) in a workspace."""
+    """Engagement folders (those with the layer folders) in a workspace.
+
+    A synthetic book folder (``<name>-synthetic-book``) also has a ``manifest.json`` but no
+    ``landing`` folder, so it is not listed."""
     ws = Path(workspace).expanduser()
     if not ws.is_dir():
         return []
-    return sorted(
-        p
-        for p in ws.iterdir()
-        if p.is_dir() and ((p / "manifest.json").exists() or (p / "landing").is_dir())
-    )
+    return sorted(p for p in ws.iterdir() if p.is_dir() and (p / "landing").is_dir())
 
 
 def create_engagement(workspace: str | Path, name: str) -> Engagement:

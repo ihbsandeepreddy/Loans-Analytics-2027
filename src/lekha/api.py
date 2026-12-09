@@ -1,0 +1,938 @@
+"""Local JSON API for the desktop app (``python -m lekha desktop``).
+
+A small HTTP server on ``127.0.0.1`` that serves the built React app (``desktop/dist``)
+and a JSON API over :mod:`lekha.workflow`, the check engine, the review log and the
+exports, so the desktop screens show the engagement's real data. It uses only the
+standard library (plus pandas, already needed by the portfolio queries).
+
+Security: the server binds to localhost only, rejects requests whose ``Host`` is not
+localhost (DNS rebinding), and every ``/api/`` call must carry the random token of this
+server run in ``X-Lekha-Token``. The token is written into the ``index.html`` it serves,
+which other web sites cannot read, and a custom header cannot be sent cross-origin
+without a CORS preflight, which this server never grants. The PII key travels in
+``X-Lekha-Key`` on the calls that load or rebuild data; it is never stored.
+
+Long tasks (synthetic demo, check runs) run as jobs in a background thread; the screens
+poll ``GET /api/jobs/<id>`` for progress. One task changes an engagement at a time.
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import mimetypes
+import re
+import secrets
+import threading
+import uuid
+from contextlib import contextmanager
+from dataclasses import dataclass, field
+from datetime import date, datetime
+from decimal import Decimal
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from typing import Any
+from urllib.parse import parse_qs, unquote, urlparse
+
+from lekha import review, workflow
+from lekha.dictionary import load_dictionary
+from lekha.schemas import Disposition
+from lekha.storage import Engagement, Manifest
+
+DEFAULT_PORT = 8502
+STATIC_DIR = Path(__file__).resolve().parents[2] / "desktop" / "dist"
+MAX_EXCEPTION_ROWS = 2000
+TO_REVIEW = ("fuzzy", "conflict", "unmapped")
+_TOKEN_META = '<meta name="lekha-token" content="">'
+
+
+class ApiError(Exception):
+    def __init__(self, status: int, message: str, **extra: Any) -> None:
+        super().__init__(message)
+        self.status = status
+        self.message = message
+        self.extra = extra
+
+
+# --------------------------------------------------------------------------- JSON
+
+
+def jsonable(v: Any) -> Any:
+    """Plain JSON values: dates as ISO text, money (Decimal) as text, NaN as null."""
+    if v is None or isinstance(v, (bool, str)):
+        return v
+    if isinstance(v, int):
+        return int(v)
+    if isinstance(v, float):
+        return None if math.isnan(v) or math.isinf(v) else v
+    if isinstance(v, Decimal):
+        return str(v)
+    if isinstance(v, datetime) and hasattr(v, "normalize"):
+        # pandas Timestamp: DuckDB DATE columns come back as midnight timestamps.
+        if v.tzinfo is None and v == v.normalize():
+            return v.date().isoformat()
+        return v.isoformat()
+    if isinstance(v, (datetime, date)):
+        return v.isoformat()
+    if isinstance(v, Path):
+        return str(v)
+    if isinstance(v, dict):
+        return {str(k): jsonable(x) for k, x in v.items()}
+    if isinstance(v, (list, tuple, set)):
+        return [jsonable(x) for x in v]
+    if hasattr(v, "isoformat"):  # pandas NaT and other date-likes
+        try:
+            import pandas as pd
+
+            if pd.isna(v):
+                return None
+        except (ImportError, TypeError, ValueError):
+            pass
+        return v.isoformat()
+    if hasattr(v, "item"):  # numpy scalar
+        return jsonable(v.item())
+    try:
+        import pandas as pd
+
+        if pd.isna(v):
+            return None
+    except (ImportError, TypeError, ValueError):
+        pass
+    return str(v)
+
+
+def records(df) -> list[dict[str, Any]]:
+    """A DataFrame as JSON-ready records."""
+    return [jsonable(r) for r in df.to_dict(orient="records")]
+
+
+def _parse_date(v: Any, what: str) -> date | None:
+    if v in (None, ""):
+        return None
+    try:
+        return date.fromisoformat(str(v))
+    except ValueError as exc:
+        raise ApiError(400, f"{what}: use YYYY-MM-DD") from exc
+
+
+# --------------------------------------------------------------------------- jobs
+
+
+@dataclass
+class Job:
+    id: str
+    kind: str
+    engagement: str
+    state: str = "running"  # running | done | failed
+    done: int = 0
+    total: int = 0
+    current: str = ""
+    messages: list[str] = field(default_factory=list)
+    result: Any = None
+    error: str | None = None
+
+    def view(self) -> dict[str, Any]:
+        return jsonable(
+            {
+                "id": self.id,
+                "kind": self.kind,
+                "engagement": self.engagement,
+                "state": self.state,
+                "done": self.done,
+                "total": self.total,
+                "current": self.current,
+                "messages": self.messages[-20:],
+                "result": self.result,
+                "error": self.error,
+            }
+        )
+
+
+# --------------------------------------------------------------------------- service
+
+
+class Service:
+    """The API's actions, independent of HTTP (tests call these directly)."""
+
+    def __init__(self, workspace: str | Path) -> None:
+        self.workspace = Path(workspace).expanduser()
+        self.lock = threading.Lock()  # one change at a time
+        self.jobs: dict[str, Job] = {}
+        self.busy: Job | None = None
+        self._run_cache: dict[tuple, Any] = {}
+
+    # -- helpers
+
+    def eng(self, name: str, must_exist: bool = True) -> Engagement:
+        name = unquote(name)
+        if not workflow._NAME.match(name):
+            raise ApiError(400, "not an engagement name")
+        root = self.workspace / name
+        if must_exist and root not in workflow.list_engagements(self.workspace):
+            raise ApiError(404, f"no engagement {name!r} in {self.workspace}")
+        return Engagement.create(root)
+
+    def _acquire(self) -> None:
+        if not self.lock.acquire(timeout=2):
+            job = self.busy.kind if self.busy else "another task"
+            raise ApiError(409, f"Busy: {job} is still running. Try again when it finishes.")
+
+    @contextmanager
+    def _locked(self):
+        """Hold the change lock for a short task (409 if a long task holds it)."""
+        self._acquire()
+        try:
+            yield
+        finally:
+            self.lock.release()
+
+    @staticmethod
+    def _key(key: str | None) -> bytes | None:
+        return workflow.key_bytes(key) if key and key.strip() else None
+
+    def _need_key(self, e: Engagement, key: bytes | None) -> None:
+        if key and not workflow.check_pii_key(e, key):
+            raise ApiError(
+                400, "The PII key does not match this engagement. Check the key and try again."
+            )
+
+    # -- workspace and engagements
+
+    def state(self) -> dict[str, Any]:
+        from lekha.checks import load_catalog
+
+        cat = load_catalog(sheets=("a20", "a21"))
+        counts = {
+            sheet: {
+                "total": sum(1 for s in cat.values() if s.sheet.lower() == sheet),
+                "implemented": sum(
+                    1
+                    for s in cat.values()
+                    if s.sheet.lower() == sheet and s.impl_status == "implemented"
+                ),
+            }
+            for sheet in ("a20", "a21")
+        }
+        return {
+            "workspace": str(self.workspace),
+            "engagements": [p.name for p in workflow.list_engagements(self.workspace)],
+            "catalog": counts,
+            "reports": [{"slug": r.slug, "name": r.name} for r in load_dictionary().reports],
+            "dispositions": [d.value for d in Disposition],
+            "busy": self.busy.view() if self.busy else None,
+        }
+
+    def set_workspace(self, path: str) -> dict[str, Any]:
+        if not path or not path.strip():
+            raise ApiError(400, "enter a folder")
+        with self._locked():
+            self.workspace = Path(path.strip()).expanduser()
+            self._run_cache.clear()
+        return self.state()
+
+    def create(self, name: str) -> dict[str, Any]:
+        with self._locked():
+            try:
+                e = workflow.create_engagement(self.workspace, name or "")
+            except ValueError as exc:
+                raise ApiError(400, str(exc)) from exc
+        return {"name": e.root.name}
+
+    def overview(self, name: str, key: str | None = None) -> dict[str, Any]:
+        """Everything the pipeline home needs: loads, runs, step status, folders."""
+        from lekha.reporting import list_runs
+        from lekha.reporting.closure import has_working_papers
+
+        e = self.eng(name)
+        loads = Manifest.read(e).current_loads()
+        runs = list_runs(e) if e.manifest_path.exists() else []
+        latest = runs[0]["run_id"] if runs else None
+        needs_mapping = [r.report for r in loads if r.status == "needs_mapping"]
+        to_review = sum(1 for r in loads for m in r.mapping if m.method in ("fuzzy", "conflict"))
+        silver = [r for r in loads if r.status == "silver"]
+        open_ = None
+        if latest:
+            run = self._run(e, latest)
+            open_ = sum(1 for s in run.exceptions.column("status").to_pylist() if s == "Open")
+        exports = workflow.list_exports(e)
+        steps = {
+            "start": True,
+            "load": bool(loads),
+            "mapping": bool(loads) and not needs_mapping and to_review == 0,
+            "readiness": bool(silver),
+            "run": latest is not None,
+            "exceptions": latest is not None and open_ == 0,
+            "analytics": any(r.report == "ead" for r in silver),
+            "outputs": latest is not None and has_working_papers(e.root, latest),
+        }
+        return {
+            "name": e.root.name,
+            "root": str(e.root),
+            "key_status": workflow.key_status(e, self._key(key)),
+            "loads": len(loads),
+            "reports_received": len({r.report for r in silver}),
+            "needs_mapping": sorted(set(needs_mapping)),
+            "headers_to_review": to_review,
+            "runs": jsonable(runs),
+            "latest_run": latest,
+            "open_exceptions": open_,
+            "exports": len(exports),
+            "steps": steps,
+            "folders": [
+                ["Engagement folder", str(e.root)],
+                ["Client files as received", str(e.root / "landing")],
+                ["Standardised tables", str(e.root / "silver")],
+                ["Header mappings", str(e.mappings_dir)],
+                ["Check results", str(e.root / "results")],
+                ["Exports (Excel, PDF)", str(e.root / "exports")],
+            ],
+        }
+
+    # -- loading
+
+    def _load_opts(self, q: dict[str, Any]) -> dict[str, Any]:
+        tape = _parse_date(q.get("tape"), "tape date")
+        if tape is None:
+            raise ApiError(400, "Enter the tape (as-on) date of these files.")
+        hdr = q.get("header_row") or None
+        try:
+            hdr = int(hdr) if hdr else None
+        except ValueError as exc:
+            raise ApiError(400, "header row must be a whole number") from exc
+        return {
+            "as_on_date": tape,
+            "report": q.get("report") or None,
+            "sheet": q.get("sheet") or None,
+            "header_row": hdr,
+            "force": str(q.get("force", "")).lower() in ("1", "true", "yes"),
+        }
+
+    @staticmethod
+    def _outcome(o: workflow.LoadOutcome) -> dict[str, Any]:
+        r = o.record
+        return jsonable(
+            {
+                "file": o.file,
+                "ok": o.ok,
+                "error": o.error,
+                "candidates": o.candidates,
+                "load_id": r.load_id if r else None,
+                "report": r.report if r else None,
+                "tape": r.as_on_date if r else None,
+                "status": r.status if r else None,
+                "rows": r.rows_silver if r else None,
+                "rejected": r.rows_rejected if r else None,
+                "warnings": r.warnings if r else [],
+            }
+        )
+
+    def upload(self, name: str, file_name: str, data: bytes, q: dict, key: str | None):
+        e = self.eng(name)
+        file_name = Path(file_name or "").name
+        if Path(file_name).suffix.lower() not in workflow.SUPPORTED_SUFFIXES:
+            raise ApiError(400, f"{file_name}: use CSV, TXT, TSV or XLSX (save .xls as .xlsx)")
+        opts = self._load_opts(q)
+        k = self._key(key)
+        with self._locked():
+            self._need_key(e, k)
+            tape = opts.pop("as_on_date")
+            (out,) = workflow.ingest_uploads(e, [(file_name, data)], tape, pii_key=k, **opts)
+            self._run_cache.clear()
+        return self._outcome(out)
+
+    def folder(self, path: str) -> dict[str, Any]:
+        files = workflow.folder_files(path) if path else []
+        return {"files": [p.name for p in files]}
+
+    def load_folder(self, name: str, body: dict, key: str | None) -> list[dict[str, Any]]:
+        e = self.eng(name)
+        found = workflow.folder_files(body.get("folder") or "")
+        picked = set(body.get("files") or [p.name for p in found])
+        paths = [p for p in found if p.name in picked]
+        if not paths:
+            raise ApiError(400, "No CSV, TXT, TSV or XLSX files chosen in that folder.")
+        opts = self._load_opts(body)
+        k = self._key(key)
+        with self._locked():
+            self._need_key(e, k)
+            tape = opts.pop("as_on_date")
+            outs = workflow.ingest_paths(e, paths, tape, pii_key=k, **opts)
+            self._run_cache.clear()
+        return [self._outcome(o) for o in outs]
+
+    def loads(self, name: str) -> list[dict[str, Any]]:
+        e = self.eng(name)
+        rows = [
+            {
+                "load_id": r.load_id,
+                "report": r.report,
+                "tape": r.as_on_date,
+                "file": r.source_name,
+                "status": r.status,
+                "rows": r.rows_silver,
+                "rejected": r.rows_rejected,
+                "duplicate_keys": r.duplicate_keys,
+                "missing_required": r.missing_required,
+                "warnings": r.warnings,
+                "loaded_at": r.loaded_at,
+            }
+            for r in sorted(
+                Manifest.read(e).current_loads(), key=lambda x: (x.report, x.as_on_date)
+            )
+        ]
+        return jsonable(rows)
+
+    # -- mapping
+
+    def mapping(self, name: str) -> list[dict[str, Any]]:
+        """Per loaded report: every client header of its latest file, how it maps, and the
+        A25 columns to choose from. Reports needing attention come first."""
+        e = self.eng(name)
+        d = load_dictionary()
+        by_report: dict[str, list] = {}
+        for r in Manifest.read(e).current_loads():
+            by_report.setdefault(r.report, []).append(r)
+        out = []
+        for slug, recs in by_report.items():
+            spec = d.report(slug)
+            rec = sorted(recs, key=lambda x: x.loaded_at)[-1]
+            mapped = {
+                m.standard for m in rec.mapping if m.method in ("exact", "confirmed") and m.standard
+            }
+            headers = [
+                {
+                    "header": m.source,
+                    "method": m.method,
+                    "standard": m.standard,
+                    "score": round(m.score, 3) if m.score is not None else None,
+                    "review": m.method in TO_REVIEW,
+                }
+                for m in rec.mapping
+            ]
+            out.append(
+                {
+                    "report": slug,
+                    "name": spec.name,
+                    "file": rec.source_name,
+                    "tape": rec.as_on_date,
+                    "needs_mapping": any(x.status == "needs_mapping" for x in recs),
+                    "key_columns": list(spec.key_columns),
+                    "missing_required": rec.missing_required,
+                    "columns": [
+                        {"name": c.name, "type": c.data_type.value, "required": c.required.value}
+                        for c in spec.columns
+                    ],
+                    "not_in_file": [c.name for c in spec.columns if c.name not in mapped],
+                    "headers": headers,
+                    "to_review": sum(h["review"] for h in headers),
+                }
+            )
+        out.sort(key=lambda r: (not r["needs_mapping"], -r["to_review"], r["report"]))
+        return jsonable(out)
+
+    def save_mapping(self, name: str, body: dict, key: str | None) -> list[dict[str, Any]]:
+        e = self.eng(name)
+        slug = body.get("report") or ""
+        updates = body.get("updates") or {}
+        if not isinstance(updates, dict) or not updates:
+            raise ApiError(400, "No changes to save.")
+        k = self._key(key)
+        with self._locked():
+            self._need_key(e, k)
+            try:
+                recs = workflow.confirm_mappings(e, slug, updates, pii_key=k)
+            except (KeyError, ValueError) as exc:
+                raise ApiError(400, str(exc).strip("'\"")) from exc
+            self._run_cache.clear()
+        return jsonable(
+            [{"tape": r.as_on_date, "status": r.status, "rows": r.rows_silver} for r in recs]
+        )
+
+    # -- readiness and portfolio
+
+    def readiness(self, name: str) -> list[dict[str, Any]]:
+        from lekha.reporting import portfolio as pf
+
+        return records(pf.readiness(self.eng(name)))
+
+    def portfolio(self, name: str) -> dict[str, Any]:
+        from lekha.reporting import portfolio as pf
+
+        e = self.eng(name)
+        with self._locked():
+            con = pf.connect(e, refresh=True)
+        try:
+            aum = pf.aum_trend(con)
+            if aum.empty:
+                return {"tapes": [], "aum": [], "dpd": [], "npa": [], "products": []}
+            latest = aum.tape.max()
+            last = aum[aum.tape == latest]
+            total = float(last.pos.sum()) or 1.0
+            products = [
+                {
+                    "product": r["product"],
+                    "pos": r["pos"],
+                    "loans": r["loans"],
+                    "share_pct": r["pos"] / total * 100,
+                }
+                for r in last.sort_values("pos", ascending=False).to_dict(orient="records")
+            ]
+            dpd = pf.dpd_mix(con)
+            return {
+                "tapes": jsonable(pf.tapes(con)),
+                "latest_tape": jsonable(latest),
+                "aum": records(aum),
+                "dpd": records(dpd[dpd.tape == dpd.tape.max()].drop(columns="order"))
+                if len(dpd)
+                else [],
+                "npa": records(pf.npa_trend(con)),
+                "products": jsonable(products),
+            }
+        finally:
+            con.close()
+
+    def lan(self, name: str, lan: str) -> dict[str, Any]:
+        from lekha.reporting import portfolio as pf
+
+        e = self.eng(name)
+        with self._locked():
+            con = pf.connect(e, refresh=True)
+        try:
+            prof = pf.loan_profile(con, lan)
+            return {
+                "profile": jsonable(prof) or None,
+                "history": records(pf.loan_history(con, lan)) if prof else [],
+            }
+        finally:
+            con.close()
+
+    # -- checks
+
+    def _run(self, e: Engagement, run_id: str):
+        from lekha.reporting import load_run
+
+        d = review.dispositions_dir(e)
+        stamp = max((p.stat().st_mtime for p in d.glob("*.parquet")), default=0.0)
+        ck = (str(e.root), run_id, stamp)
+        if ck not in self._run_cache:
+            self._run_cache.clear()
+            try:
+                self._run_cache[ck] = load_run(e, run_id)
+            except FileNotFoundError as exc:
+                raise ApiError(404, f"no run {run_id}") from exc
+        return self._run_cache[ck]
+
+    def start_run(self, name: str, body: dict) -> dict[str, Any]:
+        from lekha.checks import run_checks
+
+        e = self.eng(name)
+        sheets = tuple(s for s in (body.get("sheets") or ["a20"]) if s in ("a20", "a21"))
+        ps = _parse_date(body.get("period_start"), "period start")
+        pe = _parse_date(body.get("period_end"), "period end")
+        if not any(r.status == "silver" for r in Manifest.read(e).current_loads()):
+            raise ApiError(400, "Load data first: no report is loaded yet.")
+
+        def work(job: Job):
+            def tick(done: int, total: int, ref: str) -> None:
+                job.done, job.total, job.current = done, total, ref
+
+            s = run_checks(
+                e, sheets=sheets or ("a20",), period_start=ps, period_end=pe, progress=tick
+            )
+            job.done = job.total
+            return {"run_id": s.run_id, "by_status": s.by_status()}
+
+        return self._start_job("Run checks", e.root.name, work)
+
+    def start_demo(self, body: dict) -> dict[str, Any]:
+        name = (body.get("name") or "demo").strip()
+        if not workflow._NAME.match(name):
+            raise ApiError(400, "use letters, digits, spaces, '_', '.' or '-' (up to 80)")
+        try:
+            loans = max(1000, min(int(body.get("loans") or 1000), 20000))
+        except ValueError as exc:
+            raise ApiError(400, "loans must be a number") from exc
+
+        def work(job: Job):
+            from lekha.reporting import write_working_papers
+
+            def say(msg: str) -> None:
+                job.messages.append(msg)
+                job.current = msg
+
+            e, s = workflow.run_demo(self.workspace, name, loans, progress=say)
+            say("Writing the Excel working papers")
+            write_working_papers(e, s.run_id)
+            try:
+                from lekha.reporting import write_summary_pdf
+
+                say("Writing the PDF summary")
+                write_summary_pdf(e, s.run_id)
+            except RuntimeError as exc:  # ReportLab not installed
+                say(f"PDF skipped: {exc}")
+            return {"name": e.root.name, "run_id": s.run_id, "by_status": s.by_status()}
+
+        return self._start_job("Synthetic demo", name, work)
+
+    def _start_job(self, kind: str, engagement: str, work) -> dict[str, Any]:
+        self._acquire()  # a plain Lock: the job thread releases it when done
+        lock = self.lock
+        job = Job(uuid.uuid4().hex[:12], kind, engagement)
+        self.jobs[job.id] = job
+        self.busy = job
+
+        def runner() -> None:
+            try:
+                job.result = work(job)
+                job.state = "done"
+            except Exception as exc:  # noqa: BLE001 - shown to the auditor
+                job.error = f"{type(exc).__name__}: {exc}"
+                job.state = "failed"
+            finally:
+                self._run_cache.clear()
+                self.busy = None
+                lock.release()
+
+        try:
+            threading.Thread(target=runner, name=f"lekha-{kind}", daemon=True).start()
+        except BaseException:
+            self.busy = None
+            lock.release()
+            raise
+        return job.view()
+
+    def job(self, job_id: str) -> dict[str, Any]:
+        job = self.jobs.get(job_id)
+        if job is None:
+            raise ApiError(404, "no such task")
+        return job.view()
+
+    def runs(self, name: str) -> list[dict[str, Any]]:
+        from lekha.reporting import list_runs
+
+        return jsonable(list_runs(self.eng(name)))
+
+    def checks(self, name: str, run_id: str) -> dict[str, Any]:
+        from lekha.reporting import check_table
+
+        e = self.eng(name)
+        run = self._run(e, run_id)
+        return {"manifest": jsonable(run.manifest), "checks": jsonable(check_table(run))}
+
+    def exceptions(self, name: str, run_id: str, q: dict[str, str]) -> dict[str, Any]:
+        e = self.eng(name)
+        run = self._run(e, run_id)
+        rows = run.exceptions.to_pylist()
+        lan_of: dict[str, str | None] = {}
+        for r in rows:
+            lan = r["entity_id"] if r.get("entity_type") == "lan" else None
+            if lan is None and r.get("details"):
+                try:
+                    lan = json.loads(r["details"]).get("lan")
+                except (ValueError, AttributeError):
+                    lan = None
+            r["lan"] = lan
+            lan_of[r["entity_id"]] = lan
+        counts = {
+            "total": len(rows),
+            "open": sum(1 for r in rows if r["status"] == Disposition.OPEN.value),
+        }
+        check = q.get("check") or ""
+        sev = q.get("severity") or ""
+        status = q.get("status") or ""
+        text = (q.get("q") or "").strip().upper()
+        if check:
+            rows = [r for r in rows if r["check_ref"] == check]
+        if sev:
+            rows = [r for r in rows if r["severity"] == sev]
+        if status == "open":
+            rows = [r for r in rows if r["status"] == Disposition.OPEN.value]
+        elif status == "closed":
+            rows = [r for r in rows if r["status"] != Disposition.OPEN.value]
+        elif status:
+            rows = [r for r in rows if r["status"] == status]
+        if text:
+            rows = [
+                r
+                for r in rows
+                if text in str(r["entity_id"]).upper() or text in str(r.get("lan") or "").upper()
+            ]
+        sev_order = {"High": 0, "Medium": 1, "Low": 2}
+        rows.sort(
+            key=lambda r: (
+                r["status"] != Disposition.OPEN.value,
+                sev_order.get(r["severity"], 3),
+                -float(r["amount_at_risk"] or 0),
+            )
+        )
+        titles = {ref: s.title for ref, s in run.specs.items()}
+        shown = rows[: int(q.get("limit") or MAX_EXCEPTION_ROWS)]
+        for r in shown:
+            r["title"] = titles.get(r["check_ref"], "")
+        return {
+            "counts": counts,
+            "matching": len(rows),
+            "rows": jsonable(shown),
+            "check_refs": sorted({r["check_ref"] for r in run.exceptions.to_pylist()}),
+        }
+
+    def dispose(self, name: str, body: dict) -> dict[str, Any]:
+        e = self.eng(name)
+        items = [(str(a), str(b)) for a, b in (body.get("items") or [])]
+        if not items:
+            raise ApiError(400, "Select at least one exception first.")
+        try:
+            status = Disposition(body.get("status") or "")
+        except ValueError as exc:
+            raise ApiError(400, "choose a disposition") from exc
+        reviewer = (body.get("reviewer") or "").strip()
+        if not reviewer:
+            raise ApiError(400, "Reviewer initials are required.")
+        with self._locked():
+            review.record(
+                e, items, status, reviewer, body.get("comment") or None, body.get("run_id")
+            )
+        return {"saved": len(items)}
+
+    def closure(self, name: str, run_id: str) -> list[dict[str, Any]]:
+        from lekha.reporting import closure_checklist
+        from lekha.reporting.closure import has_working_papers
+
+        e = self.eng(name)
+        run = self._run(e, run_id)
+        return jsonable(closure_checklist(run, has_working_papers(e.root, run_id)))
+
+    # -- exports
+
+    def exports(self, name: str) -> list[dict[str, Any]]:
+        e = self.eng(name)
+        return [
+            {
+                "file": f.name,
+                "run_id": f.parent.name.split("=", 1)[-1],
+                "kind": "PDF summary" if f.suffix.lower() == ".pdf" else "Excel working papers",
+                "size_kb": round(f.stat().st_size / 1024),
+                "modified": datetime.fromtimestamp(f.stat().st_mtime).isoformat(timespec="seconds"),
+                "path": str(f.relative_to(e.root / "exports")).replace("\\", "/"),
+            }
+            for f in workflow.list_exports(e)
+        ]
+
+    def export(self, name: str, body: dict) -> dict[str, Any]:
+        from lekha.reporting import write_summary_pdf, write_working_papers
+
+        e = self.eng(name)
+        run_id = body.get("run_id") or None
+        kind = body.get("kind")
+        with self._locked():
+            try:
+                if kind == "xlsx":
+                    out = write_working_papers(e, run_id)
+                elif kind == "pdf":
+                    out = write_summary_pdf(e, run_id)
+                else:
+                    raise ApiError(400, "kind must be xlsx or pdf")
+            except FileNotFoundError as exc:
+                raise ApiError(400, "No check run yet: run the checks first.") from exc
+            except RuntimeError as exc:  # ReportLab missing
+                raise ApiError(400, str(exc)) from exc
+        return {"file": out.name, "folder": str(out.parent)}
+
+    def export_file(self, name: str, rel: str) -> Path:
+        e = self.eng(name)
+        base = (e.root / "exports").resolve()
+        p = (base / rel).resolve()
+        if base not in p.parents or not p.is_file() or p.suffix.lower() not in (".xlsx", ".pdf"):
+            raise ApiError(404, "no such export")
+        return p
+
+
+# --------------------------------------------------------------------------- HTTP
+
+
+_ROUTES: list[tuple[str, re.Pattern, str]] = [
+    (m, re.compile("^/api" + p + "$"), fn)
+    for m, p, fn in [
+        ("GET", r"/state", "state"),
+        ("POST", r"/workspace", "set_workspace"),
+        ("POST", r"/engagements", "create"),
+        ("POST", r"/demo", "start_demo"),
+        ("GET", r"/jobs/(?P<job_id>[0-9a-f]+)", "job"),
+        ("GET", r"/folder", "folder"),
+        ("GET", r"/e/(?P<name>[^/]+)", "overview"),
+        ("GET", r"/e/(?P<name>[^/]+)/loads", "loads"),
+        ("POST", r"/e/(?P<name>[^/]+)/upload", "upload"),
+        ("POST", r"/e/(?P<name>[^/]+)/load-folder", "load_folder"),
+        ("GET", r"/e/(?P<name>[^/]+)/mapping", "mapping"),
+        ("POST", r"/e/(?P<name>[^/]+)/mapping", "save_mapping"),
+        ("GET", r"/e/(?P<name>[^/]+)/readiness", "readiness"),
+        ("GET", r"/e/(?P<name>[^/]+)/portfolio", "portfolio"),
+        ("GET", r"/e/(?P<name>[^/]+)/lan/(?P<lan>[^/]+)", "lan"),
+        ("GET", r"/e/(?P<name>[^/]+)/runs", "runs"),
+        ("POST", r"/e/(?P<name>[^/]+)/runs", "start_run"),
+        ("GET", r"/e/(?P<name>[^/]+)/runs/(?P<run_id>[^/]+)/checks", "checks"),
+        ("GET", r"/e/(?P<name>[^/]+)/runs/(?P<run_id>[^/]+)/exceptions", "exceptions"),
+        ("GET", r"/e/(?P<name>[^/]+)/runs/(?P<run_id>[^/]+)/closure", "closure"),
+        ("POST", r"/e/(?P<name>[^/]+)/dispositions", "dispose"),
+        ("GET", r"/e/(?P<name>[^/]+)/exports", "exports"),
+        ("POST", r"/e/(?P<name>[^/]+)/exports", "export"),
+        ("GET", r"/e/(?P<name>[^/]+)/exports/file", "export_file"),
+    ]
+]
+
+
+def make_handler(svc: Service, token: str, static_dir: Path | None, port: int):
+    hosts = {f"127.0.0.1:{port}", f"localhost:{port}"}
+
+    class Handler(BaseHTTPRequestHandler):
+        server_version = "lekha"
+
+        def log_message(self, fmt, *args):  # quiet; no client data in logs
+            pass
+
+        def _send(self, status: int, body: bytes, ctype: str, extra: dict | None = None):
+            self.send_response(status)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("X-Frame-Options", "DENY")
+            for k, v in (extra or {}).items():
+                self.send_header(k, v)
+            self.end_headers()
+            self.wfile.write(body)
+
+        def _json(self, status: int, obj: Any):
+            self._send(status, json.dumps(obj).encode("utf-8"), "application/json")
+
+        def do_GET(self):
+            self._handle("GET")
+
+        def do_POST(self):
+            self._handle("POST")
+
+        def _handle(self, method: str):
+            if self.headers.get("Host") not in hosts:
+                return self._json(403, {"error": "localhost only"})
+            url = urlparse(self.path)
+            if not url.path.startswith("/api/"):
+                return self._static(url.path) if method == "GET" else self._json(405, {})
+            if not secrets.compare_digest(self.headers.get("X-Lekha-Token", ""), token):
+                return self._json(403, {"error": "missing or wrong token"})
+            q = {k: v[-1] for k, v in parse_qs(url.query).items()}
+            for m, pat, fn in _ROUTES:
+                hit = pat.match(url.path)
+                if m == method and hit:
+                    try:
+                        return self._call(fn, hit.groupdict(), q)
+                    except ApiError as exc:
+                        return self._json(exc.status, {"error": exc.message, **exc.extra})
+                    except Exception as exc:  # noqa: BLE001 - reported to the screen
+                        return self._json(500, {"error": f"{type(exc).__name__}: {exc}"})
+            return self._json(404, {"error": "no such API call"})
+
+        def _body(self) -> bytes:
+            n = int(self.headers.get("Content-Length") or 0)
+            return self.rfile.read(n) if n else b""
+
+        def _call(self, fn: str, args: dict[str, str], q: dict[str, str]):
+            key = self.headers.get("X-Lekha-Key")
+            args = {k: unquote(v) for k, v in args.items()}
+            if fn == "upload":
+                out = svc.upload(args["name"], q.get("file", ""), self._body(), q, key)
+            elif fn == "export_file":
+                p = svc.export_file(args["name"], q.get("path", ""))
+                ctype = mimetypes.guess_type(p.name)[0] or "application/octet-stream"
+                disp = f'attachment; filename="{p.name}"'
+                return self._send(200, p.read_bytes(), ctype, {"Content-Disposition": disp})
+            elif fn in ("state",):
+                out = svc.state()
+            elif fn == "job":
+                out = svc.job(args["job_id"])
+            elif fn == "folder":
+                out = svc.folder(q.get("path", ""))
+            elif fn in ("exceptions",):
+                out = svc.exceptions(args["name"], args["run_id"], q)
+            elif fn == "overview":
+                out = svc.overview(args["name"], key)
+            elif self.command == "POST":
+                raw = self._body()
+                try:
+                    body = json.loads(raw or b"{}")
+                except ValueError as exc:
+                    raise ApiError(400, "body must be JSON") from exc
+                if not isinstance(body, dict):
+                    raise ApiError(400, "body must be a JSON object")
+                if fn == "set_workspace":
+                    out = svc.set_workspace(body.get("path", ""))
+                elif fn == "create":
+                    out = svc.create(body.get("name", ""))
+                elif fn == "start_demo":
+                    out = svc.start_demo(body)
+                elif fn in ("load_folder", "save_mapping"):
+                    out = getattr(svc, fn)(args["name"], body, key)
+                else:
+                    out = getattr(svc, fn)(args["name"], body)
+            else:
+                out = getattr(svc, fn)(**args)
+            return self._json(200, out)
+
+        def _static(self, path: str):
+            if static_dir is None or not (static_dir / "index.html").exists():
+                msg = (
+                    "<h1>Lekhāparīkṣā desktop</h1><p>The app is not built yet. Run "
+                    "<code>npm install</code> and <code>npm run build</code> in the "
+                    "<code>desktop</code> folder, then restart.</p>"
+                )
+                return self._send(200, msg.encode("utf-8"), "text/html; charset=utf-8")
+            root = static_dir.resolve()
+            p = (root / unquote(path).lstrip("/")).resolve()
+            if path in ("", "/") or root not in p.parents or not p.is_file():
+                p = root / "index.html"
+            body = p.read_bytes()
+            if p.name == "index.html":
+                html = body.decode("utf-8")
+                tag = f'<meta name="lekha-token" content="{token}">'
+                html = (
+                    html.replace(_TOKEN_META, tag)
+                    if _TOKEN_META in html
+                    else html.replace("<head>", "<head>" + tag, 1)
+                )
+                body = html.encode("utf-8")
+            ctype = mimetypes.guess_type(p.name)[0] or "application/octet-stream"
+            if ctype.startswith("text/") or p.suffix in (".js", ".css", ".svg"):
+                ctype += "; charset=utf-8" if "charset" not in ctype else ""
+            csp = (
+                "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline' "
+                "https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; "
+                "connect-src 'self'; frame-ancestors 'none'"
+            )
+            return self._send(200, body, ctype, {"Content-Security-Policy": csp})
+
+    return Handler
+
+
+def serve(
+    workspace: str | Path | None = None,
+    port: int = DEFAULT_PORT,
+    static_dir: Path | None = STATIC_DIR,
+    token: str | None = None,
+    ready=None,
+) -> None:
+    """Run the server until interrupted. ``ready(url)`` is called once it listens."""
+    svc = Service(workspace or workflow.default_workspace())
+    token = token or secrets.token_urlsafe(24)
+    httpd = ThreadingHTTPServer(("127.0.0.1", port), make_handler(svc, token, static_dir, port))
+    httpd.daemon_threads = True
+    url = f"http://127.0.0.1:{httpd.server_address[1]}/"
+    if ready:
+        ready(url)
+    try:
+        httpd.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        httpd.server_close()
+
+
+__all__ = ["DEFAULT_PORT", "ApiError", "Service", "jsonable", "make_handler", "serve"]

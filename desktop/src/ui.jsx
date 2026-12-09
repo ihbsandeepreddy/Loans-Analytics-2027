@@ -20,9 +20,17 @@ export const Ring = ({ pct }) => {
   return (
     <svg width="104" height="104" viewBox="0 0 104 104" role="img" aria-label={pct + " percent complete"}>
       <circle cx="52" cy="52" r="44" fill="none" stroke="#ffffff33" strokeWidth="10" />
-      <circle cx="52" cy="52" r="44" fill="none" stroke="#c6f24e" strokeWidth="10" strokeLinecap="round"
-        strokeDasharray={`${(c * pct) / 100} ${c}`} transform="rotate(-90 52 52)" />
+      {pct > 0 && <circle cx="52" cy="52" r="44" fill="none" stroke="#c6f24e" strokeWidth="10" strokeLinecap="round"
+        strokeDasharray={`${(c * pct) / 100} ${c}`} transform="rotate(-90 52 52)" />}
       <text x="52" y="59" textAnchor="middle" fontFamily="Sora, sans-serif" fontWeight="700" fontSize="22" fill="#fff">{pct}%</text>
     </svg>
   );
 };
+export const Msg = ({ tone = "info", children }) => children ? <div className={"msg " + tone} role={tone === "err" ? "alert" : "status"}>{children}</div> : null;
+export const NeedEngagement = ({ go }) => (
+  <Card><b>No engagement open.</b><span className="muted">Create or open one on Start first.</span><div><Btn onClick={() => go("start")}>Go to Start</Btn></div></Card>
+);
+export const NeedRun = ({ go }) => (
+  <Card><b>No check run yet.</b><span className="muted">Load data, then run the checks.</span><div><Btn onClick={() => go("run")}>Go to Run checks</Btn></div></Card>
+);
+export const plural = (n, one, many) => `${Number(n).toLocaleString("en-IN")} ${n === 1 ? one : many || one + "s"}`;

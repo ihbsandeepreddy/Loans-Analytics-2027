@@ -284,6 +284,33 @@ progress=fn)` calls `fn(done, total, ref)` before each check. Portfolio queries 
 `lekha.reporting.portfolio` and read Silver only, so PII stays tokenised. Charts
 (`lekha.ui.charts`) use one fixed product-to-colour map and each has a table view.
 
+## 5c. Desktop app (`python -m lekha desktop [--workspace <dir>] [--port 8502]`)
+
+React screens in `desktop/` (built to `desktop/dist` with npm) served by `lekha.api`, a
+standard-library HTTP server on `127.0.0.1` that also exposes a JSON API over the same
+functions the Streamlit pages call (`lekha.workflow`, `run_checks`, `lekha.review`,
+`lekha.reporting`). Both UIs share the engagement folders.
+
+* Security: localhost only; the `Host` header must be `127.0.0.1:<port>` or
+  `localhost:<port>`; every `/api/` call carries `X-Lekha-Token`, a random token per server
+  run written into the served `index.html`. The PII key travels in `X-Lekha-Key` on the
+  calls that load or rebuild data and is never stored (the engagement's check value is).
+* Calls (all JSON; `<e>` is the engagement folder name): `GET /api/state`,
+  `POST /api/workspace`, `POST /api/engagements`, `POST /api/demo` (job),
+  `GET /api/jobs/<id>`, `GET /api/folder?path=`, `GET /api/e/<e>` (overview and step status),
+  `GET /api/e/<e>/loads`, `POST /api/e/<e>/upload?file=&tape=&report=&sheet=&header_row=&force=`
+  (raw file body), `POST /api/e/<e>/load-folder`, `GET|POST /api/e/<e>/mapping`,
+  `GET /api/e/<e>/readiness`, `GET /api/e/<e>/portfolio`, `GET /api/e/<e>/lan/<lan>`,
+  `GET|POST /api/e/<e>/runs` (POST starts a job), `GET /api/e/<e>/runs/<id>/checks`,
+  `.../exceptions?check=&severity=&status=open|closed|<disposition>&q=&limit=`,
+  `.../closure`, `POST /api/e/<e>/dispositions`, `GET|POST /api/e/<e>/exports`,
+  `GET /api/e/<e>/exports/file?path=` (only files under `exports/`).
+* Money is sent as text (`Decimal`), dates as ISO text. Long tasks (demo, check runs) are
+  jobs with `done`, `total`, `current`; one task changes the workspace at a time (409 while
+  busy).
+* `lekha.workflow.list_engagements` lists folders with a `landing` folder only, so the
+  demo's `<name>-synthetic-book` folder is not offered as an engagement.
+
 ## 6. For the synthetic data generator
 
 - Render each report with headers drawn from `ColumnSpec.aliases` (or the standard name),

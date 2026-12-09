@@ -49,6 +49,15 @@ The app opens in your browser at http://localhost:8501. It runs only on your com
 These launchers use `python.exe` directly, so they work where Windows Smart App Control
 blocks the `lekha.exe` launcher. Every command below also runs as `python -m lekha ...`.
 
+### Desktop app (new design)
+
+The same workflow in the React desktop design: double-click `start-lekha-desktop.bat`
+(macOS / Linux: `./start-lekha-desktop.sh`), or run
+`.venv\Scripts\python.exe -m lekha desktop`. It opens http://127.0.0.1:8502. The first
+start builds the screens with Node.js (install the LTS from https://nodejs.org once); after
+that Node is not needed. Both apps read and write the same engagement folders, so you can
+switch between them. See `desktop/README.md` for the Electron window and development.
+
 ## Using the app
 
 Everything is done from the browser, in the order of the left menu:

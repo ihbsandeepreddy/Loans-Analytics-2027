@@ -14,6 +14,8 @@
     lekha demo <engagement> [--loans 1000] [--seed 2027]   (synthetic book, no client data)
     lekha summary <engagement> [--run-id ID] [--out <pdf>]   (needs: pip install -e ".[pdf]")
     lekha ui [<engagement>] [--workspace <dir>] [--port 8501]   (needs: pip install -e ".[ui]")
+    lekha desktop [--workspace <dir>] [--port 8502] [--no-browser]   (React desktop app;
+                  build it once with npm in desktop/, see desktop/README.md)
 
 Every command also runs as ``python -m lekha ...`` (where lekha.exe is blocked).
 The PII key for tokenisation is read from the ``LEKHA_PII_KEY`` environment variable.
@@ -208,6 +210,25 @@ def _cmd_ui(a: argparse.Namespace) -> int:
     return subprocess.call(cmd)
 
 
+def _cmd_desktop(a: argparse.Namespace) -> int:
+    import webbrowser
+
+    from lekha.api import serve
+
+    def ready(url: str) -> None:
+        # ASCII only: Windows consoles may not print the app's name.
+        print(f"Lekha desktop running at {url}  (Ctrl+C to stop)", flush=True)
+        if not a.no_browser:
+            webbrowser.open(url)
+
+    try:
+        serve(a.workspace, a.port, token=a.token, ready=ready)
+    except OSError as exc:
+        print(f"could not listen on 127.0.0.1:{a.port}: {exc}")
+        return 2
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="lekha", description="Lekhāparīkṣā loans analytics")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -284,6 +305,13 @@ def build_parser() -> argparse.ArgumentParser:
     u.add_argument("--workspace", help="folder of engagements (default: ~/Lekha/engagements)")
     u.add_argument("--port", type=int, default=8501)
     u.set_defaults(fn=_cmd_ui)
+
+    dk = sub.add_parser("desktop", help="open the React desktop app (local engine + browser)")
+    dk.add_argument("--workspace", help="folder of engagements (default: ~/Lekha/engagements)")
+    dk.add_argument("--port", type=int, default=8502, help="0 picks a free port")
+    dk.add_argument("--no-browser", action="store_true", help="do not open a browser window")
+    dk.add_argument("--token", help=argparse.SUPPRESS)  # fixed token for `npm run dev`
+    dk.set_defaults(fn=_cmd_desktop)
     return p
 
 
