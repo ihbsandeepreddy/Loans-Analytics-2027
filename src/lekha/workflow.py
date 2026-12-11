@@ -29,6 +29,9 @@ SUPPORTED_SUFFIXES = CSV_SUFFIXES | XLSX_SUFFIXES
 KEY_CHECK_FILE = "pii_key_check.txt"
 _KEY_CHECK_VALUE = "lekha-engagement-key-check"
 _NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 _.-]{0,79}$")
+_WINDOWS_RESERVED = {"CON", "PRN", "AUX", "NUL"} | {
+    f"{d}{i}" for d in ("COM", "LPT") for i in range(10)
+}
 
 
 def default_workspace() -> Path:
@@ -51,10 +54,12 @@ def list_engagements(workspace: str | Path) -> list[Path]:
 def create_engagement(workspace: str | Path, name: str) -> Engagement:
     """Create (or open) ``<workspace>/<name>``. Names: letters, digits, space, ``_ . -``."""
     name = name.strip()
-    if not _NAME.match(name):
+    # Windows maps "CON", "nul.txt", "a." etc. to devices or other names, not to a folder.
+    reserved = name.split(".")[0].strip().upper() in _WINDOWS_RESERVED or name.endswith(".")
+    if not _NAME.match(name) or reserved:
         raise ValueError(
             "use letters, digits, spaces, '_', '.' or '-' (up to 80), starting with a letter "
-            "or digit"
+            "or digit, not ending in '.' and not a Windows device name such as CON or NUL"
         )
     e = Engagement.create(Path(workspace).expanduser() / name)
     m = Manifest.read(e)

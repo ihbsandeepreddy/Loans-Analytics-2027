@@ -12,6 +12,7 @@ date-times as ``YYYY-MM-DD HH:MM:SS``.
 from __future__ import annotations
 
 import csv
+import zipfile
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 from datetime import date, datetime, time
@@ -20,10 +21,12 @@ from pathlib import Path
 
 import openpyxl
 import pyarrow as pa
+from openpyxl.utils.exceptions import InvalidFileException
 
 from lekha.dictionary.models import normalise_header
 
 HEADER_SCAN_ROWS = 30
+MAX_FIELD_CHARS = 32 * 1024 * 1024  # one cell; Python's csv default (128 KiB) is too small
 CSV_SUFFIXES = {".csv", ".txt", ".tsv", ".psv", ".dat"}
 XLSX_SUFFIXES = {".xlsx", ".xlsm"}
 
@@ -124,9 +127,19 @@ def _to_arrow(headers: list[str], body: list[list[str | None]], first_row_no: in
 def read_xlsx(
     path: Path, known: set[str], sheet: str | None = None, header_row: int | None = None
 ) -> RawTable:
-    wb = openpyxl.load_workbook(path, read_only=True, data_only=True)
+    try:
+        wb = openpyxl.load_workbook(path, read_only=True, data_only=True)
+    except (zipfile.BadZipFile, InvalidFileException, KeyError) as exc:
+        # Password-protected workbooks are not zip files, nor are .xls files renamed .xlsx.
+        raise UnsupportedFileError(
+            f"{path.name}: not a readable .xlsx file. It may be password-protected, damaged "
+            "or an older .xls file: open it in Excel, remove any password and save as .xlsx"
+        ) from exc
     try:
         if sheet is not None:
+            if sheet not in wb.sheetnames:
+                names = ", ".join(wb.sheetnames)
+                raise UnsupportedFileError(f"{path.name}: no sheet {sheet!r} (sheets: {names})")
             ws = wb[sheet]
         else:
             # The first sheet that has any data.
@@ -154,13 +167,21 @@ def read_xlsx(
 
 
 def _sniff(path: Path) -> tuple[str, str]:
-    raw = path.open("rb").read(65536)
-    try:
-        text = raw.decode("utf-8-sig")
-        encoding = "utf-8"
-    except UnicodeDecodeError:
-        text = raw.decode("latin-1")
-        encoding = "latin-1"
+    with path.open("rb") as f:
+        raw = f.read(65536)
+    if raw.startswith((b"\xff\xfe", b"\xfe\xff")):
+        # Excel's "Unicode Text" export: UTF-16 with a byte-order mark, tab-delimited.
+        text, encoding = raw[: len(raw) // 2 * 2].decode("utf-16", errors="ignore"), "utf-16"
+    else:
+        try:
+            text, encoding = _decode_head(raw, full=len(raw) < 65536), "utf-8"
+        except UnicodeDecodeError:
+            # Windows exports (Excel "CSV", most core-banking tools) are cp1252; latin-1
+            # takes any byte, for the few that cp1252 leaves undefined.
+            try:
+                text, encoding = raw.decode("cp1252"), "cp1252"
+            except UnicodeDecodeError:
+                text, encoding = raw.decode("latin-1"), "latin-1"
     if path.suffix.lower() == ".tsv":
         return "\t", encoding
     # The delimiter is the candidate that appears most often across the first lines.
@@ -168,6 +189,18 @@ def _sniff(path: Path) -> tuple[str, str]:
     counts = {d: sum(ln.count(d) for ln in lines) for d in (",", "|", "\t", ";")}
     delim = max(counts, key=lambda d: counts[d]) if any(counts.values()) else ","
     return delim, encoding
+
+
+def _decode_head(raw: bytes, full: bool) -> str:
+    """Decode a UTF-8 sample. A sample cut from a longer file may end inside a character,
+    so up to 3 trailing bytes may be dropped; anything else invalid raises."""
+    for cut in range(1 if full else 4):
+        try:
+            return raw[: len(raw) - cut].decode("utf-8-sig")
+        except UnicodeDecodeError:
+            if cut == (0 if full else 3):
+                raise
+    raise AssertionError("unreachable")
 
 
 def read_delimited(path: Path, known: set[str], header_row: int | None = None) -> RawTable:
@@ -178,6 +211,22 @@ def read_delimited(path: Path, known: set[str], header_row: int | None = None) -
     keep memory bounded on large files.
     """
     delim, encoding = _sniff(path)
+    csv.field_size_limit(max(csv.field_size_limit(), MAX_FIELD_CHARS))
+    try:
+        return _read_delimited(path, known, header_row, delim, encoding)
+    except UnicodeDecodeError:
+        if encoding != "utf-8":
+            raise
+        # UTF-8 at the start, other bytes further on: a Windows export after all.
+        try:
+            return _read_delimited(path, known, header_row, delim, "cp1252")
+        except UnicodeDecodeError:
+            return _read_delimited(path, known, header_row, delim, "latin-1")
+
+
+def _read_delimited(
+    path: Path, known: set[str], header_row: int | None, delim: str, encoding: str
+) -> RawTable:
     with path.open("r", encoding="utf-8-sig" if encoding == "utf-8" else encoding, newline="") as f:
         reader = csv.reader(f, delimiter=delim)
         head: list[tuple[int, list[str]]] = []

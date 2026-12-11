@@ -7,10 +7,13 @@ standard library (plus pandas, already needed by the portfolio queries).
 
 Security: the server binds to localhost only, rejects requests whose ``Host`` is not
 localhost (DNS rebinding), and every ``/api/`` call must carry the random token of this
-server run in ``X-Lekha-Token``. The token is written into the ``index.html`` it serves,
-which other web sites cannot read, and a custom header cannot be sent cross-origin
-without a CORS preflight, which this server never grants. The PII key travels in
-``X-Lekha-Key`` on the calls that load or rebuild data; it is never stored.
+server run in ``X-Lekha-Token``. The token is never served: the launcher opens the
+browser at ``/?t=<token>`` and the page keeps it in session storage, so another local user
+who can reach the port gets only the static files. A second launch by the same user reads
+the token from a file in that user's own app-data folder (:func:`token_file`). A custom
+header cannot be sent cross-origin without a CORS preflight, which this server never grants.
+The PII key travels in ``X-Lekha-Key`` on the calls that load or rebuild data; it is never
+stored.
 
 Long tasks (synthetic demo, check runs) run as jobs in a background thread; the screens
 poll ``GET /api/jobs/<id>`` for progress. One task changes an engagement at a time.
@@ -21,9 +24,13 @@ from __future__ import annotations
 import json
 import math
 import mimetypes
+import os
 import re
 import secrets
+import socket
+import sys
 import threading
+import urllib.request
 import uuid
 from contextlib import contextmanager
 from dataclasses import dataclass, field
@@ -42,8 +49,8 @@ from lekha.storage import Engagement, Manifest
 DEFAULT_PORT = 8502
 STATIC_DIR = Path(__file__).resolve().parents[2] / "desktop" / "dist"
 MAX_EXCEPTION_ROWS = 2000
+MAX_BODY_BYTES = 1024**3  # an upload is held in memory; bigger files load from a folder
 TO_REVIEW = ("fuzzy", "conflict", "unmapped")
-_TOKEN_META = '<meta name="lekha-token" content="">'
 
 
 class ApiError(Exception):
@@ -818,7 +825,11 @@ def make_handler(svc: Service, token: str, static_dir: Path | None, port: int):
             if not url.path.startswith("/api/"):
                 return self._static(url.path) if method == "GET" else self._json(405, {})
             if not secrets.compare_digest(self.headers.get("X-Lekha-Token", ""), token):
-                return self._json(403, {"error": "missing or wrong token"})
+                msg = (
+                    "This page is not connected to the running app (missing or old token). "
+                    "Open Lekha again from its desktop shortcut or Start Lekha.cmd."
+                )
+                return self._json(403, {"error": msg})
             q = {k: v[-1] for k, v in parse_qs(url.query).items()}
             for m, pat, fn in _ROUTES:
                 hit = pat.match(url.path)
@@ -832,7 +843,16 @@ def make_handler(svc: Service, token: str, static_dir: Path | None, port: int):
             return self._json(404, {"error": "no such API call"})
 
         def _body(self) -> bytes:
-            n = int(self.headers.get("Content-Length") or 0)
+            try:
+                n = int(self.headers.get("Content-Length") or 0)
+            except ValueError:
+                n = -1
+            if not 0 <= n <= MAX_BODY_BYTES:
+                # A negative length would make read() wait for the connection to close.
+                self.close_connection = True
+                raise ApiError(
+                    413, "File too large or request malformed. Load large files from a folder."
+                )
             return self.rfile.read(n) if n else b""
 
         def _call(self, fn: str, args: dict[str, str], q: dict[str, str]):
@@ -889,27 +909,72 @@ def make_handler(svc: Service, token: str, static_dir: Path | None, port: int):
             p = (root / unquote(path).lstrip("/")).resolve()
             if path in ("", "/") or root not in p.parents or not p.is_file():
                 p = root / "index.html"
-            body = p.read_bytes()
-            if p.name == "index.html":
-                html = body.decode("utf-8")
-                tag = f'<meta name="lekha-token" content="{token}">'
-                html = (
-                    html.replace(_TOKEN_META, tag)
-                    if _TOKEN_META in html
-                    else html.replace("<head>", "<head>" + tag, 1)
-                )
-                body = html.encode("utf-8")
+            body = p.read_bytes()  # never the token: any local user can fetch these files
             ctype = mimetypes.guess_type(p.name)[0] or "application/octet-stream"
             if ctype.startswith("text/") or p.suffix in (".js", ".css", ".svg"):
                 ctype += "; charset=utf-8" if "charset" not in ctype else ""
             csp = (
-                "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline' "
-                "https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; "
-                "connect-src 'self'; frame-ancestors 'none'"
+                "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; "
+                "font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'"
             )
             return self._send(200, body, ctype, {"Content-Security-Policy": csp})
 
     return Handler
+
+
+class LocalServer(ThreadingHTTPServer):
+    """The app's HTTP server. The port is held exclusively: on Windows, Python's default
+    ``SO_REUSEADDR`` lets a second process bind the same port, so a second launch (or another
+    local program) would start beside the running app instead of failing."""
+
+    daemon_threads = True
+    allow_reuse_address = sys.platform != "win32"
+
+    def server_bind(self) -> None:
+        if sys.platform == "win32":
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        super().server_bind()
+
+
+def token_file(port: int) -> Path:
+    """Where a running server keeps its token for a second launch by the same user: the
+    user's own local app-data folder, which other users of the computer cannot read."""
+    base = os.environ.get("LOCALAPPDATA")
+    root = Path(base) if base else Path.home() / ".local" / "state"
+    return root / "Lekha" / f"desktop-{port}.token"
+
+
+def _write_token(path: Path, token: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(f".{os.getpid()}.tmp")
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w", encoding="ascii") as f:
+        f.write(token)
+    os.replace(tmp, path)
+
+
+def app_url(port: int, token: str) -> str:
+    """The address that opens the app. The page takes the token from ``?t=`` and then
+    removes it from the address bar; the server never puts it in a page."""
+    return f"http://127.0.0.1:{port}/?t={token}"
+
+
+def running_app(port: int) -> tuple[str, str] | None:
+    """``(workspace, token)`` of a Lekha desktop server this user started on ``port``, else
+    None. Only the user who started it can read its token file."""
+    try:
+        token = token_file(port).read_text(encoding="ascii").strip()
+    except OSError:
+        return None
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))  # never via a proxy
+    req = urllib.request.Request(
+        f"http://127.0.0.1:{port}/api/state", headers={"X-Lekha-Token": token}
+    )
+    try:
+        with opener.open(req, timeout=10) as r:
+            return str(json.load(r)["workspace"]), token
+    except (OSError, ValueError, KeyError):
+        return None
 
 
 def serve(
@@ -919,20 +984,43 @@ def serve(
     token: str | None = None,
     ready=None,
 ) -> None:
-    """Run the server until interrupted. ``ready(url)`` is called once it listens."""
+    """Run the server until interrupted. ``ready(url)`` is called once it listens, with the
+    address that opens the app (token included)."""
     svc = Service(workspace or workflow.default_workspace())
     token = token or secrets.token_urlsafe(24)
-    httpd = ThreadingHTTPServer(("127.0.0.1", port), make_handler(svc, token, static_dir, port))
-    httpd.daemon_threads = True
-    url = f"http://127.0.0.1:{httpd.server_address[1]}/"
+    httpd = LocalServer(("127.0.0.1", port), None)
+    port = httpd.server_address[1]  # port 0 picks a free one; the Host check needs the real one
+    httpd.RequestHandlerClass = make_handler(svc, token, static_dir, port)
+    tfile = token_file(port)
+    try:
+        _write_token(tfile, token)
+    except OSError:
+        tfile = None  # a second launch then cannot find this one; the app itself still works
     if ready:
-        ready(url)
+        ready(app_url(port, token))
     try:
         httpd.serve_forever()
     except KeyboardInterrupt:
         pass
     finally:
         httpd.server_close()
+        if tfile is not None:
+            try:
+                if tfile.read_text(encoding="ascii").strip() == token:
+                    tfile.unlink()
+            except OSError:
+                pass
 
 
-__all__ = ["DEFAULT_PORT", "ApiError", "Service", "jsonable", "make_handler", "serve"]
+__all__ = [
+    "DEFAULT_PORT",
+    "ApiError",
+    "LocalServer",
+    "Service",
+    "jsonable",
+    "make_handler",
+    "app_url",
+    "running_app",
+    "token_file",
+    "serve",
+]

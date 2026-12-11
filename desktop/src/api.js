@@ -1,7 +1,21 @@
-// Client for the local Lekhāparīkṣā API (python -m lekha desktop). The server writes its
-// per-run token into index.html; in `npm run dev` it comes from VITE_LEKHA_TOKEN.
-const meta = document.querySelector('meta[name="lekha-token"]');
-const TOKEN = (meta && meta.content) || import.meta.env.VITE_LEKHA_TOKEN || "";
+// Client for the local Lekhāparīkṣā API (python -m lekha desktop). The launcher opens the
+// app at /?t=<per-run token>; the page keeps the token for this tab (so a reload works) and
+// takes it out of the address bar. The server never puts it in a page, because any local
+// user can fetch those. In `npm run dev` it comes from VITE_LEKHA_TOKEN.
+function readToken() {
+  const url = new URL(window.location.href);
+  const fromUrl = url.searchParams.get("t");
+  if (fromUrl) {
+    try { sessionStorage.setItem("lekha-token", fromUrl); } catch { /* storage off */ }
+    url.searchParams.delete("t");
+    window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+    return fromUrl;
+  }
+  let stored = null;
+  try { stored = sessionStorage.getItem("lekha-token"); } catch { /* storage off */ }
+  return stored || import.meta.env.VITE_LEKHA_TOKEN || "";
+}
+export const TOKEN = readToken();
 
 let piiKey = "";
 export const setPiiKey = (k) => { piiKey = k || ""; };

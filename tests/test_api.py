@@ -9,14 +9,13 @@ import urllib.error
 import urllib.request
 from datetime import date
 from decimal import Decimal
-from http.server import ThreadingHTTPServer
 
 import pytest
 
 pytest.importorskip("pandas")
 
 from lekha import workflow  # noqa: E402
-from lekha.api import ApiError, Service, jsonable, make_handler  # noqa: E402
+from lekha.api import ApiError, LocalServer, Service, jsonable, make_handler  # noqa: E402
 
 LOAN_BOOK = (
     "Loan Account No,Loan Amount,Disb Date,Product\nL1,100,01-07-2026,TW\nL2,250,02-07-2026,PL\n"
@@ -158,6 +157,17 @@ def test_one_task_at_a_time(tmp_path):
     svc.create("third")  # a failed task frees the lock too
 
 
+@pytest.mark.parametrize("name", ["CON", "nul", "Com1.q3", "lpt9", "q3.", "../x", ".hidden"])
+def test_engagement_names_that_are_not_folders(tmp_path, name):
+    with pytest.raises(ValueError):
+        workflow.create_engagement(tmp_path, name)
+
+
+def test_engagement_names_that_look_close_but_are_fine(tmp_path):
+    for name in ("Console Q3", "NUL-check", "com10", "ltf q3.fy27"):
+        assert workflow.create_engagement(tmp_path, name).root.name == name
+
+
 def test_synthetic_book_folder_is_not_an_engagement(tmp_path):
     workflow.create_engagement(tmp_path, "demo")
     book = tmp_path / "demo-synthetic-book"
@@ -166,17 +176,26 @@ def test_synthetic_book_folder_is_not_an_engagement(tmp_path):
     assert [p.name for p in workflow.list_engagements(tmp_path)] == ["demo"]
 
 
+@pytest.fixture(autouse=True)
+def _private_state_dir(tmp_path, monkeypatch):
+    """Token files go to a temporary folder, never the real app-data folder."""
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path / "appdata"))
+
+
 @pytest.fixture
 def server(tmp_path):
+    from lekha.api import _write_token, token_file
+
     static = tmp_path / "dist"
     static.mkdir()
     (static / "index.html").write_text(
-        '<html><head><meta name="lekha-token" content=""></head></html>', encoding="utf-8"
+        "<html><head><title>Lekha</title></head></html>", encoding="utf-8"
     )
     svc = Service(tmp_path / "ws")
-    httpd = ThreadingHTTPServer(("127.0.0.1", 0), None)
+    httpd = LocalServer(("127.0.0.1", 0), None)
     port = httpd.server_address[1]
     httpd.RequestHandlerClass = make_handler(svc, "tok", static, port)
+    _write_token(token_file(port), "tok")  # as serve() does
     t = threading.Thread(target=httpd.serve_forever, daemon=True)
     t.start()
     yield f"http://127.0.0.1:{port}"
@@ -195,7 +214,7 @@ def _req(url, method="GET", headers=None, body=None):
 
 def test_http_security_and_token(server):
     status, body = _req(server + "/")
-    assert status == 200 and b'content="tok"' in body
+    assert status == 200 and b"tok" not in body  # any local user can fetch the page
     assert _req(server + "/api/state")[0] == 403
     assert _req(server + "/api/state", headers={"X-Lekha-Token": "bad"})[0] == 403
     assert (
@@ -219,3 +238,128 @@ def test_http_security_and_token(server):
     assert status == 200 and json.loads(body)["status"] == "silver"
     assert _req(server + "/api/e/e1/exports/file?path=../manifest.json", headers=h)[0] == 404
     assert _req(server + "/api/nope", headers=h)[0] == 404
+
+
+def _raw(url: str, request: bytes) -> bytes:
+    """Send a hand-written HTTP request (urllib always sends a valid Content-Length)."""
+    import socket
+    from urllib.parse import urlparse
+
+    u = urlparse(url)
+    with socket.create_connection((u.hostname, u.port), timeout=10) as s:
+        s.sendall(request)
+        out = b""
+        while chunk := s.recv(65536):
+            out += chunk
+    return out
+
+
+def test_upload_size_limit(server, monkeypatch):
+    import lekha.api
+
+    monkeypatch.setattr(lekha.api, "MAX_BODY_BYTES", 1000)
+    h = {"X-Lekha-Token": "tok", "X-Lekha-Key": "k", "Content-Type": "application/json"}
+    _req(server + "/api/engagements", "POST", h, json.dumps({"name": "e1"}).encode())
+    url = server + "/api/e/e1/upload?file=big.csv&tape=2026-12-31"
+    status, body = _req(url, "POST", h, b"x" * 1001)
+    assert status == 413 and "too large" in json.loads(body)["error"]
+    status, _ = _req(url, "POST", h, LOAN_BOOK.encode()[:1000])
+    assert status != 413  # at the limit is allowed
+    port = server.rsplit(":", 1)[1]
+    for length in ("-5", "abc", str(10**12)):
+        # A bad length must be refused at once, not make the server wait for the body.
+        reply = _raw(
+            server,
+            f"POST /api/e/e1/upload?file=x.csv HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\n"
+            f"X-Lekha-Token: tok\r\nContent-Length: {length}\r\n\r\n".encode(),
+        )
+        assert reply.startswith(b"HTTP/1.0 413") or reply.startswith(b"HTTP/1.1 413"), reply[:80]
+    # JSON calls share the same limit
+    status, _ = _req(server + "/api/engagements", "POST", h, b'{"name": "' + b"a" * 2000 + b'"}')
+    assert status == 413
+
+
+def _start_serve(tmp_path, token: str) -> str:
+    from lekha.api import serve
+
+    urls: list[str] = []
+    t = threading.Thread(
+        target=serve,
+        kwargs={"workspace": tmp_path / "ws2", "port": 0, "static_dir": None, "token": token,
+                "ready": urls.append},
+        daemon=True,
+    )  # fmt: skip
+    t.start()
+    for _ in range(100):
+        if urls:
+            break
+        time.sleep(0.05)
+    assert urls
+    return urls[0]
+
+
+def test_serve_on_a_free_port(tmp_path):
+    """The Electron shell starts the engine with --port 0; the Host check must use the port
+    the system picked, not 0. The address handed to the browser carries the token."""
+    from lekha.api import running_app, token_file
+
+    url = _start_serve(tmp_path, "t0")
+    base, _, query = url.partition("?")
+    assert query == "t=t0" and not base.endswith(":0/")
+    status, body = _req(base + "api/state", headers={"X-Lekha-Token": "t0"})
+    assert status == 200 and json.loads(body)["engagements"] == []
+    port = int(base.rstrip("/").rsplit(":", 1)[1])
+    assert token_file(port).read_text() == "t0"
+    assert running_app(port) == (str(tmp_path / "ws2"), "t0")
+
+
+def test_running_app(server, tmp_path):
+    from lekha.api import running_app, token_file
+
+    port = int(server.rsplit(":", 1)[1])
+    assert running_app(port) == (str(tmp_path / "ws"), "tok")
+    token_file(port).write_text("stale")  # a token file left by an app that has stopped
+    assert running_app(port) is None
+
+
+def test_running_app_when_nothing_listens():
+    import socket
+
+    from lekha.api import _write_token, running_app, token_file
+
+    with socket.socket() as s:  # a port that was free a moment ago
+        s.bind(("127.0.0.1", 0))
+        port = s.getsockname()[1]
+    assert running_app(port) is None
+    _write_token(token_file(port), "old")
+    assert running_app(port) is None
+
+
+def test_second_launch_reopens_running_app(server, tmp_path, monkeypatch, capsys):
+    import webbrowser
+
+    from lekha.cli import main
+
+    opened: list[str] = []
+    monkeypatch.setattr(webbrowser, "open", opened.append)
+    port = server.rsplit(":", 1)[1]
+    # same workspace: no second server, the browser opens the running one with its token
+    assert main(["desktop", "--port", port, "--workspace", str(tmp_path / "ws")]) == 0
+    assert opened == [f"http://127.0.0.1:{port}/?t=tok"]
+    # another workspace on that port: refuse, and say which port to try
+    assert main(["desktop", "--port", port, "--workspace", str(tmp_path / "other")]) == 2
+    assert len(opened) == 1
+    assert f"--port {int(port) + 1}" in capsys.readouterr().out
+
+
+def test_second_launch_when_port_is_another_program(monkeypatch, capsys):
+    import socket
+
+    from lekha.cli import main
+
+    with socket.socket() as s:  # something that is not Lekha holds the port
+        s.bind(("127.0.0.1", 0))
+        s.listen()
+        port = s.getsockname()[1]
+        assert main(["desktop", "--no-browser", "--port", str(port)]) == 2
+    assert "Another program uses that port" in capsys.readouterr().out

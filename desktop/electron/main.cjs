@@ -23,7 +23,7 @@ function startEngine() {
     const timer = setTimeout(() => reject(new Error("The engine did not start within 60 seconds.\n" + out)), 60000);
     const onData = (buf) => {
       out += buf.toString();
-      const m = out.match(/http:\/\/127\.0\.0\.1:\d+\//);
+      const m = out.match(/http:\/\/127\.0\.0\.1:\d+\/\?t=[\w-]+/); // the address with its token
       if (m) { clearTimeout(timer); resolve(m[0]); }
     };
     engine.stdout.on("data", onData);
@@ -33,16 +33,49 @@ function startEngine() {
   });
 }
 
+// CI only (LEKHA_ELECTRON_SMOKE=1): once the page has loaded, check that it can call the
+// engine and logged no script errors, print the result and exit 0 or 1.
+function smokeTest(win) {
+  const errors = [];
+  win.webContents.on("console-message", (e, level, message) => {
+    const lv = e.level ?? level; // Electron 35+ passes the details on the event
+    if (lv === "error" || lv === 3) errors.push(e.message ?? message);
+  });
+  win.webContents.once("did-finish-load", () => setTimeout(async () => {
+    let status = "no answer";
+    try {
+      status = await win.webContents.executeJavaScript(`(async () => {
+        const t = sessionStorage.getItem("lekha-token");
+        const r = await fetch("/api/state", { headers: { "X-Lekha-Token": t } });
+        return r.status + " " + document.title;
+      })()`);
+    } catch (err) { status = String(err); }
+    const ok = String(status).startsWith("200 ") && errors.length === 0;
+    console.log(`electron smoke: ${ok ? "OK" : "FAILED"} (${status}; ${errors.length} script errors)`);
+    for (const m of errors) console.log("  " + m);
+    if (engine) engine.kill();
+    app.exit(ok ? 0 : 1);
+  }, 3000));
+}
+
 async function createWindow() {
   const win = new BrowserWindow({
     width: 1440, height: 920, minWidth: 1100, minHeight: 700, backgroundColor: "#eceaf4",
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true },
   });
   // Links that leave the app open in the default browser, never inside the app window.
-  win.webContents.setWindowOpenHandler(({ url }) => { shell.openExternal(url); return { action: "deny" }; });
-  win.webContents.on("will-navigate", (e, url) => { if (!url.startsWith("http://127.0.0.1:")) e.preventDefault(); });
+  // Only web links are handed on: never file: or other schemes that can start programs.
+  win.webContents.setWindowOpenHandler(({ url }) => {
+    if (/^https?:\/\//i.test(url)) shell.openExternal(url);
+    return { action: "deny" };
+  });
+  let origin = null; // the engine's own address: the window never navigates anywhere else
+  win.webContents.on("will-navigate", (e, url) => { if (!origin || !url.startsWith(origin)) e.preventDefault(); });
+  if (process.env.LEKHA_ELECTRON_SMOKE) smokeTest(win);
   try {
-    win.loadURL(await startEngine());
+    const url = await startEngine();
+    origin = new URL(url).origin + "/";
+    win.loadURL(url);
   } catch (err) {
     dialog.showErrorBox("Lekhāparīkṣā could not start", String(err.message || err) + "\n\nCheck that the Python package is installed: pip install -e \".[all]\"");
     app.quit();

@@ -213,7 +213,8 @@ def _cmd_ui(a: argparse.Namespace) -> int:
 def _cmd_desktop(a: argparse.Namespace) -> int:
     import webbrowser
 
-    from lekha.api import serve
+    from lekha.api import app_url, running_app, serve
+    from lekha.workflow import default_workspace
 
     def ready(url: str) -> None:
         # ASCII only: Windows consoles may not print the app's name.
@@ -224,7 +225,14 @@ def _cmd_desktop(a: argparse.Namespace) -> int:
     try:
         serve(a.workspace, a.port, token=a.token, ready=ready)
     except OSError as exc:
+        # Started twice (a second double-click): show the app that is already running.
+        wanted = Path(a.workspace or default_workspace()).expanduser().resolve()
+        running = running_app(a.port)
+        if running is not None and Path(running[0]).resolve() == wanted:
+            ready(app_url(a.port, running[1]))
+            return 0
         print(f"could not listen on 127.0.0.1:{a.port}: {exc}")
+        print(f"Another program uses that port. Try: --port {a.port + 1}")
         return 2
     return 0
 

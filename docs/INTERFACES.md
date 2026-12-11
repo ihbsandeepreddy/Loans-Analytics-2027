@@ -293,8 +293,17 @@ functions the Streamlit pages call (`lekha.workflow`, `run_checks`, `lekha.revie
 
 * Security: localhost only; the `Host` header must be `127.0.0.1:<port>` or
   `localhost:<port>`; every `/api/` call carries `X-Lekha-Token`, a random token per server
-  run written into the served `index.html`. The PII key travels in `X-Lekha-Key` on the
+  run. The token is never in a served file (any local user can fetch those): the launcher
+  opens `/?t=<token>` and the page keeps it in `sessionStorage` and removes it from the
+  address bar. The server also writes it to `%LOCALAPPDATA%\Lekha\desktop-<port>.token`
+  (elsewhere `~/.local/state/Lekha/`, mode 0600) and deletes it on exit, so a second launch
+  by the same user with the same workspace reopens the running app (`lekha.api.running_app`)
+  instead of failing. The port is bound exclusively (`SO_EXCLUSIVEADDRUSE` on Windows).
+  `--port 0` picks a free port. The PII key travels in `X-Lekha-Key` on the
   calls that load or rebuild data and is never stored (the engagement's check value is).
+* Request bodies (uploads and JSON) are limited to 1 GiB (`MAX_BODY_BYTES`); a larger,
+  negative or non-numeric `Content-Length` gets 413 and the connection is closed. Larger
+  files load from a folder (`load-folder`), which reads them from disk.
 * Calls (all JSON; `<e>` is the engagement folder name): `GET /api/state`,
   `POST /api/workspace`, `POST /api/engagements`, `POST /api/demo` (job),
   `GET /api/jobs/<id>`, `GET /api/folder?path=`, `GET /api/e/<e>` (overview and step status),

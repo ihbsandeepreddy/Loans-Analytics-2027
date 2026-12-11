@@ -29,6 +29,7 @@ from typing import Any
 
 from openpyxl import Workbook
 from openpyxl.cell import WriteOnlyCell
+from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE
 from openpyxl.styles import Alignment, Font, PatternFill
 
 from lekha.reporting.closure import COLUMNS as A27_COLUMNS
@@ -103,8 +104,15 @@ def _value(v: Any) -> Any:
     return v
 
 
-def _cell(ws, v, font=None, fill=None, fmt=None, align=None) -> WriteOnlyCell:
-    c = WriteOnlyCell(ws, value=_value(v))
+def _cell(ws, v, font=None, fill=None, fmt=None, align=None, formula=False) -> WriteOnlyCell:
+    """A cell holding ``v``. Text comes from client files and reviewers, so it is never
+    written as a formula (``formula=True`` is for this module's own formulas)."""
+    v = _value(v)
+    if isinstance(v, str):
+        v = ILLEGAL_CHARACTERS_RE.sub("", v)
+    c = WriteOnlyCell(ws, value=v)
+    if isinstance(v, str) and v.startswith("=") and not formula:
+        c.data_type = "s"
     if font:
         c.font = font
     if fill:
@@ -187,17 +195,8 @@ def _run_sheet(wb: Workbook, run: RunData, e: Engagement) -> None:
     head = ["Report", "Tape date", "Rows (Silver)", "Rows rejected", "File", "SHA-256", "Load ID"]
     ws.append([_cell(ws, h, _HEAD_FONT, _HEAD_FILL) for h in head])
     for ld in sorted(m.get("loads") or [], key=lambda x: (x["report"], x["as_on_date"])):
-        ws.append(
-            [
-                ld["report"],
-                ld["as_on_date"],
-                ld["rows_silver"],
-                ld["rows_rejected"],
-                ld["source_name"],
-                ld["sha256"],
-                ld["load_id"],
-            ]
-        )
+        keys = ("report", "as_on_date", "rows_silver", "rows_rejected", "source_name")
+        ws.append([_cell(ws, ld[k]) for k in (*keys, "sha256", "load_id")])
 
 
 _PO_FILL = {
@@ -235,7 +234,7 @@ def _closure_sheet(wb: Workbook, run: RunData) -> None:
         for _, k in A27_COLUMNS:
             if k == "status":
                 v = f'=IF(AND(C{x}="P",OR(E{x}="P",E{x}="N/A"),F{x}="P",G{x}="P",H{x}="P"),"P","O")'
-                cells.append(_cell(ws, v, _BOLD))
+                cells.append(_cell(ws, v, _BOLD, formula=True))
             else:
                 cells.append(_cell(ws, r[k], fill=_PO_FILL.get(r[k]), align=_TOP))
         cells.append(_cell(ws, r["basis"], align=_WRAP))
