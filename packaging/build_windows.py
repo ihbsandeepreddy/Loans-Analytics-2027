@@ -12,6 +12,7 @@ Needs on the build machine: Python with pip, a built desktop app (``npm run buil
 from __future__ import annotations
 
 import argparse
+import os
 import shutil
 import subprocess
 import sys
@@ -52,11 +53,19 @@ def check_signature(exe: Path) -> None:
         f"$s = Get-AuthenticodeSignature -LiteralPath '{exe}'; "
         '"$($s.Status)|$($s.SignerCertificate.Subject)"'
     )
-    out = subprocess.run(
-        ["powershell", "-NoProfile", "-Command", cmd], capture_output=True, text=True, check=True
-    ).stdout.strip()
+    # Run from PowerShell 7 (as on GitHub's Windows runners), Windows PowerShell inherits
+    # PSModulePath and then cannot load its own Microsoft.PowerShell.Security module, so
+    # Get-AuthenticodeSignature returns nothing. Give it a clean module path.
+    env = {k: v for k, v in os.environ.items() if k.upper() != "PSMODULEPATH"}
+    res = subprocess.run(
+        ["powershell", "-NoProfile", "-Command", cmd], capture_output=True, text=True, env=env
+    )
+    out = res.stdout.strip()
     if not out.startswith("Valid|") or "Python Software Foundation" not in out:
-        raise SystemExit(f"{exe.name} is not signed by the Python Software Foundation: {out}")
+        raise SystemExit(
+            f"{exe.name} is not signed by the Python Software Foundation: {out}\n"
+            f"{res.stderr.strip()}"
+        )
 
 
 def build(out_dir: Path) -> Path:
