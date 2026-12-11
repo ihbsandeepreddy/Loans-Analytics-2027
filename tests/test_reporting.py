@@ -158,3 +158,29 @@ def test_summary_pdf(ran, monkeypatch, capsys):
         write_summary_pdf(e, out=out)
     assert main(["summary", str(e.root)]) == 0
     assert "summary_" in capsys.readouterr().out
+
+
+def test_client_text_is_never_a_formula_in_the_working_papers(ran, tmp_path, monkeypatch):
+    e, _, root = ran
+    monkeypatch.setenv("LEKHA_CHECKS_DIR", str(root))
+    run = load_run(e)
+    first, second = run.exceptions.to_pylist()[:2]
+    for row, comment in ((first, "=HYPERLINK(1)"), (second, "bell" + chr(7) + "here")):
+        item = (row["check_ref"], row["entity_id"])
+        review.record(e, [item], Disposition.FOLLOW_UP, "SR", comment, None)
+    wb = openpyxl.load_workbook(write_working_papers(e, out=tmp_path / "wp.xlsx"))
+    cells = [c for ws in wb for row in ws.iter_rows() for c in row]
+    hostile = [c for c in cells if c.value == "=HYPERLINK(1)"]
+    assert hostile and all(c.data_type == "s" for c in hostile)
+    assert any(c.value == "bellhere" for c in cells)
+    # The only formulas left are the A27 status column's own.
+    assert all(str(c.value).startswith("=IF(AND(") for c in cells if c.data_type == "f")
+
+
+def test_summary_pdf_treats_markup_in_messages_as_text(ran, monkeypatch):
+    pytest.importorskip("reportlab")
+    e, _, root = ran
+    _spec(root, "T-03").write_text("SELECT lan AS entity_id FROM '<b> & <unclosed'")
+    run_checks(e, sheets=("a20",), catalog_root=root)
+    monkeypatch.setenv("LEKHA_CHECKS_DIR", str(root))
+    assert write_summary_pdf(e).read_bytes()[:5] == b"%PDF-"

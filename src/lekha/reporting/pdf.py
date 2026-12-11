@@ -23,6 +23,7 @@ from datetime import UTC, datetime
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
+from xml.sax.saxutils import escape
 
 from lekha.reporting.closure import closure_checklist, has_working_papers
 from lekha.reporting.results import RunData, _eng, check_table, load_run
@@ -171,7 +172,8 @@ def write_summary_pdf(
         return t
 
     def P(text, style=small):
-        return Paragraph(str(text) if text is not None else "", style)
+        # Paragraph reads markup; file names and error messages are plain text.
+        return Paragraph(escape(str(text)) if text is not None else "", style)
 
     story: list = []
     story.append(P("Limited review analytics: run summary", h1))
@@ -294,7 +296,7 @@ def write_summary_pdf(
                 P("Closure deliverables checklist (A27)", h2),
                 P(
                     "P = done, O = open. Working Paper, Data Status and Analytics come from this "
-                    "run; Ind AS, TOC &amp; TOD and Sample Docs are signed off by the auditor.",
+                    "run; Ind AS, TOC & TOD and Sample Docs are signed off by the auditor.",
                     muted,
                 ),
                 Spacer(1, 2 * mm),

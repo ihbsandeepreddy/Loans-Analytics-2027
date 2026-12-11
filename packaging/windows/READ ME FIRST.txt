@@ -1,0 +1,46 @@
+LEKHAPARIKSHA - loan-book review analytics
+==========================================
+
+Everything runs on this computer. No client data leaves it.
+
+INSTALL
+1. Before extracting a downloaded zip: right-click it, choose Properties, tick
+   "Unblock" and press OK. Without this, Windows may refuse to run the files.
+2. Extract the whole zip (right-click, Extract All).
+3. Double-click "Install Lekha.cmd".
+4. Start the app with the "Lekha" shortcut on your desktop.
+
+Or, without installing, double-click "Start Lekha.cmd" in the extracted folder.
+
+You do not need Python, Git or Node.js.
+
+USE
+Follow the steps in the left menu. To try it without client data, open Start and
+press "Create demo engagement".
+
+Your engagements are in  C:\Users\<you>\Lekha\engagements
+They stay there when you update or remove the app. Do not put that folder in a
+shared or synced location you do not control: it holds the client files.
+
+The PII key you type replaces PAN, names, phones and account numbers with tokens.
+It is never saved. Keep it somewhere safe and use the same key for every load of
+an engagement.
+
+UPDATE
+Close the app, extract the new zip and run "Install Lekha.cmd" again.
+
+REMOVE
+Delete the folder %LOCALAPPDATA%\Programs\Lekha and the desktop shortcut.
+
+IF SOMETHING GOES WRONG
+"Windows is blocking part of the app"  Wait a few minutes and run the install again.
+"Another program uses that port"       Close the other program, or run:
+                                       "Start Lekha.cmd" --port 8503
+"Not connected to the running app"     Close the tab and start the app again from
+                                       the shortcut. A bookmark does not work: the
+                                       address carries a key for each run.
+The app page does not open             Copy the full address (with ?t=...) from the
+                                       app's window into your browser.
+"File too large"                       Files over 1 GB: Load data, Files in a folder.
+
+More help: "USER GUIDE.txt" in this folder.

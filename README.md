@@ -4,11 +4,34 @@ A local-first analytics app for NBFC loan-book reviews (SRE 2410 limited reviews
 client loan reports as Parquet, standardises them to the A25 column dictionary of the
 audit-program workbook, runs the A20 procedures as a catalog of checks on DuckDB, and gives
 the auditor dashboards, Excel working papers and a PDF summary with the A27 closure
-checklist. The A21 advanced checks come next.
+checklist. The 66 A21 advanced checks are specified but not built yet.
 
 See [docs/INTERFACES.md](docs/INTERFACES.md) for the contracts between modules.
 
-## Install on your computer
+## Install on Windows (no Python, Git or Node.js needed)
+
+1. Right-click `Lekha-1.0.0-windows-x64.zip`, choose **Properties**, tick **Unblock**, then
+   extract the whole zip.
+2. Double-click **Install Lekha.cmd**, then start the app with the **Lekha** desktop shortcut.
+
+`READ ME FIRST.txt` in the zip covers updating, removing and problems. The package holds the
+official signed Python and no custom `.exe`, which Windows Smart App Control would block.
+
+**Building the package** (needs Python, Node.js and internet access):
+
+```powershell
+cd desktop
+npm ci
+npm run build
+cd ..
+python packaging/build_windows.py      # writes build\windows\Lekha-<version>-windows-x64.zip
+python packaging/smoke_package.py build\windows\Lekha-1.0.0-windows-x64   # end-to-end check
+```
+
+CI builds and checks the same package on every pull request (`.github/workflows/desktop.yml`).
+See `docs/USER_GUIDE.md` for auditors and `docs/SECURITY.md` for the security review.
+
+## Install from source
 
 You need **Python 3.11, 3.12 or 3.13** and **Git** (or download the ZIP from GitHub). Everything
 runs locally: no client data leaves your machine.
@@ -48,6 +71,17 @@ The app opens in your browser at http://localhost:8501. It runs only on your com
 
 These launchers use `python.exe` directly, so they work where Windows Smart App Control
 blocks the `lekha.exe` launcher. Every command below also runs as `python -m lekha ...`.
+
+### Desktop app (new design)
+
+The same workflow in the React desktop design: double-click `start-lekha-desktop.bat`
+(macOS / Linux: `./start-lekha-desktop.sh`), or run
+`.venv\Scripts\python.exe -m lekha desktop`. It opens the app in your browser on
+http://127.0.0.1:8502; always start it from the launcher, because the address it opens
+carries a key for that run (a bookmark of the bare address shows "not connected"). Starting
+it again while it runs reopens the running app. The first start builds the screens with
+Node.js (install the LTS from https://nodejs.org once); after that Node is not needed. Both apps read and write the same engagement folders, so you can
+switch between them. See `desktop/README.md` for the Electron window and development.
 
 ## Using the app
 
@@ -115,6 +149,8 @@ git pull
 | `cannot tell which report ... is` | Pick the report on **Load data** (or `--report` on the command line) |
 | `.xls is not supported` | Open in Excel and save as `.xlsx` |
 | Port 8501 busy | `python -m lekha ui --port 8502` |
+| Desktop app says "not connected to the running app" | Close the tab and start the app again from its shortcut or launcher |
+| `could not listen on 127.0.0.1:8502` | Another program uses the port: `python -m lekha desktop --port 8503` |
 | `the PDF summary needs ReportLab` | `pip install -e ".[pdf]"` |
 
 ## For developers
