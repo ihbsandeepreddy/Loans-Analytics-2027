@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Header, Card, Btn, Field, Badge, Msg } from "../ui.jsx";
 import { api, waitJob } from "../api.js";
 
@@ -10,6 +10,8 @@ export default function Start({ go, state, refreshState, engagement, setEngageme
   const [loans, setLoans] = useState(1000);
   const [demo, setDemo] = useState(null);
   const [demoErr, setDemoErr] = useState("");
+  const [started, setStarted] = useState(null);
+  const [now, setNow] = useState(Date.now());
   const valid = /^[A-Za-z0-9][A-Za-z0-9 _.-]{0,79}$/;
 
   const create = async () => {
@@ -23,7 +25,7 @@ export default function Start({ go, state, refreshState, engagement, setEngageme
   };
   const runDemo = async () => {
     if (!valid.test(demoName.trim())) return setDemoErr("Use letters, digits, spaces, '_', '.' or '-'.");
-    setDemoErr("");
+    setDemoErr(""); setStarted(Date.now());
     try {
       const job = await api.demo(demoName.trim(), Number(loans) || 1000);
       const j = await waitJob(job, setDemo);
@@ -35,6 +37,17 @@ export default function Start({ go, state, refreshState, engagement, setEngageme
     try { await api.setWorkspace(ws); setWs(""); await refreshState(); setEngagement(null); } catch (e) { setErr(e.message); }
   };
   const running = demo && demo.state === "running";
+  useEffect(() => { if (!running) return; const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, [running]);
+  const secs = started ? Math.max(0, Math.round((now - started) / 1000)) : 0;
+  const elapsed = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}`;
+  const taken = (state?.engagements || []).includes(demoName.trim());
+  // Suggest a free name for the demo rather than one that is taken.
+  useEffect(() => {
+    const names = state?.engagements || [];
+    if (demoName !== "demo" || !names.includes("demo")) return;
+    let i = 2; while (names.includes(`demo-${i}`)) i += 1;
+    setDemoName(`demo-${i}`);
+  }, [state]);
   return (
     <>
       <Header eyebrow="Step 1" title="Start an engagement" />
@@ -72,13 +85,17 @@ export default function Start({ go, state, refreshState, engagement, setEngageme
       <div className="split">
         <Card className="grow1">
           <h2>Try with a synthetic book</h2>
-          <p className="muted">Generates made-up loans with planted exceptions (no client data), loads them, runs the A20 checks and writes the Excel and PDF. Takes about a minute.</p>
+          <p className="muted">Generates made-up loans with planted exceptions (no client data), loads them, runs the A20 checks and writes the Excel and PDF. It takes several minutes on a typical laptop (about 5 for 1,000 loans) and longer for bigger books. You can keep using other steps meanwhile.</p>
           <div className="split">
             <Field id="dn" label="Engagement name"><input id="dn" value={demoName} onChange={(e) => setDemoName(e.target.value)} /></Field>
             <Field id="dl" label="Loans (1,000 to 20,000)"><input id="dl" type="number" min="1000" max="20000" step="500" value={loans} onChange={(e) => setLoans(e.target.value)} /></Field>
           </div>
-          <Btn kind="ghost" disabled={running} onClick={runDemo}>{running ? "Building the demo…" : "Create demo engagement"}</Btn>
-          {demo && <div className="stack small">{demo.messages.map((m, i) => <span key={i} className="muted">{m}</span>)}{demo.state === "done" && <b>Demo ready.</b>}</div>}
+          {taken && !running && <p className="muted small">An engagement called {demoName.trim()} exists already. Pick another name for a fresh demo.</p>}
+          <Btn kind="ghost" disabled={running || taken} onClick={runDemo}>{running ? `Building the demo… ${elapsed}` : "Create demo engagement"}</Btn>
+          {demo && <ol className="steps small">{demo.messages.map((m, i) => (
+            <li key={i} className={i === demo.messages.length - 1 && running ? "cur" : "done"}>{m}</li>
+          ))}</ol>}
+          {demo && demo.state === "done" && <Msg tone="ok">Demo ready in {elapsed}. It is open now: see the Pipeline for the results.</Msg>}
           <Msg tone="err">{demoErr}</Msg>
         </Card>
         {overview && (

@@ -96,3 +96,19 @@ td{padding:8px 10px;border-bottom:1px solid #ecebf3;vertical-align:top}
 code{font-family:ui-monospace,Consolas,monospace;font-size:12px;word-break:break-all}
 .foot{display:flex;justify-content:flex-end}
 summary{cursor:pointer}
+/* Review pass, 2026-12 */
+.stat.orange{background:#ffe0cc;color:#5c2408}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}tr.click.on td{background:#efeaff}
+tr.click:focus-visible{outline:2px solid var(--vio);outline-offset:-2px}
+tr.detail td{background:#f7f5ff;border-bottom:2px solid #e4deff}
+tr.detail pre{white-space:pre-wrap;margin:0}
+.steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.steps li.done{color:var(--mut)}.steps li.cur{color:var(--ink);font-weight:600}
+.steps li.cur::after{content:" …"}
+.reason{background:#2c3142;border-radius:12px;padding:10px 12px;color:#fff;font-weight:600}
+.card.dark details{display:flex;flex-direction:column;gap:8px}
+.card.dark .facts.small{margin-top:8px}
+table.mini{margin-top:10px;font-size:12px}
+.card.dark table.mini th{background:var(--ink);color:#c9ccd6;border-color:#2c3142}
+.card.dark table.mini td{border-color:#2c3142}
+.stack.scroll{max-height:300px;overflow:auto;padding-right:4px}

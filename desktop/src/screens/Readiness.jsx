@@ -21,7 +21,7 @@ export default function Readiness({ go, engagement, overview }) {
         <Stat tone="violet" label="Reports received" value={`${received.length} of ${rows.length}`} />
         <Stat label="Rows loaded" value={count(rows.reduce((s, r) => s + r.rows, 0))} />
         <Stat label="Rows rejected" value={count(rows.reduce((s, r) => s + r.rejected, 0))} />
-        <Stat tone={issues.length ? "lime" : "white"} label="Reports with issues" value={issues.length} />
+        <Stat tone={issues.length ? "orange" : "white"} label="Reports with issues" value={issues.length} />
       </div>
       <div className="chips" role="group" aria-label="Show">
         {["Received", "Issues", "Not received", "All"].map((f) => <button key={f} className={"chip" + (show === f ? " dark" : "")} aria-pressed={show === f} onClick={() => setShow(f)}>{f}</button>)}

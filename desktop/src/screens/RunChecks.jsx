@@ -1,10 +1,10 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Header, Card, Btn, Badge, Field, Msg, NeedEngagement } from "../ui.jsx";
+import { Header, Card, Btn, Badge, Field, Msg, NeedEngagement, Stat } from "../ui.jsx";
 import { api, waitJob, money, count } from "../api.js";
 
 const TONE = { "Run, no exceptions": "lime", Reviewed: "lime", "Run, exceptions to review": "orange", "Run failed": "orange", "Not run, data not received": "gray", "Not started": "gray" };
 
-export default function RunChecks({ go, engagement, overview, refresh, runId, setRunId, state }) {
+export default function RunChecks({ go, engagement, overview, refresh, runId, setRunId, state, openExceptions }) {
   const [sheets, setSheets] = useState(["a20"]);
   const [ps, setPs] = useState("");
   const [pe, setPe] = useState("");
@@ -14,6 +14,7 @@ export default function RunChecks({ go, engagement, overview, refresh, runId, se
   const [group, setGroup] = useState("");
   const [status, setStatus] = useState("");
   const [text, setText] = useState("");
+  const [open, setOpen] = useState(null); // the check whose procedure is shown
   useEffect(() => { setData(null); if (engagement && runId) api.checks(engagement, runId).then(setData).catch((e) => setErr(e.message)); }, [engagement, runId, overview]);
   const groups = useMemo(() => [...new Set((data?.checks || []).map((c) => c.group))], [data]);
   const statuses = useMemo(() => [...new Set((data?.checks || []).map((c) => c.status))], [data]);
@@ -30,6 +31,16 @@ export default function RunChecks({ go, engagement, overview, refresh, runId, se
   };
   const pct = job && job.total ? Math.round((job.done / job.total) * 100) : 0;
   const t = text.toLowerCase();
+  const all = data?.checks || [];
+  const withEx = all.filter((c) => c.exceptions > 0);
+  const kpi = {
+    ran: all.filter((c) => c.status.startsWith("Run") || c.status === "Reviewed").length,
+    withEx: withEx.length,
+    open: all.reduce((s, c) => s + (Number(c.open) || 0), 0),
+    high: all.reduce((s, c) => s + (Number(c.high) || 0), 0),
+    total: all.reduce((s, c) => s + (Number(c.exceptions) || 0), 0),
+    notRun: all.filter((c) => c.status.startsWith("Not run")).length,
+  };
   const rows = (data?.checks || []).filter((c) => (!group || c.group === group) && (!status || c.status === status) && (!t || c.ref.toLowerCase().includes(t) || c.title.toLowerCase().includes(t)));
   return (
     <>
@@ -62,10 +73,19 @@ export default function RunChecks({ go, engagement, overview, refresh, runId, se
         )}
         <Msg tone="err">{err}</Msg>
       </Card>
+      {!data && runId && !err && <Msg>Loading the results of this run…</Msg>}
+      {data && (
+        <div className="grid4">
+          <Stat tone="violet" label="Checks run" value={count(kpi.ran)} sub={kpi.notRun ? `${count(kpi.notRun)} not run: data not received` : `of ${count(all.length)} in this run`} />
+          <Stat tone={kpi.withEx ? "orange" : "lime"} label="Checks with exceptions" value={count(kpi.withEx)} sub={`${count(kpi.ran - kpi.withEx)} clean`} />
+          <Stat label="Open exceptions" value={count(kpi.open)} sub={`of ${count(kpi.total)} raised in this run`} />
+          <Stat tone={kpi.high ? "orange" : "white"} label="High severity" value={count(kpi.high)} sub="Exceptions to look at first" />
+        </div>
+      )}
       {data && (
         <Card>
           <div className="between"><h2>Results by check</h2><span className="muted">{rows.length} of {data.checks.length}</span></div>
-          <p className="muted small">Period {data.manifest.period_start} to {data.manifest.period_end} · latest tape {data.manifest.as_on_date} · code {data.manifest.code_version}</p>
+          <p className="muted small">Period {data.manifest.period_start} to {data.manifest.period_end} · latest tape {data.manifest.as_on_date} · code {data.manifest.code_version}. Click a check to see what it tests and open its exceptions.</p>
           <div className="grid4">
             <select aria-label="Group" value={group} onChange={(e) => setGroup(e.target.value)}><option value="">All groups</option>{groups.map((g) => <option key={g}>{g}</option>)}</select>
             <select aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value)}><option value="">All statuses</option>{statuses.map((g) => <option key={g}>{g}</option>)}</select>
@@ -74,8 +94,21 @@ export default function RunChecks({ go, engagement, overview, refresh, runId, se
           <div className="table-wrap"><table>
             <thead><tr><th>Ref</th><th>Check</th><th>Status</th><th className="r">Population</th><th className="r">Exceptions</th><th className="r">High</th><th className="r">Open</th><th className="r">Amount at risk</th><th>Message</th></tr></thead>
             <tbody>{rows.map((c) => (
-              <tr key={c.ref}><td><b>{c.ref}</b></td><td>{c.title}<br /><span className="muted small">{c.group}</span></td><td><Badge tone={TONE[c.status] || "gray"}>{c.status}</Badge></td>
-                <td className="r">{count(c.population)}</td><td className="r">{count(c.exceptions)}</td><td className="r">{count(c.high)}</td><td className="r">{count(c.open)}</td><td className="r">{money(c.amount_at_risk)}</td><td className="small muted">{(c.message || "").split("\n")[0].slice(0, 140)}</td></tr>
+              <React.Fragment key={c.ref}>
+                <tr className={"click" + (open === c.ref ? " on" : "")} tabIndex={0} aria-expanded={open === c.ref}
+                  onClick={() => setOpen(open === c.ref ? null : c.ref)} onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), setOpen(open === c.ref ? null : c.ref))}>
+                  <td><b>{c.ref}</b></td><td>{c.title}<br /><span className="muted small">{c.group}</span></td><td><Badge tone={TONE[c.status] || "gray"}>{c.status}</Badge></td>
+                  <td className="r">{count(c.population)}</td><td className="r">{count(c.exceptions)}</td><td className="r">{count(c.high)}</td><td className="r">{count(c.open)}</td><td className="r">{money(c.amount_at_risk)}</td><td className="small muted">{(c.message || "").split("\n")[0].slice(0, 140)}</td></tr>
+                {open === c.ref && (
+                  <tr className="detail"><td colSpan={9}>
+                    <div className="stack">
+                      {c.procedure && <div><span className="label">What this check tests</span><p className="small" style={{ margin: "4px 0 0" }}>{c.procedure}</p></div>}
+                      {c.message && c.message.includes("\n") && <pre className="small muted">{c.message}</pre>}
+                      {c.exceptions > 0 && <div><Btn kind="ghost" onClick={() => openExceptions(c.ref)}>Review {count(c.exceptions)} exception{c.exceptions === 1 ? "" : "s"} of {c.ref}</Btn></div>}
+                    </div>
+                  </td></tr>
+                )}
+              </React.Fragment>
             ))}</tbody>
           </table></div>
         </Card>

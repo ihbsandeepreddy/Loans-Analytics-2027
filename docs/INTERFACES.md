@@ -313,7 +313,13 @@ functions the Streamlit pages call (`lekha.workflow`, `run_checks`, `lekha.revie
   `GET|POST /api/e/<e>/runs` (POST starts a job), `GET /api/e/<e>/runs/<id>/checks`,
   `.../exceptions?check=&severity=&status=open|closed|<disposition>&q=&limit=`,
   `.../closure`, `POST /api/e/<e>/dispositions`, `GET|POST /api/e/<e>/exports`,
-  `GET /api/e/<e>/exports/file?path=` (only files under `exports/`).
+  `GET /api/e/<e>/exports/file?path=` (only files under `exports/`),
+  `POST /api/e/<e>/exports/open` (`{path, reveal}`: opens that export, or shows it in its
+  folder, on the computer the engine runs on; same path rule).
+* `GET /api/state` names `recent`, the engagement changed last, which the page reopens when
+  it has none open (the desktop window gets a new port, so new storage, at every start).
+  `GET /api/folder` answers `{files, exists}`. A load outcome has `needs_key` when the file
+  holds PII columns and no PII key was given; its `error` then says what to do in the UI.
 * Money is sent as text (`Decimal`), dates as ISO text. Long tasks (demo, check runs) are
   jobs with `done`, `total`, `current`; one task changes the workspace at a time (409 while
   busy).

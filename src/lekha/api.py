@@ -220,9 +220,19 @@ class Service:
             }
             for sheet in ("a20", "a21")
         }
+        engs = workflow.list_engagements(self.workspace)
+
+        def touched(p: Path) -> float:
+            m = p / "manifest.json"
+            return (m if m.exists() else p).stat().st_mtime
+
+        recent = max(engs, key=touched).name if engs else None
         return {
             "workspace": str(self.workspace),
-            "engagements": [p.name for p in workflow.list_engagements(self.workspace)],
+            "engagements": [p.name for p in engs],
+            # The engagement worked on last, to reopen it: the desktop window gets a new
+            # address (port) at every start, so the page's own memory of it is lost.
+            "recent": recent,
             "catalog": counts,
             "reports": [{"slug": r.slug, "name": r.name} for r in load_dictionary().reports],
             "dispositions": [d.value for d in Disposition],
@@ -317,11 +327,20 @@ class Service:
     @staticmethod
     def _outcome(o: workflow.LoadOutcome) -> dict[str, Any]:
         r = o.record
+        error, needs_key = o.error, False
+        m = re.match(r"PiiKeyMissing: (.+?) has PII columns", error or "")
+        if m:  # the engine's wording names an environment variable; say what to do here
+            needs_key = True
+            error = (
+                f"{m.group(1)} holds personal data (PAN, names, phone or account numbers). "
+                "Enter the engagement's PII key at the top of this page, then load this file again."
+            )
         return jsonable(
             {
                 "file": o.file,
                 "ok": o.ok,
-                "error": o.error,
+                "error": error,
+                "needs_key": needs_key,
                 "candidates": o.candidates,
                 "load_id": r.load_id if r else None,
                 "report": r.report if r else None,
@@ -349,7 +368,8 @@ class Service:
 
     def folder(self, path: str) -> dict[str, Any]:
         files = workflow.folder_files(path) if path else []
-        return {"files": [p.name for p in files]}
+        exists = bool(path) and Path(path).expanduser().is_dir()
+        return {"files": [p.name for p in files], "exists": exists}
 
     def load_folder(self, name: str, body: dict, key: str | None) -> list[dict[str, Any]]:
         e = self.eng(name)
@@ -745,6 +765,32 @@ class Service:
                 raise ApiError(400, str(exc)) from exc
         return {"file": out.name, "folder": str(out.parent)}
 
+    def open_export(self, name: str, body: dict) -> dict[str, Any]:
+        """Open an export with its default program, or show it in its folder (reveal).
+        The engine runs on the reviewer's own computer, so this opens it there."""
+        p = self.export_file(name, body.get("path") or "")
+        reveal = bool(body.get("reveal"))
+        try:
+            if sys.platform == "win32":
+                if reveal:
+                    import subprocess
+
+                    subprocess.Popen(["explorer", "/select,", str(p)])  # noqa: S603,S607
+                else:
+                    os.startfile(str(p))  # type: ignore[attr-defined]  # noqa: S606
+            else:
+                import subprocess
+
+                opener = "open" if sys.platform == "darwin" else "xdg-open"
+                target = p.parent if reveal and opener == "xdg-open" else p
+                args = (
+                    [opener, "-R", str(p)] if reveal and opener == "open" else [opener, str(target)]
+                )
+                subprocess.Popen(args)  # noqa: S603
+        except OSError as exc:
+            raise ApiError(400, f"Could not open {p.name}: {exc}") from exc
+        return {"opened": p.name, "reveal": reveal}
+
     def export_file(self, name: str, rel: str) -> Path:
         e = self.eng(name)
         base = (e.root / "exports").resolve()
@@ -784,6 +830,7 @@ _ROUTES: list[tuple[str, re.Pattern, str]] = [
         ("GET", r"/e/(?P<name>[^/]+)/exports", "exports"),
         ("POST", r"/e/(?P<name>[^/]+)/exports", "export"),
         ("GET", r"/e/(?P<name>[^/]+)/exports/file", "export_file"),
+        ("POST", r"/e/(?P<name>[^/]+)/exports/open", "open_export"),
     ]
 ]
 

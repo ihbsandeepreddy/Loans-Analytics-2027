@@ -4,9 +4,26 @@ import { api, money, count } from "../api.js";
 
 const SEV = { High: "orange", Medium: "violet", Low: "gray" };
 const key = (r) => r.check_ref + "|" + r.entity_id;
+const ACRONYMS = /\b(lan|emi|roi|dpd|pos|ead|npa|pan|gst|ifsc|cif|ltv|foir|eir|ecl|pd|lgd|kyc|nach|tds|id)\b/g;
+const label = (k) => k.replace(/_/g, " ").replace(/\bpct\b/, "%").replace(ACRONYMS, (m) => m.toUpperCase()).replace(/^./, (c) => c.toUpperCase());
+const MONEYISH = /amount|outstanding|principal|balance|pos|emi|fee|charges|value|limit|income|interest|sanction|disbursed/i;
+// A value shown to a reviewer: money with ₹ and Indian grouping, dates and text as they are.
+const show = (k, v) => {
+  if (v === null || v === undefined || v === "") return "-";
+  if (typeof v === "boolean") return v ? "Yes" : "No";
+  const n = typeof v === "number" ? v : /^-?\d+(\.\d+)?$/.test(String(v)) ? Number(v) : NaN;
+  if (Number.isFinite(n)) return MONEYISH.test(k) ? money(n) : n.toLocaleString("en-IN", { maximumFractionDigits: 2 });
+  return typeof v === "object" ? JSON.stringify(v) : String(v);
+};
+const Facts = ({ obj }) => (
+  <dl className="facts small">{Object.entries(obj).map(([k, v]) => <React.Fragment key={k}><dt>{label(k)}</dt><dd>{show(k, v)}</dd></React.Fragment>)}</dl>
+);
+const parse = (s) => { try { return JSON.parse(s); } catch { return null; } };
 
-export default function Exceptions({ go, engagement, runId, overview, refresh, state }) {
-  const [filter, setFilter] = useState({ status: "open", check: "", severity: "", q: "" });
+export default function Exceptions({ go, engagement, runId, overview, refresh, state, exCheck, setExCheck }) {
+  const [filter, setFilterRaw] = useState({ status: "open", check: exCheck || "", severity: "", q: "" });
+  const setFilter = (f) => { setFilterRaw(f); if (setExCheck && f.check !== exCheck) setExCheck(f.check); };
+  useEffect(() => { if (exCheck !== undefined && exCheck !== filter.check) setFilterRaw((f) => ({ ...f, check: exCheck })); }, [exCheck]);
   const [data, setData] = useState(null);
   const [sel, setSel] = useState({});
   const [focus, setFocus] = useState(null);
@@ -46,7 +63,7 @@ export default function Exceptions({ go, engagement, runId, overview, refresh, s
             {["all", "open", "closed"].map((f) => <button key={f} className={"chip" + (filter.status === f || (f === "all" && !filter.status) ? " dark" : "")} aria-pressed={filter.status === f} onClick={() => setFilter({ ...filter, status: f === "all" ? "" : f })}>{f[0].toUpperCase() + f.slice(1)}</button>)}
           </div>
           <div className="grid4">
-            <select aria-label="Check" value={filter.check} onChange={(e) => setFilter({ ...filter, check: e.target.value })}><option value="">All checks</option>{(data?.check_refs || []).map((c) => <option key={c}>{c}</option>)}</select>
+            <select aria-label="Check" value={filter.check} onChange={(e) => setFilter({ ...filter, check: e.target.value })}><option value="">All checks</option>{[...new Set([...(data?.check_refs || []), ...(filter.check ? [filter.check] : [])])].map((c) => <option key={c}>{c}</option>)}</select>
             <select aria-label="Severity" value={filter.severity} onChange={(e) => setFilter({ ...filter, severity: e.target.value })}><option value="">All severities</option>{["High", "Medium", "Low"].map((c) => <option key={c}>{c}</option>)}</select>
             <input aria-label="Entity or LAN" value={filter.q} onChange={(e) => setFilter({ ...filter, q: e.target.value })} placeholder="Entity or LAN contains" />
           </div>
@@ -79,16 +96,29 @@ export default function Exceptions({ go, engagement, runId, overview, refresh, s
               <dl className="facts">
                 <dt>Severity</dt><dd>{focus.severity}</dd>
                 <dt>Amount at risk</dt><dd>{money(focus.amount_at_risk)}</dd>
-                {focus.expected !== null && <><dt>Expected</dt><dd>{focus.expected}</dd></>}
-                {focus.actual !== null && <><dt>Actual</dt><dd>{focus.actual}</dd></>}
+                {focus.expected !== null && <><dt>Expected</dt><dd>{show("amount", focus.expected)}</dd></>}
+                {focus.actual !== null && <><dt>Actual</dt><dd>{show("amount", focus.actual)}</dd></>}
                 {focus.difference !== null && <><dt>Difference</dt><dd>{money(focus.difference)}</dd></>}
                 <dt>As on</dt><dd>{focus.as_on_date || "-"}</dd>
                 <dt>Disposition</dt><dd>{focus.status}{focus.reviewer ? ` by ${focus.reviewer}` : ""}{focus.comment ? `: ${focus.comment}` : ""}</dd>
               </dl>
-              {focus.details && <details><summary className="muted-d">Details</summary><pre className="small">{JSON.stringify(JSON.parse(focus.details), null, 2)}</pre></details>}
-              {lan?.profile && <details><summary className="muted-d">Loan {focus.lan}: {lan.profile.product_code} · {money(lan.profile.disbursed_amount)} · {lan.history.length} tapes</summary>
-                <pre className="small">{JSON.stringify(lan.profile, null, 2)}</pre>
-                {lan.history.map((h) => <div key={h.tape} className="small">{h.tape}: POS {money(h.outstanding_principal)} · DPD {h.dpd ?? "-"} · {h.stage || ""}</div>)}
+              {(() => {
+                const d = focus.details ? parse(focus.details) : null;
+                if (!d) return null;
+                const { reason, ...rest } = d;
+                return (
+                  <>
+                    {reason && <div className="reason">{String(reason)[0].toUpperCase() + String(reason).slice(1)}</div>}
+                    {Object.keys(rest).length > 0 && <details open><summary className="muted-d">What the check found</summary><Facts obj={rest} /></details>}
+                  </>
+                );
+              })()}
+              {focus.source_report && <div className="muted-d small">Source: {focus.source_report.replace(/_/g, " ")}{focus.source_row_no ? `, row ${focus.source_row_no}` : ""}</div>}
+              {lan?.profile && <details><summary className="muted-d">Loan {focus.lan}: {lan.profile.product_code} · {money(lan.profile.disbursed_amount)} · {lan.history.length} tape{lan.history.length === 1 ? "" : "s"}</summary>
+                <Facts obj={lan.profile} />
+                {lan.history.length > 0 && <table className="mini"><thead><tr><th>Tape</th><th className="r">POS</th><th className="r">DPD</th><th>Stage</th></tr></thead>
+                  <tbody>{lan.history.map((h) => <tr key={h.tape}><td>{h.tape}</td><td className="r">{money(h.outstanding_principal)}</td><td className="r">{h.dpd ?? "-"}</td><td>{h.stage || "-"}</td></tr>)}</tbody></table>}
+                {lan.history.length === 0 && <p className="muted-d small">Not on any EAD tape (for example a closed loan).</p>}
               </details>}
             </>
           ) : <div className="muted-d">No exception selected.</div>}

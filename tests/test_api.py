@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import threading
 import time
 import urllib.error
@@ -66,10 +67,12 @@ def test_workflow_through_the_service(tmp_path):
     folder = tmp_path / "files"
     folder.mkdir()
     (folder / "POS Report.csv").write_text(POS, encoding="utf-8")
-    assert svc.folder(str(folder)) == {"files": ["POS Report.csv"]}
+    assert svc.folder(str(folder)) == {"files": ["POS Report.csv"], "exists": True}
+    assert svc.folder(str(folder / "missing")) == {"files": [], "exists": False}
     outs = svc.load_folder("eng", {"folder": str(folder), "tape": "2026-12-31"}, "k1")
     assert outs[0]["report"] == "ead", outs
 
+    assert svc.state()["recent"] == "eng"
     o = svc.overview("eng", "k1")
     assert o["key_status"] == "match"
     assert o["steps"]["load"] and o["steps"]["readiness"] and not o["steps"]["run"]
@@ -138,6 +141,8 @@ def test_workflow_through_the_service(tmp_path):
     assert svc.export_file("eng", files[0]["path"]).is_file()
     with pytest.raises(ApiError):
         svc.export_file("eng", "../manifest.json")
+    with pytest.raises(ApiError):
+        svc.open_export("eng", {"path": "../manifest.json"})
     assert svc.overview("eng")["steps"]["outputs"]
 
 
@@ -363,3 +368,29 @@ def test_second_launch_when_port_is_another_program(monkeypatch, capsys):
         port = s.getsockname()[1]
         assert main(["desktop", "--no-browser", "--port", str(port)]) == 2
     assert "Another program uses that port" in capsys.readouterr().out
+
+
+def test_open_export_opens_the_file_on_this_computer(tmp_path, monkeypatch):
+    import subprocess
+
+    svc = Service(tmp_path)
+    svc.create("eng")
+    out = tmp_path / "eng" / "exports" / "run_id=r1"
+    out.mkdir(parents=True)
+    (out / "summary_x.pdf").write_bytes(b"%PDF-1.4")
+    calls = []
+    monkeypatch.setattr(os, "startfile", lambda p: calls.append(("open", p)), raising=False)
+    monkeypatch.setattr(subprocess, "Popen", lambda args: calls.append(("popen", args)))
+    assert svc.open_export("eng", {"path": "run_id=r1/summary_x.pdf"})["opened"] == "summary_x.pdf"
+    assert svc.open_export("eng", {"path": "run_id=r1/summary_x.pdf", "reveal": True})["reveal"]
+    assert len(calls) == 2 and all("summary_x.pdf" in str(c[1]) for c in calls)
+
+
+def test_missing_pii_key_message_says_what_to_do():
+    o = workflow.LoadOutcome(
+        "CIF Master.xlsx",
+        error="PiiKeyMissing: Customer Master has PII columns; set LEKHA_PII_KEY to standardise",
+    )
+    out = Service._outcome(o)
+    assert out["needs_key"] and "LEKHA_PII_KEY" not in out["error"]
+    assert out["error"].startswith("Customer Master holds personal data")

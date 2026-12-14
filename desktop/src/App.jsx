@@ -21,6 +21,7 @@ export default function App() {
   const [overview, setOverview] = useState(null);
   const [runId, setRunId] = useState(null);
   const [key, setKey] = useState("");
+  const [exCheck, setExCheck] = useState(""); // a check picked on Run checks, shown on Exceptions
   const [error, setError] = useState("");
 
   const refreshState = useCallback(() => api.state().then(setState).catch((e) => setError(e.message)), []);
@@ -46,9 +47,12 @@ export default function App() {
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
-  // An engagement that is no longer in the workspace is dropped.
+  // An engagement that is no longer in the workspace is dropped; with none open, the one
+  // worked on last is reopened (the window's address, and so its storage, changes per start).
   useEffect(() => {
-    if (state && engagement && !state.engagements.includes(engagement)) setEngagement(null);
+    if (!state) return;
+    if (engagement && !state.engagements.includes(engagement)) setEngagement(state.recent || null);
+    else if (!engagement && state.recent) setEngagement(state.recent);
   }, [state]);
 
   const setEngagement = (name) => {
@@ -59,8 +63,9 @@ export default function App() {
   };
   const changeKey = (k) => { setKey(k); setPiiKey(k); };
   const go = (id) => { setScreen(id); window.location.hash = id; };
+  const openExceptions = (ref) => { setExCheck(ref || ""); go("exceptions"); };
   const done = overview ? overview.steps : NO_ENG;
-  const ctx = { go, state, refreshState, engagement, setEngagement, overview, refresh, done, runId, setRunId, piiKey: key, changeKey };
+  const ctx = { go, state, refreshState, engagement, setEngagement, overview, refresh, done, runId, setRunId, piiKey: key, changeKey, exCheck, setExCheck, openExceptions };
   const Screen = SCREENS[screen] || Home;
   const open = overview?.open_exceptions || 0;
 

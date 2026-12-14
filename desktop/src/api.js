@@ -68,6 +68,7 @@ export const api = {
   exports: (name) => call("GET", e(name) + "/exports"),
   exportRun: (name, kind, run_id) => call("POST", e(name) + "/exports", { body: { kind, run_id } }),
   download: (name, path) => call("GET", e(name) + "/exports/file", { query: { path } }),
+  openExport: (name, path, reveal = false) => call("POST", e(name) + "/exports/open", { body: { path, reveal } }),
 };
 
 // Poll a background task until it ends; onTick gets each update.

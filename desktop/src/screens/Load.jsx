@@ -13,9 +13,11 @@ const KEY_NOTE = {
 function Outcomes({ outs }) {
   if (!outs.length) return null;
   const ok = outs.filter((o) => o.ok);
+  const keyless = outs.filter((o) => o.needs_key);
   return (
     <Card>
       <h2>{ok.length} of {plural(outs.length, "file")} loaded</h2>
+      {keyless.length > 0 && <Msg tone="err">{plural(keyless.length, "file")} {keyless.length === 1 ? "holds" : "hold"} personal data and need the engagement's PII key. Enter it in the PII key box, then load {keyless.length === 1 ? "that file" : "those files"} again (the files that loaded are kept).</Msg>}
       <div className="stack">
         {outs.map((o, i) => (
           <div className="row" key={i}>
@@ -47,12 +49,16 @@ export default function Load({ go, engagement, overview, refresh, piiKey, change
   const [busy, setBusy] = useState("");
   const [err, setErr] = useState("");
   const [outs, setOuts] = useState([]);
-  const [loads, setLoads] = useState([]);
+  const [loads, setLoads] = useState(null);
+  const [dirState, setDirState] = useState(""); // "", "looking", "missing", "empty", "ok"
 
   useEffect(() => { if (engagement) api.loads(engagement).then(setLoads).catch(() => setLoads([])); }, [engagement, overview]);
   useEffect(() => {
-    if (!folder.trim()) { setFound([]); return; }
-    const t = setTimeout(() => api.folder(folder.trim()).then((r) => { setFound(r.files); setPicked(r.files); }).catch(() => setFound([])), 300);
+    if (!folder.trim()) { setFound([]); setDirState(""); return; }
+    setDirState("looking");
+    const t = setTimeout(() => api.folder(folder.trim().replace(/^"|"$/g, ""))
+      .then((r) => { setFound(r.files); setPicked(r.files); setDirState(r.exists === false ? "missing" : r.files.length ? "ok" : "empty"); })
+      .catch(() => { setFound([]); setDirState("missing"); }), 300);
     return () => clearTimeout(t);
   }, [folder]);
   if (!engagement) return <><Header eyebrow="Step 2" title="Load data" /><NeedEngagement go={go} /></>;
@@ -79,7 +85,7 @@ export default function Load({ go, engagement, overview, refresh, piiKey, change
   const loadFolder = async () => {
     if (!ready()) return;
     setBusy(`Loading ${plural(picked.length, "file")}`);
-    try { setOuts(await api.loadFolder(engagement, { folder: folder.trim(), files: picked, ...opts })); } catch (e) { setErr(e.message); }
+    try { setOuts(await api.loadFolder(engagement, { folder: folder.trim().replace(/^"|"$/g, ""), files: picked, ...opts })); } catch (e) { setErr(e.message); }
     setBusy(""); refresh();
   };
   const [tone, note] = KEY_NOTE[ks];
@@ -120,8 +126,12 @@ export default function Load({ go, engagement, overview, refresh, piiKey, change
           ) : (
             <>
               <Field id="dir" label="Folder path"><input id="dir" value={folder} onChange={(e) => setFolder(e.target.value)} placeholder="C:\Users\me\Client files\Dec-2026" /></Field>
-              {folder && found.length === 0 && <p className="muted">No CSV, TXT, TSV or XLSX files directly in that folder.</p>}
-              <div className="stack">
+              {dirState === "looking" && <p className="muted">Looking in that folder…</p>}
+              {dirState === "missing" && <p className="err">That folder does not exist on this computer. Check the path (you can paste it from File Explorer's address bar).</p>}
+              {dirState === "empty" && <p className="muted">No CSV, TXT, TSV or XLSX files directly in that folder (sub-folders are not searched).</p>}
+              {dirState === "ok" && <div className="between small"><span className="muted">{plural(picked.length, "file")} of {found.length} selected</span>
+                <button className="chip" onClick={() => setPicked(picked.length === found.length ? [] : found)}>{picked.length === found.length ? "Select none" : "Select all"}</button></div>}
+              <div className="stack scroll">
                 {found.map((f) => (
                   <label key={f} className="check"><input type="checkbox" checked={picked.includes(f)} onChange={(e) => setPicked(e.target.checked ? [...picked, f] : picked.filter((x) => x !== f))} />{f}</label>
                 ))}
@@ -149,8 +159,8 @@ export default function Load({ go, engagement, overview, refresh, piiKey, change
       </div>
       <Outcomes outs={outs} />
       <Card>
-        <div className="between"><h2>Loaded so far</h2>{loads.length > 0 && <Btn kind="ghost" onClick={() => go("mapping")}>Next: Column mapping</Btn>}</div>
-        {loads.length === 0 ? <p className="muted">Nothing loaded yet.</p> : (
+        <div className="between"><h2>Loaded so far</h2>{loads?.length > 0 && <Btn kind="ghost" onClick={() => go("mapping")}>Next: Column mapping</Btn>}</div>
+        {loads === null ? <p className="muted">Loading…</p> : loads.length === 0 ? <p className="muted">Nothing loaded yet.</p> : (
           <div className="table-wrap"><table>
             <thead><tr><th>Report</th><th>Tape</th><th>File</th><th>Status</th><th className="r">Rows</th><th className="r">Rejected</th><th className="r">Duplicate keys</th><th>Missing required</th></tr></thead>
             <tbody>{loads.map((r) => (

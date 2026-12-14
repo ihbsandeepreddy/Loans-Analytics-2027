@@ -28,7 +28,22 @@ export default function Outputs({ go, engagement, runId, overview, refresh }) {
       setTimeout(() => URL.revokeObjectURL(url), 10000);
     } catch (e) { setMsg(["err", e.message]); }
   };
+  const open = async (f, reveal) => {
+    try { await api.openExport(engagement, f.path, reveal); setMsg(["ok", reveal ? `Showing ${f.file} in its folder.` : `Opening ${f.file}…`]); }
+    catch (e) { setMsg(["err", e.message]); }
+  };
   const run = overview?.runs.find((r) => r.run_id === runId);
+  const runLabel = (id) => overview?.runs.find((r) => r.run_id === id)?.created_at?.replace("T", " ") || "an earlier run";
+  const mine = list.filter((f) => f.run_id === runId);
+  const older = list.filter((f) => f.run_id !== runId);
+  const Row = (f) => (
+    <div className="row" key={f.path}>
+      <span className="grow left"><b>{f.kind}</b><br /><span className="muted small">{f.file} · {f.modified.replace("T", " ")} · {f.size_kb.toLocaleString("en-IN")} KB</span></span>
+      <Btn kind="ghost" onClick={() => open(f, false)}>Open</Btn>
+      <button className="chip" onClick={() => open(f, true)}>Show in folder</button>
+      <button className="chip" onClick={() => download(f)}>Save a copy…</button>
+    </div>
+  );
   return (
     <>
       <Header eyebrow="Step 8" title="Outputs" />
@@ -47,15 +62,14 @@ export default function Outputs({ go, engagement, runId, overview, refresh }) {
           <h2>Exports</h2>
           {overview && <p className="muted small">Folder: <code>{overview.root}{overview.root.includes("\\") ? "\\" : "/"}exports</code></p>}
           {list.length === 0 && <p className="muted">Nothing exported yet.</p>}
-          <div className="stack">
-            {list.map((f) => (
-              <div className="row" key={f.path}>
-                <span className="grow left"><b>{f.file}</b><br /><span className="muted">{f.kind} · {f.modified.replace("T", " ")} · {f.size_kb.toLocaleString("en-IN")} KB{f.run_id === runId ? " · this run" : ""}</span></span>
-                <Badge tone="lime">Saved</Badge>
-                <Btn kind="ghost" onClick={() => download(f)}>Download</Btn>
-              </div>
-            ))}
-          </div>
+          {runId && list.length > 0 && <div className="label">This run{run ? ` (${run.created_at.replace("T", " ")})` : ""}</div>}
+          {runId && list.length > 0 && mine.length === 0 && <p className="muted small">Nothing exported for this run yet: use the buttons on the left.</p>}
+          <div className="stack">{mine.map(Row)}</div>
+          {older.length > 0 && (
+            <details open={!runId}><summary className="muted">{older.length} file{older.length === 1 ? "" : "s"} from earlier runs</summary>
+              <div className="stack" style={{ marginTop: 8 }}>{older.map((f) => <React.Fragment key={f.path}><div className="muted small">{runLabel(f.run_id)}</div>{Row(f)}</React.Fragment>)}</div>
+            </details>
+          )}
         </Card>
       </div>
     </>
