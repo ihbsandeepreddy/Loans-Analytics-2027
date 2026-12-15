@@ -104,9 +104,9 @@ def main() -> int:
                 api.call("POST", f"/e/{name}/exports", {"run_id": r2["run_id"], "kind": kind})
             files = api.call("GET", f"/e/{name}/exports")
             # Exports also list folders of exception CSVs (no extension); check the files.
-            kinds = {f["file"].rsplit(".", 1)[-1] for f in files if not f.get("folder")}
-            assert kinds == {"xlsx", "pdf"}, files
-            for f in files:
+            docs = [f for f in files if not f.get("folder")]
+            assert {f["file"].rsplit(".", 1)[-1] for f in docs} == {"xlsx", "pdf"}, files
+            for f in docs:
                 q = urllib.request.quote(f["path"])
                 data = api.call("GET", f"/e/{name}/exports/file?path={q}")
                 magic = b"%PDF" if f["file"].endswith(".pdf") else b"PK\x03\x04"
