@@ -25,6 +25,10 @@ from typing import Any
 
 import yaml
 
+#: libyaml when available: about 5x faster on the large dictionary and catalog.
+_YAML_LOADER = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+
+
 #: Repository ``checks/`` folder; override with ``LEKHA_CHECKS_DIR``.
 DEFAULT_CHECKS_DIR = Path(__file__).resolve().parents[3] / "checks"
 
@@ -109,14 +113,14 @@ def load_catalog(root: Path | None = None, sheets: tuple[str, ...] = ("a20", "a2
     out: dict[str, CheckSpec] = {}
     for sheet in sheets:
         for p in sorted((root / sheet).glob("*.yaml")):
-            d = yaml.safe_load(p.read_text(encoding="utf-8"))
+            d = yaml.load(p.read_text(encoding="utf-8"), Loader=_YAML_LOADER)
             s = _spec_from(p, d)
             out[s.ref] = s
     return out
 
 
 def _parse_value(text: str) -> Any:
-    v = yaml.safe_load(text)
+    v = yaml.load(text, Loader=_YAML_LOADER)
     return v
 
 

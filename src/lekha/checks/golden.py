@@ -104,7 +104,14 @@ def ingest_synthetic(synth_dir: Path, engagement, pii_key: bytes, default_tape: 
             tape = date(int(d[:4]), int(d[4:6]), int(d[6:]))
         else:
             tape = default_tape or date(2026, 12, 31)
-        recs.append(ingest_file(engagement, f, tape, report=by_client.get(name), pii_key=pii_key))
+        recs.append(
+            ingest_file(
+                engagement, f, tape, report=by_client.get(name), pii_key=pii_key, refresh=False
+            )
+        )
+    from lekha.storage.catalog import refresh_catalog
+
+    refresh_catalog(engagement)
     return recs
 
 

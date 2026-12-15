@@ -23,7 +23,11 @@ from lekha.intake.mapping import read_confirmed
 from lekha.intake.readers import CSV_SUFFIXES, XLSX_SUFFIXES
 from lekha.intake.standardise import make_token
 from lekha.storage import Engagement, Manifest
+from lekha.storage.catalog import refresh_catalog
 from lekha.storage.manifest import LoadRecord
+
+#: libyaml when available: about 5x faster on the large dictionary and catalog.
+_YAML_LOADER = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
 
 SUPPORTED_SUFFIXES = CSV_SUFFIXES | XLSX_SUFFIXES
 KEY_CHECK_FILE = "pii_key_check.txt"
@@ -113,9 +117,12 @@ class LoadOutcome:
         return self.record is not None
 
 
-def _ingest_one(e, path: Path, as_on_date, report, sheet, header_row, key, force) -> LoadOutcome:
+def _ingest_one(
+    e, path: Path, as_on_date, report, sheet, header_row, key, force, label: str | None = None
+) -> LoadOutcome:
     from lekha.intake import DetectionError
 
+    label = label or path.name
     try:
         rec = ingest_file(
             e,
@@ -126,13 +133,14 @@ def _ingest_one(e, path: Path, as_on_date, report, sheet, header_row, key, force
             header_row=header_row or None,
             pii_key=key,
             force=force,
+            refresh=False,  # the caller refreshes the catalog once for the whole batch
         )
-        return LoadOutcome(path.name, rec)
+        return LoadOutcome(label, rec)
     except DetectionError as exc:
         cands = [str(c[0]) for c in (exc.args[1] if len(exc.args) > 1 else [])]
-        return LoadOutcome(path.name, error=str(exc.args[0]), candidates=cands)
+        return LoadOutcome(label, error=str(exc.args[0]), candidates=cands)
     except Exception as exc:  # noqa: BLE001 - shown to the auditor per file
-        return LoadOutcome(path.name, error=f"{type(exc).__name__}: {exc}")
+        return LoadOutcome(label, error=f"{type(exc).__name__}: {exc}")
 
 
 def ingest_uploads(
@@ -159,19 +167,39 @@ def ingest_uploads(
             p.unlink(missing_ok=True)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
+        refresh_catalog(e)
     return out
 
 
-def folder_files(folder: str | Path) -> list[Path]:
-    """Supported client files directly inside ``folder`` (not recursive)."""
+#: Folders never searched for client files (system and tool folders).
+_SKIP_DIRS = {"__pycache__", "node_modules", "$recycle.bin", "system volume information"}
+
+
+def folder_files(folder: str | Path, recursive: bool = False) -> list[Path]:
+    """Supported client files inside ``folder``; with ``recursive`` also in its subfolders
+    (hidden folders, ``~$`` Excel lock files and system folders are skipped)."""
     f = Path(folder).expanduser()
     if not f.is_dir():
         return []
-    return sorted(
-        p
-        for p in f.iterdir()
-        if p.is_file() and p.suffix.lower() in SUPPORTED_SUFFIXES and not p.name.startswith("~$")
-    )
+
+    def ok(p: Path) -> bool:
+        return p.suffix.lower() in SUPPORTED_SUFFIXES and not p.name.startswith(("~$", "."))
+
+    if not recursive:
+        return sorted(p for p in f.iterdir() if p.is_file() and ok(p))
+    out: list[Path] = []
+    for root, dirs, files in os.walk(f):
+        dirs[:] = sorted(
+            d for d in dirs if not d.startswith((".", "~")) and d.lower() not in _SKIP_DIRS
+        )
+        out += [Path(root) / n for n in files if ok(Path(n))]
+
+    def order(p: Path) -> list[tuple[int, str]]:
+        # A folder's own files before its subfolders, each in name order.
+        *dirs, name = p.relative_to(f).parts
+        return [(1, d.lower()) for d in dirs] + [(0, name.lower())]
+
+    return sorted(out, key=order)
 
 
 def ingest_paths(
@@ -184,11 +212,28 @@ def ingest_paths(
     header_row: int | None = None,
     pii_key: bytes | None = None,
     force: bool = False,
+    base: Path | None = None,
 ) -> list[LoadOutcome]:
-    return [
-        _ingest_one(e, Path(p), as_on_date, report, sheet, header_row, pii_key, force)
-        for p in paths
-    ]
+    """Load files from disk. With ``base`` the outcomes name each file by its path under
+    ``base`` (``Dec/EAD.csv``), so files of the same name in different subfolders differ."""
+
+    def label(p: Path) -> str:
+        if base is not None:
+            try:
+                return p.relative_to(base).as_posix()
+            except ValueError:
+                pass
+        return p.name
+
+    try:
+        return [
+            _ingest_one(
+                e, Path(p), as_on_date, report, sheet, header_row, pii_key, force, label(Path(p))
+            )
+            for p in paths
+        ]
+    finally:
+        refresh_catalog(e)
 
 
 def confirm_mappings(
@@ -204,7 +249,11 @@ def confirm_mappings(
         if std is not None and not spec.has_column(std):
             raise ValueError(f"{std!r} is not a {spec.name} column (header {h!r})")
     path = e.mapping_path(report_slug)
-    doc = (yaml.safe_load(path.read_text(encoding="utf-8")) or {}) if path.exists() else {}
+    doc = (
+        (yaml.load(path.read_text(encoding="utf-8"), Loader=_YAML_LOADER) or {})
+        if path.exists()
+        else {}
+    )
     confirmed = read_confirmed(path)
     confirmed.update(updates)
     pending = {k: v for k, v in (doc.get("pending") or {}).items() if k not in confirmed}
@@ -219,7 +268,10 @@ def confirm_mappings(
         encoding="utf-8",
     )
     loads = [r for r in Manifest.read(e).current_loads() if r.report == report_slug]
-    return [restandardise(e, r.load_id, pii_key=pii_key) for r in loads]
+    try:
+        return [restandardise(e, r.load_id, pii_key=pii_key, refresh=False) for r in loads]
+    finally:
+        refresh_catalog(e)
 
 
 def list_exports(e: Engagement) -> list[Path]:

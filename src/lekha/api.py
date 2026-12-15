@@ -366,16 +366,23 @@ class Service:
             self._run_cache.clear()
         return self._outcome(out)
 
-    def folder(self, path: str) -> dict[str, Any]:
-        files = workflow.folder_files(path) if path else []
+    def folder(self, path: str, recursive: bool = False) -> dict[str, Any]:
+        """Files in a folder, named by their path under it (``Dec/EAD.csv``) so files of
+        the same name in different subfolders stay apart."""
+        files = workflow.folder_files(path, recursive) if path else []
         exists = bool(path) and Path(path).expanduser().is_dir()
-        return {"files": [p.name for p in files], "exists": exists}
+        base = Path(path).expanduser()
+        return {"files": [p.relative_to(base).as_posix() for p in files], "exists": exists}
 
     def load_folder(self, name: str, body: dict, key: str | None) -> list[dict[str, Any]]:
         e = self.eng(name)
-        found = workflow.folder_files(body.get("folder") or "")
-        picked = set(body.get("files") or [p.name for p in found])
-        paths = [p for p in found if p.name in picked]
+        base = Path(body.get("folder") or "").expanduser()
+        found = (
+            workflow.folder_files(base, bool(body.get("recursive"))) if body.get("folder") else []
+        )
+        rel = {p: p.relative_to(base).as_posix() for p in found}
+        picked = set(body.get("files") or rel.values())
+        paths = [p for p in found if rel[p] in picked]
         if not paths:
             raise ApiError(400, "No CSV, TXT, TSV or XLSX files chosen in that folder.")
         opts = self._load_opts(body)
@@ -383,7 +390,7 @@ class Service:
         with self._locked():
             self._need_key(e, k)
             tape = opts.pop("as_on_date")
-            outs = workflow.ingest_paths(e, paths, tape, pii_key=k, **opts)
+            outs = workflow.ingest_paths(e, paths, tape, pii_key=k, base=base, **opts)
             self._run_cache.clear()
         return [self._outcome(o) for o in outs]
 
@@ -917,7 +924,7 @@ def make_handler(svc: Service, token: str, static_dir: Path | None, port: int):
             elif fn == "job":
                 out = svc.job(args["job_id"])
             elif fn == "folder":
-                out = svc.folder(q.get("path", ""))
+                out = svc.folder(q.get("path", ""), q.get("recursive", "") in ("1", "true"))
             elif fn in ("exceptions",):
                 out = svc.exceptions(args["name"], args["run_id"], q)
             elif fn == "overview":

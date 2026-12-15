@@ -71,6 +71,15 @@ def test_workflow_through_the_service(tmp_path):
     assert svc.folder(str(folder / "missing")) == {"files": [], "exists": False}
     outs = svc.load_folder("eng", {"folder": str(folder), "tape": "2026-12-31"}, "k1")
     assert outs[0]["report"] == "ead", outs
+    # Subfolders: listed and loaded by their path under the chosen folder.
+    (folder / "Jan").mkdir()
+    (folder / "Jan" / "POS Report.csv").write_text(POS, encoding="utf-8")
+    assert svc.folder(str(folder))["files"] == ["POS Report.csv"]
+    both = ["POS Report.csv", "Jan/POS Report.csv"]
+    assert svc.folder(str(folder), recursive=True)["files"] == both
+    body = {"folder": str(folder), "recursive": True, "files": ["Jan/POS Report.csv"]}
+    outs = svc.load_folder("eng", {**body, "tape": "2027-01-31"}, "k1")
+    assert [o["file"] for o in outs] == ["Jan/POS Report.csv"], outs
 
     assert svc.state()["recent"] == "eng"
     o = svc.overview("eng", "k1")

@@ -278,8 +278,10 @@ browser; `start-lekha.bat` / `start-lekha.sh` launch it with `python -m lekha ui
 The pages call `lekha.workflow`: `default_workspace`, `list_engagements`,
 `create_engagement`, `key_bytes`, `key_status` / `check_pii_key` (the first key used is
 remembered as an HMAC check value in `<engagement>/pii_key_check.txt`, never the key),
-`ingest_uploads` / `folder_files` / `ingest_paths` (per-file `LoadOutcome`, detection errors
-with candidates), `confirm_mappings`, `list_exports` and `run_demo`. `run_checks(...,
+`ingest_uploads` / `folder_files(folder, recursive)` / `ingest_paths(..., base=)`
+(per-file `LoadOutcome`, detection errors with candidates; the catalog is refreshed once per
+batch, so `ingest_file(..., refresh=False)` / `restandardise(..., refresh=False)` callers
+must call `refresh_catalog` themselves), `confirm_mappings`, `list_exports` and `run_demo`. `run_checks(...,
 progress=fn)` calls `fn(done, total, ref)` before each check. Portfolio queries live in
 `lekha.reporting.portfolio` and read Silver only, so PII stays tokenised. Charts
 (`lekha.ui.charts`) use one fixed product-to-colour map and each has a table view.
@@ -318,7 +320,10 @@ functions the Streamlit pages call (`lekha.workflow`, `run_checks`, `lekha.revie
   folder, on the computer the engine runs on; same path rule).
 * `GET /api/state` names `recent`, the engagement changed last, which the page reopens when
   it has none open (the desktop window gets a new port, so new storage, at every start).
-  `GET /api/folder` answers `{files, exists}`. A load outcome has `needs_key` when the file
+  `GET /api/folder?path=&recursive=1` answers `{files, exists}`; `files` are paths under
+  the folder (`Jan/EAD.csv`), its own files first, and `recursive` also searches subfolders
+  (hidden, `~` and system folders skipped). `load-folder` takes the same `recursive` flag
+  and picks `files` by those paths; each outcome's `file` is that path. A load outcome has `needs_key` when the file
   holds PII columns and no PII key was given; its `error` then says what to do in the UI.
 * Money is sent as text (`Decimal`), dates as ISO text. Long tasks (demo, check runs) are
   jobs with `done`, `total`, `current`; one task changes the workspace at a time (409 while

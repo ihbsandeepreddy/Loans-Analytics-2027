@@ -62,6 +62,9 @@ def refresh_catalog(
     d = dictionary or load_dictionary()
     own = con is None
     con = con or duckdb.connect(str(e.catalog_path))
+    # One transaction: a file database commits (and syncs to disk) per statement otherwise,
+    # which made a refresh of ~150 views take over a second.
+    con.execute("BEGIN TRANSACTION")
     try:
         m = Manifest.read(e)
         for report in d.reports:
@@ -108,24 +111,27 @@ def refresh_catalog(
             "missing_required VARCHAR[], control_totals JSON, loaded_at TIMESTAMP, "
             "is_current BOOLEAN)"
         )
-        for r in m.loads:
-            con.execute(
+        if m.loads:
+            con.executemany(
                 "INSERT INTO loads VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 [
-                    r.load_id,
-                    r.report,
-                    r.as_on_date,
-                    r.source_name,
-                    r.sha256,
-                    r.status,
-                    r.rows_bronze,
-                    r.rows_silver,
-                    r.rows_rejected,
-                    r.duplicate_keys,
-                    r.missing_required,
-                    json.dumps({k: str(v) for k, v in r.control_totals.items()}),
-                    r.loaded_at,
-                    r.current,
+                    [
+                        r.load_id,
+                        r.report,
+                        r.as_on_date,
+                        r.source_name,
+                        r.sha256,
+                        r.status,
+                        r.rows_bronze,
+                        r.rows_silver,
+                        r.rows_rejected,
+                        r.duplicate_keys,
+                        r.missing_required,
+                        json.dumps({k: str(v) for k, v in r.control_totals.items()}),
+                        r.loaded_at,
+                        r.current,
+                    ]
+                    for r in m.loads
                 ],
             )
 
@@ -138,6 +144,10 @@ def refresh_catalog(
                 )
             else:
                 con.execute(f"DROP VIEW IF EXISTS {name}")
+        con.execute("COMMIT")
+    except BaseException:
+        con.execute("ROLLBACK")
+        raise
     finally:
         if own:
             con.close()

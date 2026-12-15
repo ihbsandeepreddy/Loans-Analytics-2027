@@ -3,6 +3,7 @@ from datetime import date, datetime
 import openpyxl
 import pytest
 
+from lekha.intake import readers
 from lekha.intake.readers import UnsupportedFileError, cell_to_text, clean_headers, read_file
 
 from .conftest import write_csv
@@ -155,3 +156,44 @@ def test_missing_sheet_lists_the_sheets(tmp_path, known):
     wb.save(p)
     with pytest.raises(UnsupportedFileError, match="sheets: Data"):
         read_file(p, known, sheet="Dec")
+
+
+def _big(path, body_lines: list[str], n: int) -> str:
+    """A file over the fast-reader threshold: title line, header, then n data rows."""
+    lines = ["Loan Book as on 31-12-2026", "LAN,POS,DPD"]
+    lines += [f"L{i},{i}.50,{i % 90}" for i in range(n)] + body_lines
+    path.write_bytes(("\n".join(lines) + "\n").encode("utf-8"))
+    assert path.stat().st_size >= readers.FAST_CSV_MIN_BYTES
+    return str(path)
+
+
+def test_large_csv_is_read_by_the_fast_reader(tmp_path, known, monkeypatch):
+    calls = []
+    real = readers._fast_body
+    monkeypatch.setattr(readers, "_fast_body", lambda *a: calls.append(1) or real(*a))
+    p = _big(tmp_path / "big.csv", [], 150_000)
+    fast = read_file(p, known)
+    assert calls and fast.verify is None  # checked inside: a plain table needs no check
+    slow = read_file(p, known, fast=False)
+    assert fast.table.to_pylist()[:3] == slow.table.to_pylist()[:3]
+    assert fast.table.num_rows == slow.table.num_rows == 150_000
+    assert fast.table.to_pylist()[-1]["_row_no"] == 150_002
+
+
+def test_large_csv_streams_in_batches(tmp_path, known):
+    p = _big(tmp_path / "big.csv", [], 150_000)
+    raw = read_file(p, known, stream=True)
+    rows = sum(b.num_rows for b in raw.table)
+    assert rows == 150_000 and raw.verify()
+
+
+def test_large_csv_with_blank_and_quoted_newline_rows(tmp_path, known):
+    # A quoted value over two lines: the fast reader must not split it (falls back or
+    # reports a count mismatch), and blank lines are skipped with true line numbers.
+    p = _big(tmp_path / "big.csv", ["", 'L-x,"1\n2",0', "L-y,7,1"], 150_000)
+    raw = read_file(p, known)
+    rows = raw.table.to_pylist() if raw.verify is None or raw.verify() else None
+    if rows is None:  # fast path refused it: the pipeline re-reads with the slow reader
+        rows = read_file(p, known, fast=False).table.to_pylist()
+    assert rows[-2]["LAN"] == "L-x" and rows[-2]["POS"] == "1\n2"
+    assert rows[-1] == {"LAN": "L-y", "POS": "7", "DPD": "1", "_row_no": 150_006}

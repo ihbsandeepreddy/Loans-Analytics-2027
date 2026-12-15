@@ -51,16 +51,17 @@ export default function Load({ go, engagement, overview, refresh, piiKey, change
   const [outs, setOuts] = useState([]);
   const [loads, setLoads] = useState(null);
   const [dirState, setDirState] = useState(""); // "", "looking", "missing", "empty", "ok"
+  const [sub, setSub] = useState(true);
 
   useEffect(() => { if (engagement) api.loads(engagement).then(setLoads).catch(() => setLoads([])); }, [engagement, overview]);
   useEffect(() => {
     if (!folder.trim()) { setFound([]); setDirState(""); return; }
     setDirState("looking");
-    const t = setTimeout(() => api.folder(folder.trim().replace(/^"|"$/g, ""))
+    const t = setTimeout(() => api.folder(folder.trim().replace(/^"|"$/g, ""), sub)
       .then((r) => { setFound(r.files); setPicked(r.files); setDirState(r.exists === false ? "missing" : r.files.length ? "ok" : "empty"); })
       .catch(() => { setFound([]); setDirState("missing"); }), 300);
     return () => clearTimeout(t);
-  }, [folder]);
+  }, [folder, sub]);
   if (!engagement) return <><Header eyebrow="Step 2" title="Load data" /><NeedEngagement go={go} /></>;
 
   // Copy the FileList now: the input is cleared right after, which empties a live FileList.
@@ -85,7 +86,7 @@ export default function Load({ go, engagement, overview, refresh, piiKey, change
   const loadFolder = async () => {
     if (!ready()) return;
     setBusy(`Loading ${plural(picked.length, "file")}`);
-    try { setOuts(await api.loadFolder(engagement, { folder: folder.trim().replace(/^"|"$/g, ""), files: picked, ...opts })); } catch (e) { setErr(e.message); }
+    try { setOuts(await api.loadFolder(engagement, { folder: folder.trim().replace(/^"|"$/g, ""), files: picked, recursive: sub, ...opts })); } catch (e) { setErr(e.message); }
     setBusy(""); refresh();
   };
   const [tone, note] = KEY_NOTE[ks];
@@ -126,9 +127,10 @@ export default function Load({ go, engagement, overview, refresh, piiKey, change
           ) : (
             <>
               <Field id="dir" label="Folder path"><input id="dir" value={folder} onChange={(e) => setFolder(e.target.value)} placeholder="C:\Users\me\Client files\Dec-2026" /></Field>
+              <label className="check"><input type="checkbox" checked={sub} onChange={(e) => setSub(e.target.checked)} />Include files in subfolders</label>
               {dirState === "looking" && <p className="muted">Looking in that folder…</p>}
               {dirState === "missing" && <p className="err">That folder does not exist on this computer. Check the path (you can paste it from File Explorer's address bar).</p>}
-              {dirState === "empty" && <p className="muted">No CSV, TXT, TSV or XLSX files directly in that folder (sub-folders are not searched).</p>}
+              {dirState === "empty" && <p className="muted">{sub ? "No CSV, TXT, TSV or XLSX files in that folder or its subfolders." : "No CSV, TXT, TSV or XLSX files directly in that folder. Tick \"Include files in subfolders\" to search inside them."}</p>}
               {dirState === "ok" && <div className="between small"><span className="muted">{plural(picked.length, "file")} of {found.length} selected</span>
                 <button className="chip" onClick={() => setPicked(picked.length === found.length ? [] : found)}>{picked.length === found.length ? "Select none" : "Select all"}</button></div>}
               <div className="stack scroll">

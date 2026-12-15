@@ -22,6 +22,9 @@ from lekha.dictionary.models import (
     slugify,
 )
 
+#: libyaml when available: about 5x faster on the large dictionary and catalog.
+_YAML_LOADER = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+
 A24_SHEET = "A24"
 A25_SHEET = "A25"
 A24_HEADER = "Report (standard name)"
@@ -120,7 +123,7 @@ def _add_extensions(cols_by_report: dict[str, list[ColumnSpec]], reports: set[st
     """Append the hand-kept columns of ``data/extensions.yaml`` (not in A25 yet)."""
     if not EXTENSIONS_PATH.exists():
         return
-    doc = yaml.safe_load(EXTENSIONS_PATH.read_text(encoding="utf-8")) or {}
+    doc = yaml.load(EXTENSIONS_PATH.read_text(encoding="utf-8"), Loader=_YAML_LOADER) or {}
     for report, cols in (doc.get("reports") or {}).items():
         if report not in reports:
             raise DictionaryError(f"extensions.yaml names a report missing from A24: {report}")
