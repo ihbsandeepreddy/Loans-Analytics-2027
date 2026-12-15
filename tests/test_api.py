@@ -144,10 +144,14 @@ def test_workflow_through_the_service(tmp_path):
 
     assert len(svc.closure("eng", run_id)) == 19
     out = svc.export("eng", {"kind": "xlsx", "run_id": run_id})
-    assert out["file"].startswith("working_papers_")
-    files = svc.exports("eng")
-    assert files[0]["kind"] == "Excel working papers"
-    assert svc.export_file("eng", files[0]["path"]).is_file()
+    assert out["file"].startswith("Analytics_Workbook_")
+    files = {f["kind"]: f for f in svc.exports("eng")}
+    xlsx = files["Analytics workbook (Excel)"]
+    assert svc.export_file("eng", xlsx["path"]).is_file()
+    csvs = files["Exception lists (CSV folder)"]
+    assert csvs["folder"] and svc.export_file("eng", csvs["path"], folders=True).is_dir()
+    with pytest.raises(ApiError):  # a folder cannot be downloaded as a file
+        svc.export_file("eng", csvs["path"])
     with pytest.raises(ApiError):
         svc.export_file("eng", "../manifest.json")
     with pytest.raises(ApiError):

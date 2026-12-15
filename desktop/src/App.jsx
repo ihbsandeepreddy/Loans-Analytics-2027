@@ -10,9 +10,17 @@ import Exceptions from "./screens/Exceptions.jsx";
 import Analytics from "./screens/Analytics.jsx";
 import Outputs from "./screens/Outputs.jsx";
 import Home from "./screens/Home.jsx";
+import Find from "./screens/Find.jsx";
+import Settings from "./screens/Settings.jsx";
+import Sql from "./screens/Sql.jsx";
+import System from "./screens/System.jsx";
 
-const SCREENS = { home: Home, start: Start, load: Load, mapping: Mapping, readiness: Readiness, run: RunChecks, exceptions: Exceptions, analytics: Analytics, outputs: Outputs };
-const NO_ENG = { start: false, load: false, mapping: false, readiness: false, run: false, exceptions: false, analytics: false, outputs: false };
+const SCREENS = { home: Home, start: Start, load: Load, mapping: Mapping, readiness: Readiness, find: Find, settings: Settings, run: RunChecks, exceptions: Exceptions, analytics: Analytics, outputs: Outputs, sql: Sql, system: System };
+const NO_ENG = Object.fromEntries(STEPS.map((s) => [s.id, false]));
+const TOOLS = [
+  { id: "sql", label: "SQL workbench", ico: "⌘" },
+  { id: "system", label: "System monitor", ico: "◔" },
+];
 
 export default function App() {
   const [screen, setScreen] = useState(() => (SCREENS[window.location.hash.slice(1)] ? window.location.hash.slice(1) : "home"));
@@ -72,8 +80,8 @@ export default function App() {
   return (
     <div className="shell">
       <nav className="rail" aria-label="Review steps">
-        <div className="brand"><div className="logo">ल</div><div className="brand-name">Lekhāparīkṣā</div></div>
-        <button className={"nav" + (screen === "home" ? " on" : "")} onClick={() => go("home")}><span className="dot" />Pipeline</button>
+        <div className="brand"><div className="logo" aria-hidden="true">ल</div><div><div className="brand-name">Lekhāparīkṣā</div><div className="brand-sub">Loan book analytics</div></div></div>
+        <button className={"nav" + (screen === "home" ? " on" : "")} onClick={() => go("home")}><span className="ico">◆</span>Overview</button>
         <div className="rail-label">Review steps</div>
         {STEPS.map((s, i) => (
           <button key={s.id} className={"nav" + (screen === s.id ? " on" : "")} onClick={() => go(s.id)}>
@@ -82,16 +90,20 @@ export default function App() {
             {s.id === "exceptions" && done.run && open > 0 && <span className="pill">{open.toLocaleString("en-IN")}</span>}
           </button>
         ))}
+        <div className="rail-label">Tools</div>
+        {TOOLS.map((t) => (
+          <button key={t.id} className={"nav" + (screen === t.id ? " on" : "")} onClick={() => go(t.id)}><span className="ico">{t.ico}</span><span className="grow">{t.label}</span></button>
+        ))}
         <div className="grow" />
         <div className="note">
           {engagement ? <><b>{engagement}</b><br /></> : <><b>No engagement open.</b><br /></>}
           {overview && runId && <>Run {overview.runs.find((r) => r.run_id === runId)?.created_at?.replace("T", " ")}<br /></>}
-          <b>Runs locally.</b> Client data stays on this computer.
+          <span className="live" /><b>Runs locally.</b> Client data stays on this computer.
         </div>
       </nav>
       <main className="main">
         {error && <div className="card banner" role="alert"><b>Something went wrong.</b> <span>{error}</span></div>}
-        <Screen {...ctx} />
+        <div className="screen" key={screen + (engagement || "")}><Screen {...ctx} /></div>
       </main>
     </div>
   );

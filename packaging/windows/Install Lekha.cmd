@@ -33,7 +33,7 @@ pause
 exit /b 1
 
 :shortcut
-powershell -NoProfile -Command "$s=(New-Object -ComObject WScript.Shell).CreateShortcut([IO.Path]::Combine([Environment]::GetFolderPath('Desktop'),'Lekha.lnk')); $s.TargetPath=$env:DEST+'\python\python.exe'; $s.Arguments='-m lekha desktop'; $s.WorkingDirectory=$env:DEST; $s.WindowStyle=7; $s.Save()"
+powershell -NoProfile -Command "$s=(New-Object -ComObject WScript.Shell).CreateShortcut([IO.Path]::Combine([Environment]::GetFolderPath('Desktop'),'Lekha.lnk')); $s.TargetPath=$env:DEST+'\python\python.exe'; $s.Arguments='-m lekha desktop'; $s.WorkingDirectory=$env:DEST; $s.IconLocation=$env:DEST+'\app\desktop\dist\lekha.ico'; $s.WindowStyle=7; $s.Save()"
 if errorlevel 1 (
   echo Could not create the desktop shortcut. Start the app with "%DEST%\Start Lekha.cmd".
 ) else (

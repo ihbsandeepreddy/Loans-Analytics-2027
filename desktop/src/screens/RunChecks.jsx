@@ -15,10 +15,15 @@ export default function RunChecks({ go, engagement, overview, refresh, runId, se
   const [status, setStatus] = useState("");
   const [text, setText] = useState("");
   const [open, setOpen] = useState(null); // the check whose procedure is shown
+  const [cfg, setCfg] = useState(null); // saved analytics settings
+  useEffect(() => {
+    setCfg(null);
+    if (engagement) api.settings(engagement).then((d) => { setCfg(d); setPs(d.settings.review.period_start || ""); setPe(d.settings.review.period_end || ""); }).catch(() => {});
+  }, [engagement]);
   useEffect(() => { setData(null); if (engagement && runId) api.checks(engagement, runId).then(setData).catch((e) => setErr(e.message)); }, [engagement, runId, overview]);
   const groups = useMemo(() => [...new Set((data?.checks || []).map((c) => c.group))], [data]);
   const statuses = useMemo(() => [...new Set((data?.checks || []).map((c) => c.status))], [data]);
-  if (!engagement) return <><Header eyebrow="Step 5" title="Run checks" /><NeedEngagement go={go} /></>;
+  if (!engagement) return <><Header eyebrow="Step 7" title="Run checks" /><NeedEngagement go={go} /></>;
 
   const running = job && job.state === "running";
   const start = async () => {
@@ -44,17 +49,17 @@ export default function RunChecks({ go, engagement, overview, refresh, runId, se
   const rows = (data?.checks || []).filter((c) => (!group || c.group === group) && (!status || c.status === status) && (!t || c.ref.toLowerCase().includes(t) || c.title.toLowerCase().includes(t)));
   return (
     <>
-      <Header eyebrow="Step 5" title="Run checks">
+      <Header eyebrow="Step 7" title="Run checks">
         {runId && !running && <Btn kind="ghost" onClick={() => go("exceptions")}>Review exceptions</Btn>}
         <Btn disabled={running || !overview?.steps.readiness || !sheets.length} onClick={start}>{running ? "Running…" : "Run checks"}</Btn>
       </Header>
       <Card>
         <div className="grid4">
-          <div className="field"><span className="label">Sheets</span>
-            <div className="chips">{["a20", "a21"].map((s) => <button key={s} disabled={state?.catalog?.[s]?.implemented === 0} title={state?.catalog?.[s]?.implemented === 0 ? "No checks of this sheet are built yet" : undefined} className={"chip" + (sheets.includes(s) ? " on" : "")} aria-pressed={sheets.includes(s)} onClick={() => setSheets(sheets.includes(s) ? sheets.filter((x) => x !== s) : [...sheets, s])}>{s.toUpperCase()} · {state?.catalog?.[s]?.implemented ?? "…"} built</button>)}</div>
+          <div className="field"><span className="label">Analytics</span>
+            <div className="chips">{[["a20", "Core analytics"], ["a21", "Extended analytics"]].map(([s, label]) => <button key={s} disabled={state?.catalog?.[s]?.implemented === 0} title={state?.catalog?.[s]?.implemented === 0 ? "None of these analytics are built yet" : undefined} className={"chip" + (sheets.includes(s) ? " on" : "")} aria-pressed={sheets.includes(s)} onClick={() => setSheets(sheets.includes(s) ? sheets.filter((x) => x !== s) : [...sheets, s])}>{label} · {state?.catalog?.[s]?.implemented ?? "…"}{state?.catalog?.[s]?.implemented === 0 ? ` of ${state.catalog[s].total} built` : ""}</button>)}</div>
           </div>
           <Field id="ps" label="Period start (blank = first tape)"><input id="ps" type="date" value={ps} onChange={(e) => setPs(e.target.value)} /></Field>
-          <Field id="pe" label="Period end (blank = latest tape)"><input id="pe" type="date" value={pe} onChange={(e) => setPe(e.target.value)} /></Field>
+          <Field id="pe" label="Cut-off date (blank = latest tape)"><input id="pe" type="date" value={pe} onChange={(e) => setPe(e.target.value)} /></Field>
           {overview && overview.runs.length > 0 && (
             <Field id="run" label="Run to show">
               <select id="run" value={runId || ""} onChange={(e) => setRunId(e.target.value)}>
@@ -63,11 +68,20 @@ export default function RunChecks({ go, engagement, overview, refresh, runId, se
             </Field>
           )}
         </div>
+        {cfg && (
+          <div className="inline small">
+            <span className="muted">Settings for this run:</span>
+            <span className="badge violet">{cfg.parameters.filter((p) => p.value !== null && p.value !== undefined).length} parameters set for this client</span>
+            <span className="badge gray">Periods: {{ tape: "each tape", month: "monthly", quarter: "quarterly", half_year: "half-yearly", year: "financial year", custom: "custom" }[cfg.settings.periods.mode]}</span>
+            <span className="badge gray">Sample {cfg.settings.outputs.sample_size} LANs · top {cfg.settings.outputs.risk_customers} customers</span>
+            <button className="link" onClick={() => go("settings")}>Edit settings</button>
+          </div>
+        )}
         {!overview?.steps.readiness && <p className="muted">Load at least one report before running the checks.</p>}
         {job && (
           <>
             <div className="between"><span>{running ? `${job.done} of ${job.total} checks · running ${job.current}` : job.state === "done" ? "Run finished" : "Run failed"}</span><span className="muted">{pct}%</span></div>
-            <div className="bar" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}><div style={{ width: (job.state === "done" ? 100 : pct) + "%" }} /></div>
+            <div className={"bar" + (running ? " run" : "")} role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}><div style={{ width: (job.state === "done" ? 100 : pct) + "%" }} /></div>
             {job.state === "done" && job.result && <p className="muted small">{Object.entries(job.result.by_status).map(([k, v]) => `${k}: ${v}`).join(" · ")}</p>}
           </>
         )}

@@ -277,6 +277,8 @@ class Service:
             "load": bool(loads),
             "mapping": bool(loads) and not needs_mapping and to_review == 0,
             "readiness": bool(silver),
+            "find": bool(silver),
+            "settings": (e.root / "settings.yaml").exists(),
             "run": latest is not None,
             "exceptions": latest is not None and open_ == 0,
             "analytics": any(r.report == "ead" for r in silver),
@@ -301,7 +303,7 @@ class Service:
                 ["Standardised tables", str(e.root / "silver")],
                 ["Header mappings", str(e.mappings_dir)],
                 ["Check results", str(e.root / "results")],
-                ["Exports (Excel, PDF)", str(e.root / "exports")],
+                ["Exports (Excel, CSV, PDF)", str(e.root / "exports")],
             ],
         }
 
@@ -512,7 +514,13 @@ class Service:
                 for r in last.sort_values("pos", ascending=False).to_dict(orient="records")
             ]
             dpd = pf.dpd_mix(con)
+            from lekha.reporting.dashboard import dashboard
+            from lekha.reporting.results import list_runs
+
+            runs = list_runs(e)
+            run = self._run(e, runs[0]["run_id"]) if runs else None
             return {
+                "dash": jsonable(dashboard(con, run)),
                 "tapes": jsonable(pf.tapes(con)),
                 "latest_tape": jsonable(latest),
                 "aum": records(aum),
@@ -557,26 +565,154 @@ class Service:
         return self._run_cache[ck]
 
     def start_run(self, name: str, body: dict) -> dict[str, Any]:
-        from lekha.checks import run_checks
+        from lekha import settings as cfg
+        from lekha.checks import load_catalog, run_checks
 
         e = self.eng(name)
         sheets = tuple(s for s in (body.get("sheets") or ["a20"]) if s in ("a20", "a21"))
-        ps = _parse_date(body.get("period_start"), "period start")
-        pe = _parse_date(body.get("period_end"), "period end")
+        st = cfg.load_settings(e)
+        ps = _parse_date(body.get("period_start") or st["review"]["period_start"], "period start")
+        pe = _parse_date(body.get("period_end") or st["review"]["period_end"], "period end")
         if not any(r.status == "silver" for r in Manifest.read(e).current_loads()):
             raise ApiError(400, "Load data first: no report is loaded yet.")
+        params = cfg.check_params(e, load_catalog(sheets=sheets or ("a20",)))
+        closing = None
+        if st["periods"]["mode"] != "tape":
+            closing = [p["closing_tape"] for p in cfg.periods(e, self._tapes(e)) if p["tapes"]]
 
         def work(job: Job):
             def tick(done: int, total: int, ref: str) -> None:
                 job.done, job.total, job.current = done, total, ref
 
             s = run_checks(
-                e, sheets=sheets or ("a20",), period_start=ps, period_end=pe, progress=tick
+                e,
+                sheets=sheets or ("a20",),
+                period_start=ps,
+                period_end=pe,
+                params=params,
+                period_tapes=closing,
+                progress=tick,
             )
             job.done = job.total
             return {"run_id": s.run_id, "by_status": s.by_status()}
 
         return self._start_job("Run checks", e.root.name, work)
+
+    # -- analytics settings (cut-off, limits, periods, outputs)
+
+    @staticmethod
+    def _tapes(e: Engagement) -> list:
+        from lekha import tools
+
+        if not e.catalog_path.exists():
+            return []
+        con = tools._connect(e)
+        try:
+            return [r[0] for r in con.execute("SELECT tape FROM v_tapes ORDER BY 1").fetchall()]
+        except Exception:  # noqa: BLE001 - no EAD loaded
+            return []
+        finally:
+            con.close()
+
+    def settings(self, name: str) -> dict[str, Any]:
+        from lekha import settings as cfg
+        from lekha.checks import load_catalog
+
+        e = self.eng(name)
+        st = cfg.load_settings(e)
+        params = cfg.parameter_catalog(load_catalog(sheets=("a20", "a21")))
+        for p in params:
+            p["value"] = st["params"].get(p["name"])
+        tapes = self._tapes(e)
+        preview = {
+            mode: [
+                {"name": p["name"], "start": p["start"], "end": p["end"], "tapes": len(p["tapes"]),
+                 "closing_tape": p["closing_tape"]}
+                for p in cfg.periods(None, tapes, {"periods": {**st["periods"], "mode": mode}})
+            ]
+            for mode in ("tape", "month", "quarter", "half_year", "year", "custom")
+        }  # fmt: skip
+        return jsonable(
+            {
+                "settings": st,
+                "defaults": cfg.DEFAULTS,
+                "sections": [{"id": k, "title": t} for k, t in cfg.SECTIONS],
+                "parameters": params,
+                "tapes": tapes,
+                "periods": preview,
+            }
+        )
+
+    def save_settings(self, name: str, body: dict) -> dict[str, Any]:
+        from lekha import settings as cfg
+
+        e = self.eng(name)
+        try:
+            cfg.save_settings(e, body.get("settings") or {})
+        except ValueError as exc:
+            raise ApiError(400, str(exc)) from exc
+        return self.settings(name)
+
+    # -- tools: find records, SQL, system
+
+    def sources(self, name: str) -> dict[str, Any]:
+        from lekha import tools
+
+        return tools.sources(self.eng(name))
+
+    def find(self, name: str, body: dict) -> dict[str, Any]:
+        from lekha import tools
+
+        try:
+            return tools.find_records(
+                self.eng(name),
+                body.get("table") or "*",
+                body.get("column") or "",
+                body.get("op") or "equals",
+                str(body.get("value") or ""),
+            )
+        except ValueError as exc:
+            raise ApiError(400, str(exc)) from exc
+
+    def sql_schema(self, name: str) -> dict[str, Any]:
+        from lekha import tools
+
+        return tools.sql_schema(self.eng(name))
+
+    def sql(self, name: str, body: dict) -> dict[str, Any]:
+        from lekha import tools
+
+        e = self.eng(name)
+        try:
+            if body.get("export"):
+                p = tools.export_sql(e, body.get("query") or "")
+                return {"file": p.name, "folder": str(p.parent), "path": str(p)}
+            return tools.run_sql(e, body.get("query") or "")
+        except ValueError as exc:
+            raise ApiError(400, str(exc)) from exc
+
+    def system(self) -> dict[str, Any]:
+        from lekha import tools
+
+        out = tools.system_status(self.workspace)
+        out["busy"] = self.busy.view() if self.busy else None
+        return out
+
+    def system_limits(self, body: dict) -> dict[str, Any]:
+        from lekha import tools
+
+        try:
+            tools.set_engine_limits(body)
+        except ValueError as exc:
+            raise ApiError(400, str(exc)) from exc
+        return self.system()
+
+    def system_clear(self, body: dict) -> dict[str, Any]:
+        from lekha import tools
+
+        if self.busy:
+            raise ApiError(409, "Wait for the running task to finish first.")
+        return {"freed": tools.clear_spill(self.workspace), **self.system()}
 
     def start_demo(self, body: dict) -> dict[str, Any]:
         name = (body.get("name") or "demo").strip()
@@ -595,7 +731,7 @@ class Service:
                 job.current = msg
 
             e, s = workflow.run_demo(self.workspace, name, loans, progress=say)
-            say("Writing the Excel working papers")
+            say("Writing the analytics workbook")
             write_working_papers(e, s.run_id)
             try:
                 from lekha.reporting import write_summary_pdf
@@ -740,12 +876,24 @@ class Service:
 
     def exports(self, name: str) -> list[dict[str, Any]]:
         e = self.eng(name)
+
+        def kind(f: Path) -> str:
+            if f.is_dir():
+                return "Exception lists (CSV folder)"
+            return "PDF summary" if f.suffix.lower() == ".pdf" else "Analytics workbook (Excel)"
+
+        def size(f: Path) -> int:
+            if f.is_dir():
+                return round(sum(c.stat().st_size for c in f.glob("*.csv")) / 1024)
+            return round(f.stat().st_size / 1024)
+
         return [
             {
                 "file": f.name,
                 "run_id": f.parent.name.split("=", 1)[-1],
-                "kind": "PDF summary" if f.suffix.lower() == ".pdf" else "Excel working papers",
-                "size_kb": round(f.stat().st_size / 1024),
+                "kind": kind(f),
+                "folder": f.is_dir(),
+                "size_kb": size(f),
                 "modified": datetime.fromtimestamp(f.stat().st_mtime).isoformat(timespec="seconds"),
                 "path": str(f.relative_to(e.root / "exports")).replace("\\", "/"),
             }
@@ -775,7 +923,7 @@ class Service:
     def open_export(self, name: str, body: dict) -> dict[str, Any]:
         """Open an export with its default program, or show it in its folder (reveal).
         The engine runs on the reviewer's own computer, so this opens it there."""
-        p = self.export_file(name, body.get("path") or "")
+        p = self.export_file(name, body.get("path") or "", folders=True)
         reveal = bool(body.get("reveal"))
         try:
             if sys.platform == "win32":
@@ -798,10 +946,12 @@ class Service:
             raise ApiError(400, f"Could not open {p.name}: {exc}") from exc
         return {"opened": p.name, "reveal": reveal}
 
-    def export_file(self, name: str, rel: str) -> Path:
+    def export_file(self, name: str, rel: str, folders: bool = False) -> Path:
         e = self.eng(name)
         base = (e.root / "exports").resolve()
         p = (base / rel).resolve()
+        if base in p.parents and folders and p.is_dir() and p.name.endswith("_csv"):
+            return p
         if base not in p.parents or not p.is_file() or p.suffix.lower() not in (".xlsx", ".pdf"):
             raise ApiError(404, "no such export")
         return p
@@ -838,6 +988,15 @@ _ROUTES: list[tuple[str, re.Pattern, str]] = [
         ("POST", r"/e/(?P<name>[^/]+)/exports", "export"),
         ("GET", r"/e/(?P<name>[^/]+)/exports/file", "export_file"),
         ("POST", r"/e/(?P<name>[^/]+)/exports/open", "open_export"),
+        ("GET", r"/e/(?P<name>[^/]+)/settings", "settings"),
+        ("POST", r"/e/(?P<name>[^/]+)/settings", "save_settings"),
+        ("GET", r"/e/(?P<name>[^/]+)/sources", "sources"),
+        ("POST", r"/e/(?P<name>[^/]+)/find", "find"),
+        ("GET", r"/e/(?P<name>[^/]+)/sql", "sql_schema"),
+        ("POST", r"/e/(?P<name>[^/]+)/sql", "sql"),
+        ("GET", r"/system", "system"),
+        ("POST", r"/system/limits", "system_limits"),
+        ("POST", r"/system/clear", "system_clear"),
     ]
 ]
 
@@ -919,8 +1078,8 @@ def make_handler(svc: Service, token: str, static_dir: Path | None, port: int):
                 ctype = mimetypes.guess_type(p.name)[0] or "application/octet-stream"
                 disp = f'attachment; filename="{p.name}"'
                 return self._send(200, p.read_bytes(), ctype, {"Content-Disposition": disp})
-            elif fn in ("state",):
-                out = svc.state()
+            elif fn in ("state", "system"):
+                out = getattr(svc, fn)()
             elif fn == "job":
                 out = svc.job(args["job_id"])
             elif fn == "folder":
@@ -937,7 +1096,9 @@ def make_handler(svc: Service, token: str, static_dir: Path | None, port: int):
                     raise ApiError(400, "body must be JSON") from exc
                 if not isinstance(body, dict):
                     raise ApiError(400, "body must be a JSON object")
-                if fn == "set_workspace":
+                if fn in ("system_limits", "system_clear"):
+                    out = getattr(svc, fn)(body)
+                elif fn == "set_workspace":
                     out = svc.set_workspace(body.get("path", ""))
                 elif fn == "create":
                     out = svc.create(body.get("name", ""))
@@ -1040,6 +1201,9 @@ def serve(
 ) -> None:
     """Run the server until interrupted. ``ready(url)`` is called once it listens, with the
     address that opens the app (token included)."""
+    from lekha.tools import load_engine_limits
+
+    load_engine_limits()  # memory / threads the auditor set on the System screen
     svc = Service(workspace or workflow.default_workspace())
     token = token or secrets.token_urlsafe(24)
     httpd = LocalServer(("127.0.0.1", port), None)

@@ -1,17 +1,8 @@
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { Header, Card, Btn, Badge, Ring, Stat } from "../ui.jsx";
 import { STEPS } from "../steps.js";
-import { api } from "../api.js";
-
-const CELL = { P: "lime", O: "orange", "N/A": "gray" };
 
 export default function Home({ go, done, overview, state, engagement, runId }) {
-  const [closure, setClosure] = useState([]);
-  const [err, setErr] = useState("");
-  useEffect(() => {
-    setClosure([]); setErr("");
-    if (engagement && runId) api.closure(engagement, runId).then(setClosure).catch((e) => setErr(e.message));
-  }, [engagement, runId, overview]);
   const count = STEPS.filter((s) => done[s.id]).length;
   const pct = Math.round((count / STEPS.length) * 100);
   const next = STEPS.find((s) => !done[s.id]);
@@ -19,7 +10,7 @@ export default function Home({ go, done, overview, state, engagement, runId }) {
   const a21 = state?.catalog?.a21;
   return (
     <>
-      <Header eyebrow={engagement || "No engagement open"} title="Review pipeline">
+      <Header eyebrow={engagement || "No engagement open"} title="Overview">
         {next && <Btn onClick={() => go(next.id)}>Continue: {next.label}</Btn>}
       </Header>
       <div className="grid3">
@@ -27,7 +18,7 @@ export default function Home({ go, done, overview, state, engagement, runId }) {
           <Ring pct={pct} />
           <div><div className="hero-title">{count} of {STEPS.length} steps done</div><p>Each step's status comes from the engagement's own files. Pick up where you left off.</p></div>
         </div>
-        <Stat tone="lime" label="Checks in the catalog" value={a20 ? a20.implemented : "–"} sub={a20 ? `A20 checks that run · A21: ${a21.implemented} of ${a21.total} built` : "Loading…"} />
+        <Stat tone="lime" label="Analytics in the library" value={a20 ? a20.implemented + a21.implemented : "–"} sub={a20 ? `Run in audit-process order · ${a21.total - a21.implemented} more planned` : "Loading…"} />
         <Stat label="Open exceptions" value={done.run ? (overview?.open_exceptions ?? 0).toLocaleString("en-IN") : "–"} sub={done.run ? "In the latest run, awaiting a disposition" : "Run checks first"} />
       </div>
       <div className="split">
@@ -47,24 +38,19 @@ export default function Home({ go, done, overview, state, engagement, runId }) {
           {overview && overview.needs_mapping.length > 0 && <p className="err">Key columns not mapped for: {overview.needs_mapping.join(", ")}. Open Column mapping.</p>}
         </Card>
         <Card className="grow1">
-          <h2>A27 closure checklist</h2>
-          <p className="muted">From the selected run. Ind AS, TOC &amp; TOD and Sample Docs stay open for the auditor; the Excel working papers have the full sheet.</p>
-          {!runId && <p className="muted">Run the checks to fill this in.</p>}
-          {err && <p className="err">{err}</p>}
+          <h2>Tools</h2>
+          <p className="sub">Look into the data at any step.</p>
           <div className="stack">
-            {closure.filter((r) => r.checks > 0).map((r) => (
-              <div key={r.sl} className="check" title={r.basis}>
-                <span className="grow">{r.particulars}<br /><span className="muted small">{r.basis}</span></span>
-                <Badge tone={CELL[r.data_status]}>Data {r.data_status}</Badge>
-                <Badge tone={CELL[r.analytics]}>Analytics {r.analytics}</Badge>
-              </div>
+            {[["find", "Find records", "Any LAN, customer or value across every file loaded"], ["settings", "Analytics settings", "Cut-off date, limits, tolerances, periods and sample size"], ["sql", "SQL workbench", "Your own queries on the loaded data, read-only"], ["system", "System monitor", "Memory and processor use, engine limits"]].map(([id, t, sub]) => (
+              <button key={id} className="tl-row" onClick={() => go(id)}><span className="grow left"><b>{t}</b><br /><span className="muted small">{sub}</span></span><span className="muted">→</span></button>
             ))}
           </div>
-          {closure.some((r) => r.checks === 0) && (
-            <details><summary className="muted">{closure.filter((r) => r.checks === 0).length} areas outside loan analytics (the auditor completes them)</summary>
-              <p className="small">{closure.filter((r) => r.checks === 0).map((r) => r.particulars).join(" · ")}</p>
-            </details>
-          )}
+          {runId && <>
+            <hr className="sep" />
+            <h3>Outputs of the latest run</h3>
+            <p className="muted small" style={{ margin: 0 }}>One Excel workbook (lead sheet in process order, exception register, LAN-wise view, customer risk profile, TOC/TOD sample, trends, control totals, data profile) and a folder of CSVs with every exception.</p>
+            <div><Btn kind="ghost" onClick={() => go("outputs")}>Go to Outputs</Btn></div>
+          </>}
         </Card>
       </div>
     </>

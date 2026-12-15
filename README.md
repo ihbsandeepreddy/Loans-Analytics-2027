@@ -2,9 +2,9 @@
 
 A local-first analytics app for NBFC loan-book reviews (SRE 2410 limited reviews). It lands
 client loan reports as Parquet, standardises them to the A25 column dictionary of the
-audit-program workbook, runs the A20 procedures as a catalog of checks on DuckDB, and gives
-the auditor dashboards, Excel working papers and a PDF summary with the A27 closure
-checklist. The 66 A21 advanced checks are specified but not built yet.
+audit-program workbook, runs the analytics (in the order of the audit process) as a catalog
+of checks on DuckDB, and gives the auditor dashboards, one Excel analytics workbook with CSV
+exception lists, and a PDF summary. 142 analytics run today; 66 more are specified.
 
 See [docs/INTERFACES.md](docs/INTERFACES.md) for the contracts between modules.
 
@@ -103,14 +103,31 @@ Everything is done from the browser, in the order of the left menu:
    each suggested or unmatched header (or ignore it) and save; the data is rebuilt for every
    loaded tape of that report.
 5. **Data readiness** - what was received, rejected rows, missing required columns.
-6. **Run checks** - pick A20 (and A21 when built), optionally a period, and run. A progress bar
-   shows each check. A check whose data was not received shows *Not run, data not received*.
-7. **Exception explorer** - filter exceptions, record dispositions (reviewer initials and a
+6. **Find records** - look up any LAN, customer or value across every loaded file.
+7. **Analytics settings** - cut-off date, limits and tolerances for this client (87 found
+   across the analytics), review periods (tape, month, quarter, half-year, year or custom),
+   risk scoring, the customer risk profile size and the TOC/TOD sample size.
+8. **Run checks** - run the analytics with the saved settings. A progress bar shows each
+   check. A check whose data was not received shows *Not run, data not received*.
+9. **Exception explorer** - filter exceptions, record dispositions (reviewer initials and a
    comment), and open a LAN's history. **Engagement home** and **Portfolio analytics** give the
    overview.
-8. **Outputs** - export the Excel working papers (with the A27 closure sheet) and the PDF
-   summary, and download any export. Files are kept in `<engagement>\exports\` and never
-   overwritten.
+10. **Outputs** - export the analytics workbook (how to use, summary, lead sheet, exception
+   register, LAN-wise view, customer risk profile, TOC/TOD sample, trends, control totals,
+   data profile) with a folder of CSVs holding every exception, and the PDF summary. Files
+   are kept in `<engagement>\exports\` and never overwritten.
+
+Tools in the desktop app: **SQL workbench** (read-only queries on the loaded data) and
+**System monitor** (memory and processor use; the engine's memory and thread limits).
+
+## Built for large books
+
+Every client file is converted once to compressed Parquet (Bronze: the text as received;
+Silver: typed, standard columns, PII tokenised) and queried in place by DuckDB through views
+in `catalog.duckdb`. Nothing loads a whole file into Python: CSVs stream through Arrow,
+analytics and exports run as DuckDB queries, and DuckDB spills to `<engagement>\.tmp` when
+data exceeds its memory limit (2 GB by default; change it on System monitor). Measured on a
+16 GB laptop: 2 crore rows load in about a minute at 2.2 GB peak memory.
 
 Keep the workspace folder out of shared or synced locations you do not control: it holds the
 client files.
@@ -179,7 +196,9 @@ con.sql("SELECT product_code, sum(outstanding_principal) FROM silver_ead GROUP B
 | `src/lekha/intake/` | Read files, find header row, detect report, map headers, type to Silver |
 | `src/lekha/checks/` | Check engine: runs `checks/a20` / `checks/a21` specs and writes Results |
 | `src/lekha/review.py` | Auditor dispositions of exceptions (append-only log) |
-| `src/lekha/reporting/` | Run read-back, Excel working papers, PDF summary, A27 closure checklist, dashboard queries |
+| `src/lekha/reporting/` | Run read-back, analytics workbook and CSVs (`workbook.py`, `insights.py`), PDF summary, dashboard queries |
+| `src/lekha/settings.py` | Per-engagement analytics settings: parameters, periods, outputs, scoring |
+| `src/lekha/tools.py`, `limits.py` | Find records, SQL workbench, system monitor; engine memory and threads |
 | `src/lekha/ui/` | Streamlit dashboards (`lekha ui`) |
 | `checks/` | The 208 check specs and their implementations |
 | `synthetic/` | Synthetic loan-book generator with planted exceptions (tests only) |

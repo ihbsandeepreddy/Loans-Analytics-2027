@@ -85,7 +85,7 @@ export default function Start({ go, state, refreshState, engagement, setEngageme
       <div className="split">
         <Card className="grow1">
           <h2>Try with a synthetic book</h2>
-          <p className="muted">Generates made-up loans with planted exceptions (no client data), loads them, runs the A20 checks and writes the Excel and PDF. It takes several minutes on a typical laptop (about 5 for 1,000 loans) and longer for bigger books. You can keep using other steps meanwhile.</p>
+          <p className="muted">Generates made-up loans with planted exceptions (no client data), loads them, runs the analytics and writes the Excel workbook, CSVs and PDF. It takes several minutes on a typical laptop (about 5 for 1,000 loans) and longer for bigger books. You can keep using other steps meanwhile.</p>
           <div className="split">
             <Field id="dn" label="Engagement name"><input id="dn" value={demoName} onChange={(e) => setDemoName(e.target.value)} /></Field>
             <Field id="dl" label="Loans (1,000 to 20,000)"><input id="dl" type="number" min="1000" max="20000" step="500" value={loans} onChange={(e) => setLoans(e.target.value)} /></Field>

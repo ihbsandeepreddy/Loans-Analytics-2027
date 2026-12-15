@@ -8,7 +8,7 @@ export default function Outputs({ go, engagement, runId, overview, refresh }) {
   const [msg, setMsg] = useState(["", ""]);
   const load = () => api.exports(engagement).then(setList).catch((e) => setMsg(["err", e.message]));
   useEffect(() => { if (engagement) load(); }, [engagement]);
-  if (!engagement) return <><Header eyebrow="Step 8" title="Outputs" /><NeedEngagement go={go} /></>;
+  if (!engagement) return <><Header eyebrow="Step 10" title="Outputs" /><NeedEngagement go={go} /></>;
 
   const make = async (kind) => {
     setBusy(kind); setMsg(["", ""]);
@@ -39,22 +39,26 @@ export default function Outputs({ go, engagement, runId, overview, refresh }) {
   const Row = (f) => (
     <div className="row" key={f.path}>
       <span className="grow left"><b>{f.kind}</b><br /><span className="muted small">{f.file} · {f.modified.replace("T", " ")} · {f.size_kb.toLocaleString("en-IN")} KB</span></span>
-      <Btn kind="ghost" onClick={() => open(f, false)}>Open</Btn>
-      <button className="chip" onClick={() => open(f, true)}>Show in folder</button>
-      <button className="chip" onClick={() => download(f)}>Save a copy…</button>
+      <Btn kind="ghost" onClick={() => open(f, false)}>{f.folder ? "Open folder" : "Open"}</Btn>
+      {!f.folder && <button className="chip" onClick={() => open(f, true)}>Show in folder</button>}
+      {!f.folder && <button className="chip" onClick={() => download(f)}>Save a copy…</button>}
     </div>
   );
   return (
     <>
-      <Header eyebrow="Step 8" title="Outputs" />
+      <Header eyebrow="Step 10" title="Outputs" />
       <div className="split">
         <Card className="grow1">
           <h2>Export</h2>
           {runId ? <p className="muted">For the run of {run?.created_at?.replace("T", " ")}. Files go to the engagement’s exports folder and are never overwritten.</p>
             : <p className="muted">No check run yet: run the checks first.</p>}
+          <ul className="small muted" style={{ margin: 0, paddingLeft: 18, lineHeight: 1.7 }}>
+            <li><b>Workbook:</b> how to use, summary, analytics lead sheet, exception register, LAN-wise exceptions, customer risk profile, TOC/TOD sample, trend analysis, control totals and data profile.</li>
+            <li><b>CSV folder:</b> every exception in full, one file per client report (Excel stops at about 10 lakh rows).</li>
+          </ul>
           <div className="stack">
-            <Btn disabled={!!busy || !runId} onClick={() => make("xlsx")}>{busy === "xlsx" ? "Writing…" : "Excel working papers"}</Btn>
-            <Btn kind="ghost" disabled={!!busy || !runId} onClick={() => make("pdf")}>{busy === "pdf" ? "Writing…" : "PDF summary with A27"}</Btn>
+            <Btn disabled={!!busy || !runId} onClick={() => make("xlsx")}>{busy === "xlsx" ? "Writing…" : "Analytics workbook (Excel + CSV)"}</Btn>
+            <Btn kind="ghost" disabled={!!busy || !runId} onClick={() => make("pdf")}>{busy === "pdf" ? "Writing…" : "PDF summary"}</Btn>
           </div>
           <Msg tone={msg[0]}>{msg[1]}</Msg>
         </Card>

@@ -6,10 +6,10 @@ Start with ``python -m lekha ui`` (or ``start-lekha.bat`` on Windows). Pages:
 * **Load data** - upload client files (or pick a folder) with the tape date and PII key.
 * **Column mapping** - confirm or correct how client headers map to A25 names.
 * **Data readiness** - what was received, rejected rows, missing columns.
-* **Run checks** - run A20 / A21 with a progress bar.
+* **Run checks** - run the analytics with a progress bar.
 * **Exception explorer** - filter, record dispositions, open a LAN.
 * **Portfolio analytics** - principal outstanding, disbursements, DPD, NPA, migration.
-* **Outputs** - export the Excel working papers and the PDF summary, and download them.
+* **Outputs** - export the analytics workbook (with CSVs) and the PDF summary.
 
 Everything stays in the engagement folder on this computer.
 """
@@ -199,7 +199,7 @@ def start() -> None:
         st.subheader("Try with a synthetic book")
         st.caption(
             "Generates made-up loans with planted exceptions (no client data), loads them "
-            "and runs the 142 A20 checks. Takes about a minute."
+            "and runs the 142 analytics. Takes about a minute."
         )
         dname = st.text_input("Engagement name", value="demo")
         loans = st.number_input("Loans", min_value=1000, max_value=20000, value=1000, step=500)
@@ -228,7 +228,7 @@ def start() -> None:
                 ("Standardised tables", E.root / "silver", "A25 names, typed, PII tokenised"),
                 ("Header mappings", E.mappings_dir, "edited on Column mapping"),
                 ("Check results", E.root / "results", "one folder per run"),
-                ("Exports (Excel, PDF)", E.root / "exports", "download them on Outputs"),
+                ("Exports (Excel, CSV, PDF)", E.root / "exports", "download them on Outputs"),
             ],
             columns=["What", "Folder", "Note"],
         ).astype(str),
@@ -605,7 +605,7 @@ def check_runs() -> None:
     if not _need_run():
         return
     run, checks, _ = _run(root, run_id, _review_stamp(root))
-    st.caption("Export the Excel working papers and the PDF summary on **Outputs**.")
+    st.caption("Export the analytics workbook and the PDF summary on **Outputs**.")
     c = st.columns(3)
     groups = c[0].multiselect("Group", sorted(checks.group.unique()))
     statuses = c[1].multiselect("Status", sorted(checks.status.unique()))
@@ -808,11 +808,11 @@ def outputs() -> None:
     st.caption(f"Files are saved in {E.root / 'exports'} and are never overwritten.")
     if run_id is not None:
         xl, pdf = st.columns(2)
-        if xl.button("Export working papers (Excel)", type="primary"):
+        if xl.button("Export analytics workbook (Excel + CSV)", type="primary"):
             with st.spinner("Writing the workbook..."):
                 out = write_working_papers(E, run_id)
             xl.success(f"Saved {out.name}")
-        if pdf.button("Export summary (PDF, with A27 checklist)", type="primary"):
+        if pdf.button("Export summary (PDF)", type="primary"):
             try:
                 with st.spinner("Writing the PDF..."):
                     out = write_summary_pdf(E, run_id)
@@ -830,6 +830,19 @@ def outputs() -> None:
     for i, f in enumerate(files):
         c = st.columns([4, 2, 1])
         c[0].markdown(f"**{f.name}**  \n:gray[{f.parent.name}]")
+        if f.is_dir():  # the exception CSVs: download as one zip
+            import io
+            import zipfile
+
+            buf = io.BytesIO()
+            with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+                for x in sorted(f.glob("*.csv")):
+                    z.write(x, x.name)
+            c[1].caption(f"{buf.tell() / 1024:,.0f} KB zipped")
+            c[2].download_button(
+                "Download", buf.getvalue(), file_name=f.name + ".zip", key=f"dl{i}"
+            )
+            continue
         c[1].caption(f"{f.stat().st_size / 1024:,.0f} KB")
         mime = (
             "application/pdf"

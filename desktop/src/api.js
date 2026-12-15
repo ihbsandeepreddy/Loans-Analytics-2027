@@ -63,12 +63,20 @@ export const api = {
   runChecks: (name, body) => call("POST", e(name) + "/runs", { body }),
   checks: (name, run) => call("GET", e(name) + "/runs/" + run + "/checks"),
   exceptions: (name, run, query) => call("GET", e(name) + "/runs/" + run + "/exceptions", { query }),
-  closure: (name, run) => call("GET", e(name) + "/runs/" + run + "/closure"),
   dispose: (name, body) => call("POST", e(name) + "/dispositions", { body }),
   exports: (name) => call("GET", e(name) + "/exports"),
   exportRun: (name, kind, run_id) => call("POST", e(name) + "/exports", { body: { kind, run_id } }),
   download: (name, path) => call("GET", e(name) + "/exports/file", { query: { path } }),
   openExport: (name, path, reveal = false) => call("POST", e(name) + "/exports/open", { body: { path, reveal } }),
+  settings: (name) => call("GET", e(name) + "/settings"),
+  saveSettings: (name, settings) => call("POST", e(name) + "/settings", { body: { settings } }),
+  sources: (name) => call("GET", e(name) + "/sources"),
+  find: (name, body) => call("POST", e(name) + "/find", { body }),
+  sqlSchema: (name) => call("GET", e(name) + "/sql"),
+  sql: (name, query, exp = false) => call("POST", e(name) + "/sql", { body: { query, export: exp } }),
+  system: () => call("GET", "/system"),
+  systemLimits: (body) => call("POST", "/system/limits", { body }),
+  systemClear: () => call("POST", "/system/clear", { body: {} }),
 };
 
 // Poll a background task until it ends; onTick gets each update.
@@ -91,3 +99,11 @@ export const money = (v) => {
 };
 export const crore = (v) => (v === null || v === undefined ? "-" : "₹ " + (Number(v) / 1e7).toLocaleString("en-IN", { maximumFractionDigits: 2 }) + " cr");
 export const count = (v) => (v === null || v === undefined ? "-" : Number(v).toLocaleString("en-IN"));
+
+export const bytes = (v) => {
+  if (v === null || v === undefined) return "-";
+  const u = ["B", "KB", "MB", "GB", "TB"]; let n = Number(v), i = 0;
+  while (n >= 1024 && i < u.length - 1) { n /= 1024; i++; }
+  return n.toLocaleString("en-IN", { maximumFractionDigits: i > 2 ? 1 : 0 }) + " " + u[i];
+};
+export const pct = (v, d = 1) => (v === null || v === undefined || v === "" ? "-" : Number(v).toFixed(d) + "%");

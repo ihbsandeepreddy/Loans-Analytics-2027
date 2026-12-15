@@ -60,7 +60,9 @@ function smokeTest(win) {
 
 async function createWindow() {
   const win = new BrowserWindow({
-    width: 1440, height: 920, minWidth: 1100, minHeight: 700, backgroundColor: "#eceaf4",
+    width: 1440, height: 920, minWidth: 1100, minHeight: 700, backgroundColor: "#0f1117",
+    icon: path.join(__dirname, "..", "public", process.platform === "win32" ? "lekha.ico" : "lekha.png"),
+    title: "Lekhāparīkṣā",
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true },
   });
   // Links that leave the app open in the default browser, never inside the app window.
@@ -84,6 +86,7 @@ async function createWindow() {
 
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
+  if (process.platform === "win32") app.setAppUserModelId("Lekhaparikhsa"); // taskbar uses our icon
   app.whenReady().then(createWindow);
   app.on("window-all-closed", () => app.quit());
   app.on("quit", () => { if (engine) engine.kill(); });

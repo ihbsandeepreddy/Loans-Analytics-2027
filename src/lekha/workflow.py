@@ -275,11 +275,15 @@ def confirm_mappings(
 
 
 def list_exports(e: Engagement) -> list[Path]:
-    """Every exported file (Excel, PDF), newest first."""
+    """Every export (Excel, PDF, and the folders of exception CSVs), newest first."""
     d = e.root / "exports"
     if not d.is_dir():
         return []
-    files = [p for p in d.glob("run_id=*/*") if p.suffix.lower() in (".xlsx", ".pdf")]
+    files = [
+        p
+        for p in d.glob("run_id=*/*")
+        if p.suffix.lower() in (".xlsx", ".pdf") or (p.is_dir() and p.name.endswith("_csv"))
+    ]
     return sorted(files, key=lambda p: p.stat().st_mtime, reverse=True)
 
 
@@ -291,7 +295,7 @@ def run_demo(
     progress=None,
 ):
     """Generate a synthetic book (no client data) beside the engagement, load it, run the
-    A20 checks and return ``(engagement, run summary)``. Needs the repository's
+    analytics and return ``(engagement, run summary)``. Needs the repository's
     ``synthetic/`` folder and numpy/pandas."""
     import sys
 
@@ -314,6 +318,6 @@ def run_demo(
     generate(Config(n_loans=loans, seed=seed, plant=True), book)
     say("Loading the synthetic client files")
     ingest_synthetic(book, e, b"synthetic-demo-key")
-    say("Running the A20 checks")
+    say("Running the analytics")
     s = run_checks(e, sheets=("a20",))
     return e, s

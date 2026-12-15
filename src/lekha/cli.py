@@ -156,7 +156,7 @@ def _cmd_export(a: argparse.Namespace) -> int:
     out = write_working_papers(
         a.engagement, a.run_id, Path(a.out) if a.out else None, max_rows=a.max_rows
     )
-    print(f"working papers: {out}")
+    print(f"analytics workbook: {out}")
     return 0
 
 
@@ -169,7 +169,7 @@ def _cmd_summary(a: argparse.Namespace) -> int:
 
 
 def _cmd_demo(a: argparse.Namespace) -> int:
-    """Generate a synthetic loan book, load it, run the A20 checks and export the papers."""
+    """Generate a synthetic loan book, load it, run the analytics and export the workbook."""
     from lekha.reporting import write_working_papers
     from lekha.workflow import run_demo
 
@@ -180,7 +180,7 @@ def _cmd_demo(a: argparse.Namespace) -> int:
         print(f"the demo needs the repository's synthetic/ folder and its requirements: {exc}")
         return 2
     print(f"run {s.run_id}: {s.by_status()}")
-    print(f"working papers: {write_working_papers(e, s.run_id)}")
+    print(f"analytics workbook: {write_working_papers(e, s.run_id)}")
     try:
         from lekha.reporting import write_summary_pdf
 
@@ -275,7 +275,7 @@ def build_parser() -> argparse.ArgumentParser:
     st.add_argument("engagement")
     st.set_defaults(fn=_cmd_status)
 
-    chk = sub.add_parser("check", help="audit checks (A20 / A21)").add_subparsers(
+    chk = sub.add_parser("check", help="run the analytics").add_subparsers(
         dest="sub", required=True
     )
     cl = chk.add_parser("list", help="list the check catalog")
@@ -289,7 +289,9 @@ def build_parser() -> argparse.ArgumentParser:
     cr.add_argument("--period-end")
     cr.set_defaults(fn=_cmd_check_run)
 
-    ex = sub.add_parser("export", help="write the Excel working papers for a run")
+    ex = sub.add_parser(
+        "export", help="write the analytics workbook (and exception CSVs) for a run"
+    )
     ex.add_argument("engagement")
     ex.add_argument("--run-id", help="default: the newest run")
     ex.add_argument("--out", help="output .xlsx (default: exports/run_id=<id>/)")
@@ -302,7 +304,7 @@ def build_parser() -> argparse.ArgumentParser:
     dm.add_argument("--seed", type=int, default=2027)
     dm.set_defaults(fn=_cmd_demo)
 
-    sm = sub.add_parser("summary", help="write the PDF run summary with the A27 checklist")
+    sm = sub.add_parser("summary", help="write the PDF run summary")
     sm.add_argument("engagement")
     sm.add_argument("--run-id", help="default: the newest run")
     sm.add_argument("--out", help="output .pdf (default: exports/run_id=<id>/)")

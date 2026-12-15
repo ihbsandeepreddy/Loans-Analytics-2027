@@ -183,7 +183,8 @@ Write them to `engagement.results_dir(run_id)/exceptions.parquet` and `check_run
 `lekha.schemas.ddl(name, schema)` gives the DuckDB `CREATE TABLE`.
 
 `run.json` beside them is the run manifest: `run_id, engagement, created_at, period_start,
-period_end, as_on_date, sheets, refs, code_version` and `loads` (every current Silver load
+period_end, as_on_date, prev_tape` (the tape period-on-period analytics compared with),
+`sheets, refs, code_version` and `loads` (every current Silver load
 the run read: `load_id, report, as_on_date, source_name, sha256, rows_silver,
 rows_rejected`). Working papers print it so every number traces to a client file.
 
@@ -200,17 +201,26 @@ misstatement; Misstatement; Control deficiency; Follow up with client. The lates
 (newest by default; exceptions with dispositions applied, no decision = Open) and
 `check_table(run)` (one row per check with spec fields, counts by severity, open items;
 status becomes *Reviewed* when no exception of the check is Open).
-`write_working_papers(e, run_id=None, out=None, max_rows=50_000)` writes the workbook: Run
-manifest, A27 Closure, A20/A21 in the workbook layout grouped by section with Status filled,
-Exception Log, and one tab per check with exceptions (details as columns). Exports are never
-overwritten.
-`closure_checklist(run, working_papers)` returns the 19 A27 rows with `P` / `O` / `N/A`
-cells: Working Paper (exported), Data Status (no check in scope *Not run*) and Analytics
-(all ran, none Open) come from the run through the area-to-group map in
-`reporting/closure.py`; Ind AS, TOC & TOD and Sample Docs stay `O` for the auditor; Status
-follows the workbook rule. `write_summary_pdf(e, run_id=None, out=None)` (extra `pdf`,
-ReportLab) writes the PDF: run facts, headline figures, results by group, top checks by
-amount at risk, checks not run, the A27 checklist, portfolio by product and the files read.
+`write_working_papers(e, run_id=None, out=None, max_rows=None)` writes the **analytics
+workbook** `exports/run_id=<run>/Analytics_Workbook_<stamp>.xlsx` and, beside it, the folder
+`Analytics_Workbook_<stamp>_csv/` (`exception_register.csv`, `lan_wise_exceptions.csv` and
+one CSV per client report with exceptions; every row, since a sheet stops at about 10 lakh).
+Sheets, in the auditor's house style (Aptos Narrow, navy headers, working-paper header block,
+text columns 45 wide and others 15, wrap on headers only): How to use, Summary, Analytics
+lead sheet (catalog in process order: `source_row` of the spec), Exception register
+(finding in words, record key by its standard column name, the loan's terms from
+`insights.PROFILE_COLUMNS`, disposition), LAN-wise exceptions, Customer risk profile
+(top `outputs.risk_customers` by the `scoring` points), TOC-TOD sample (`outputs.sample_size`
+LANs: one per analytic with LAN exceptions, then per product, then by risk score, then clean
+loans), Trend analysis (one column per review period, Excel formulas for ratios, variance,
+POS roll-forward and the income test), Control totals and Data profile. A report gets its own
+`Exc - <report>` sheet only from `workbook.OWN_SHEET_FROM` exceptions. `max_rows` (default
+`outputs.excel_rows_per_sheet`) caps each sheet; the CSV keeps the rest. Exports are never
+overwritten. The analysis behind the sheets is in `lekha.reporting.insights`.
+`closure_checklist(run, working_papers)` (A27) is still available to code but no longer
+exported. `write_summary_pdf(e, run_id=None, out=None)` (extra `pdf`, ReportLab) writes the
+PDF: run facts, headline figures, results by group, top checks by amount at risk, checks not
+run, portfolio by product and the files read.
 `lekha demo <engagement>` generates a synthetic book next to the engagement, loads it, runs
 A20 and writes both exports.
 
@@ -220,7 +230,8 @@ A20 and writes both exports.
 from lekha.checks import run_checks
 s = run_checks(engagement, refs=None, sheets=("a20", "a21"),
                period_start=None, period_end=None,          # default: first / last EAD tape
-               params={"AC-05": {"tolerance_abs": 5}})      # per-check overrides
+               params={"AC-05": {"tolerance_abs": 5}},     # per-check overrides
+               period_tapes=None)  # closing tapes of review periods: v_tapes / prev_tape follow them
 s.results["AC-05"].status, s.flagged("AC-05"), s.results_dir
 ```
 
@@ -260,6 +271,38 @@ CLI: `lekha check list [--sheet a20]`, `lekha check run <engagement> [--refs A,B
   loads a generator book; `score_run(results_dir, truth_dir)` gives found, missed and
   unexplained exceptions per check against `truth/anomalies.csv` and `truth/touched.csv`.
   `tests/test_checks_golden.py` runs it on a fresh seed.
+
+## 5a-bis. Engagement settings (`lekha.settings`)
+
+`<engagement>/settings.yaml` (a configuration file, rewritten on save): `review`
+(`period_start`, `period_end` = cut-off), `params` (values by parameter name; one name
+applies to every analytic that has it), `outputs` (`risk_customers`, `sample_size`,
+`show_customer_names`, `excel_rows_per_sheet`), `scoring` (risk points) and `periods`
+(`mode`: tape, month, quarter, half_year, year (Indian FY) or custom with
+`custom: [{name, start, end}]`). `load_settings(e)` merges over `DEFAULTS`;
+`save_settings(e, doc)` validates. `parameter_catalog(catalog)` lists every parameter with
+label, unit, default, source, the analytics using it and its screen section;
+`check_params(e, catalog)` gives `run_checks(params=...)`; `periods(e, tapes)` gives
+`[{name, start, end, tapes, closing_tape}]`. The desktop's Run checks passes the saved
+period, the parameters and (unless `mode` is tape) the periods' closing tapes.
+
+**Engine limits** (`lekha.limits`): `MEMORY_LIMIT` (`LEKHA_MEMORY_LIMIT`, default 2GB) and
+`THREADS` apply to every DuckDB connection (loads, checks, catalog, queries). The System
+screen changes them (`lekha.tools.set_engine_limits`) and saves them to
+`<LEKHA_HOME or ~/.lekha>/engine.json`, read at start.
+
+**Tools** (`lekha.tools`, read-only catalog connections): `sources(e)`,
+`find_records(e, table|"*", column, op, value)` (ops: equals, contains, starts with,
+ends with, greater than, less than, is blank; `*` searches every typed report with the
+column), `sql_schema(e)`, `run_sql(e, query)` (one SELECT / WITH / DESCRIBE / SUMMARIZE;
+writes and settings refused; first 1,000 rows and the count), `export_sql(e, query)`
+(`exports/sql/query_<stamp>.csv`), `system_status(workspace)`, `clear_spill(workspace)`.
+
+**Dashboard data** (`lekha.reporting.dashboard.dashboard(con, run)`): KPIs, stage mix,
+monthly disbursements / collections / schedule demand (collection efficiency), yield and
+weighted ROI, ticket / ROI / tenure distributions, vintage delinquency, branch and dealer
+concentration, DPD roll rates, and the run's exceptions by group, branch, product and
+analytic. A chart whose report is not loaded is empty.
 
 ## 5b. Dashboards (`python -m lekha ui [<engagement>] [--workspace <dir>]`)
 
@@ -314,7 +357,11 @@ functions the Streamlit pages call (`lekha.workflow`, `run_checks`, `lekha.revie
   `GET /api/e/<e>/readiness`, `GET /api/e/<e>/portfolio`, `GET /api/e/<e>/lan/<lan>`,
   `GET|POST /api/e/<e>/runs` (POST starts a job), `GET /api/e/<e>/runs/<id>/checks`,
   `.../exceptions?check=&severity=&status=open|closed|<disposition>&q=&limit=`,
-  `.../closure`, `POST /api/e/<e>/dispositions`, `GET|POST /api/e/<e>/exports`,
+  `.../closure`, `POST /api/e/<e>/dispositions`, `GET|POST /api/e/<e>/exports` (the list
+  includes each workbook's CSV folder, `folder: true`; open it with `exports/open`),
+  `GET|POST /api/e/<e>/settings`, `GET /api/e/<e>/sources`, `POST /api/e/<e>/find`,
+  `GET|POST /api/e/<e>/sql` (POST `{query, export}`), `GET /api/system`,
+  `POST /api/system/limits` (`{memory_gb, threads}`), `POST /api/system/clear`,
   `GET /api/e/<e>/exports/file?path=` (only files under `exports/`),
   `POST /api/e/<e>/exports/open` (`{path, reveal}`: opens that export, or shows it in its
   folder, on the computer the engine runs on; same path rule).

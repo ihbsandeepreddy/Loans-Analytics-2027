@@ -87,7 +87,8 @@ def _code(ref: str) -> str:
 
 
 def has_working_papers(root: Path, run_id: str) -> bool:
-    return any((root / "exports" / f"run_id={run_id}").glob("working_papers_*.xlsx"))
+    d = root / "exports" / f"run_id={run_id}"
+    return any(d.glob("Analytics_Workbook_*.xlsx")) or any(d.glob("working_papers_*.xlsx"))
 
 
 def closure_checklist(run: RunData, working_papers: bool) -> list[dict[str, Any]]:

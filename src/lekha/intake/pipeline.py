@@ -18,6 +18,7 @@ from pathlib import Path
 import duckdb
 import pyarrow as pa
 
+from lekha import limits
 from lekha.dictionary import Dictionary, ReportSpec, load_dictionary
 from lekha.intake.detect import detect_report
 from lekha.intake.mapping import (
@@ -38,7 +39,6 @@ from lekha.types import quote_ident, sql_str
 #: DuckDB working memory for one load (override with ``LEKHA_MEMORY_LIMIT=4GB``). Beyond
 #: it work spills to the engagement's ``.tmp`` folder. Measured on 2 crore rows: 2 GB keeps
 #: memory flat (1.9 GB peak, against 3.9 GB uncapped) for 8% more time; 1 GB is much slower.
-LOAD_MEMORY_LIMIT = os.environ.get("LEKHA_MEMORY_LIMIT") or "2GB"
 
 
 def _connect(e: Engagement) -> duckdb.DuckDBPyConnection:
@@ -46,7 +46,7 @@ def _connect(e: Engagement) -> duckdb.DuckDBPyConnection:
     ``.tmp`` folder, not to the folder the app was started from."""
     tmp = e.root / ".tmp"
     tmp.mkdir(exist_ok=True)
-    return duckdb.connect(config={"memory_limit": LOAD_MEMORY_LIMIT, "temp_directory": str(tmp)})
+    return duckdb.connect(config={**limits.config(), "temp_directory": str(tmp)})
 
 
 def sha256_file(path: Path) -> str:

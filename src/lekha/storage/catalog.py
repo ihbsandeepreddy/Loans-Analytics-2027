@@ -157,5 +157,7 @@ def open_catalog(
     e: Engagement, dictionary: Dictionary | None = None, read_only: bool = False
 ) -> duckdb.DuckDBPyConnection:
     """Refresh the catalog and return a connection to it."""
+    from lekha import limits
+
     refresh_catalog(e, dictionary)
-    return duckdb.connect(str(e.catalog_path), read_only=read_only)
+    return limits.apply(duckdb.connect(str(e.catalog_path), read_only=read_only))
