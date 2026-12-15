@@ -211,19 +211,32 @@ def _cmd_ui(a: argparse.Namespace) -> int:
 
 
 def _cmd_desktop(a: argparse.Namespace) -> int:
+    import threading
     import webbrowser
 
+    from lekha import window
     from lekha.api import app_url, running_app, serve
     from lekha.workflow import default_workspace
 
+    stop = threading.Event() if a.window else None
+
     def ready(url: str) -> None:
-        # ASCII only: Windows consoles may not print the app's name.
+        # ASCII only: Windows consoles may not print the app's name. Under pythonw
+        # (the one-click shortcut) there is no console and print does nothing.
         print(f"Lekha desktop running at {url}  (Ctrl+C to stop)", flush=True)
-        if not a.no_browser:
+        if a.window:
+            if not window.open_app_window(url, on_close=stop.set if stop else None):
+                webbrowser.open(url)  # no Edge or Chrome: an ordinary browser tab
+        elif not a.no_browser:
             webbrowser.open(url)
 
     try:
-        serve(a.workspace, a.port, token=a.token, ready=ready)
+        # The app window has no Stop button: the engine ends when the window is closed,
+        # or when no page has called it for 3 minutes and nothing is running.
+        serve(
+            a.workspace, a.port, token=a.token, ready=ready,
+            idle_exit=180 if a.window else None, stop=stop,
+        )  # fmt: skip
     except OSError as exc:
         # Started twice (a second double-click): show the app that is already running.
         wanted = Path(a.workspace or default_workspace()).expanduser().resolve()
@@ -231,8 +244,11 @@ def _cmd_desktop(a: argparse.Namespace) -> int:
         if running is not None and Path(running[0]).resolve() == wanted:
             ready(app_url(a.port, running[1]))
             return 0
-        print(f"could not listen on 127.0.0.1:{a.port}: {exc}")
-        print(f"Another program uses that port. Try: --port {a.port + 1}")
+        msg = (
+            f"Could not start on 127.0.0.1:{a.port}: {exc}\n"
+            f"Another program uses that port. Try: --port {a.port + 1}"
+        )
+        window.message(msg) if a.window else print(msg)
         return 2
     return 0
 
@@ -320,6 +336,11 @@ def build_parser() -> argparse.ArgumentParser:
     dk.add_argument("--workspace", help="folder of engagements (default: ~/Lekha/engagements)")
     dk.add_argument("--port", type=int, default=8502, help="0 picks a free port")
     dk.add_argument("--no-browser", action="store_true", help="do not open a browser window")
+    dk.add_argument(
+        "--window",
+        action="store_true",
+        help="open in an app window (Edge or Chrome) and stop when it is closed",
+    )
     dk.add_argument("--token", help=argparse.SUPPRESS)  # fixed token for `npm run dev`
     dk.set_defaults(fn=_cmd_desktop)
     return p

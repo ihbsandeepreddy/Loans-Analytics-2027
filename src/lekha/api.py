@@ -30,6 +30,7 @@ import secrets
 import socket
 import sys
 import threading
+import time
 import urllib.request
 import uuid
 from contextlib import contextmanager
@@ -167,6 +168,11 @@ class Service:
         self.jobs: dict[str, Job] = {}
         self.busy: Job | None = None
         self._run_cache: dict[tuple, Any] = {}
+        self.last_seen = time.monotonic()  # last API call: an app window is still open
+
+    def ping(self) -> dict[str, Any]:
+        """The page calls this every half minute, so the engine knows a window is open."""
+        return {"ok": True, "busy": self.busy is not None}
 
     # -- helpers
 
@@ -653,6 +659,43 @@ class Service:
             raise ApiError(400, str(exc)) from exc
         return self.settings(name)
 
+    def export_config(self, name: str) -> dict[str, Any]:
+        """Write the engagement's configuration (settings and mappings, no data) to
+        ``exports/config/`` and return it, with its path for open / reveal."""
+        from lekha import config_io
+
+        e = self.eng(name)
+        out = config_io.write_config_file(e)
+        return jsonable(
+            {
+                "file": out.name,
+                "path": out.relative_to(e.root / "exports").as_posix(),
+                "config": json.loads(out.read_text(encoding="utf-8")),
+            }
+        )
+
+    def import_config(self, name: str, body: dict, key: str | None) -> dict[str, Any]:
+        """Apply a configuration file's settings and column mappings to this engagement."""
+        from lekha import config_io
+
+        e = self.eng(name)
+        k = self._key(key)
+        with self._locked():
+            self._need_key(e, k)
+            try:
+                out = config_io.import_config(
+                    e,
+                    body.get("config") or {},
+                    settings=bool(body.get("settings", True)),
+                    mappings=bool(body.get("mappings", True)),
+                    review_dates=bool(body.get("review_dates", False)),
+                    pii_key=k,
+                )
+            except (KeyError, ValueError) as exc:
+                raise ApiError(400, str(exc).strip("'\"")) from exc
+            self._run_cache.clear()
+        return {**out, **self.settings(name)}
+
     # -- tools: find records, SQL, system
 
     def sources(self, name: str) -> dict[str, Any]:
@@ -952,7 +995,11 @@ class Service:
         p = (base / rel).resolve()
         if base in p.parents and folders and p.is_dir() and p.name.endswith("_csv"):
             return p
-        if base not in p.parents or not p.is_file() or p.suffix.lower() not in (".xlsx", ".pdf"):
+        if (
+            base not in p.parents
+            or not p.is_file()
+            or p.suffix.lower() not in (".xlsx", ".pdf", ".json")
+        ):
             raise ApiError(404, "no such export")
         return p
 
@@ -964,6 +1011,7 @@ _ROUTES: list[tuple[str, re.Pattern, str]] = [
     (m, re.compile("^/api" + p + "$"), fn)
     for m, p, fn in [
         ("GET", r"/state", "state"),
+        ("GET", r"/ping", "ping"),
         ("POST", r"/workspace", "set_workspace"),
         ("POST", r"/engagements", "create"),
         ("POST", r"/demo", "start_demo"),
@@ -990,6 +1038,8 @@ _ROUTES: list[tuple[str, re.Pattern, str]] = [
         ("POST", r"/e/(?P<name>[^/]+)/exports/open", "open_export"),
         ("GET", r"/e/(?P<name>[^/]+)/settings", "settings"),
         ("POST", r"/e/(?P<name>[^/]+)/settings", "save_settings"),
+        ("POST", r"/e/(?P<name>[^/]+)/config/export", "export_config"),
+        ("POST", r"/e/(?P<name>[^/]+)/config/import", "import_config"),
         ("GET", r"/e/(?P<name>[^/]+)/sources", "sources"),
         ("POST", r"/e/(?P<name>[^/]+)/find", "find"),
         ("GET", r"/e/(?P<name>[^/]+)/sql", "sql_schema"),
@@ -1043,6 +1093,7 @@ def make_handler(svc: Service, token: str, static_dir: Path | None, port: int):
                     "Open Lekha again from its desktop shortcut or Start Lekha.cmd."
                 )
                 return self._json(403, {"error": msg})
+            svc.last_seen = time.monotonic()
             q = {k: v[-1] for k, v in parse_qs(url.query).items()}
             for m, pat, fn in _ROUTES:
                 hit = pat.match(url.path)
@@ -1078,7 +1129,7 @@ def make_handler(svc: Service, token: str, static_dir: Path | None, port: int):
                 ctype = mimetypes.guess_type(p.name)[0] or "application/octet-stream"
                 disp = f'attachment; filename="{p.name}"'
                 return self._send(200, p.read_bytes(), ctype, {"Content-Disposition": disp})
-            elif fn in ("state", "system"):
+            elif fn in ("state", "system", "ping"):
                 out = getattr(svc, fn)()
             elif fn == "job":
                 out = svc.job(args["job_id"])
@@ -1104,7 +1155,9 @@ def make_handler(svc: Service, token: str, static_dir: Path | None, port: int):
                     out = svc.create(body.get("name", ""))
                 elif fn == "start_demo":
                     out = svc.start_demo(body)
-                elif fn in ("load_folder", "save_mapping"):
+                elif fn == "export_config":
+                    out = svc.export_config(args["name"])
+                elif fn in ("load_folder", "save_mapping", "import_config"):
                     out = getattr(svc, fn)(args["name"], body, key)
                 else:
                     out = getattr(svc, fn)(args["name"], body)
@@ -1198,9 +1251,13 @@ def serve(
     static_dir: Path | None = STATIC_DIR,
     token: str | None = None,
     ready=None,
+    idle_exit: float | None = None,
+    stop: threading.Event | None = None,
 ) -> None:
     """Run the server until interrupted. ``ready(url)`` is called once it listens, with the
-    address that opens the app (token included)."""
+    address that opens the app (token included). With ``idle_exit`` (seconds) the server
+    stops when no page has called it for that long and no task is running, which is how
+    the app-window launcher ends when its window is closed; setting ``stop`` stops it too."""
     from lekha.tools import load_engine_limits
 
     load_engine_limits()  # memory / threads the auditor set on the System screen
@@ -1216,6 +1273,17 @@ def serve(
         tfile = None  # a second launch then cannot find this one; the app itself still works
     if ready:
         ready(app_url(port, token))
+    if idle_exit or stop is not None:
+
+        def watch() -> None:
+            ev = stop or threading.Event()
+            while not ev.wait(5):
+                idle = time.monotonic() - svc.last_seen
+                if idle_exit and idle > idle_exit and svc.busy is None:
+                    break
+            httpd.shutdown()
+
+        threading.Thread(target=watch, name="lekha-idle", daemon=True).start()
     try:
         httpd.serve_forever()
     except KeyboardInterrupt:

@@ -163,3 +163,71 @@ def test_dashboard_without_tapes_is_marked_unavailable(book):
         assert sum(b["loans"] for b in ticket) == 3 and ticket[0]["bucket"].startswith("<")
     finally:
         con.close()
+
+
+def test_config_export_import_carries_settings_and_mappings_only(book, tmp_path):
+    import json
+
+    from lekha import config_io
+    from lekha.workflow import confirm_mappings
+
+    st = settings.load_settings(book)
+    st["params"] = {"tolerance_abs": 7}
+    st["review"]["period_end"] = "2026-12-31"
+    settings.save_settings(book, st)
+    confirm_mappings(book, "loan_master", {"Product": "product_code"}, pii_key=PII_KEY)
+    path = config_io.write_config_file(book)
+    text = path.read_text(encoding="utf-8")
+    doc = json.loads(text)
+    assert doc["format"] == "lekha-config" and path.parent == book.root / "exports" / "config"
+    assert doc["mappings"] == {"loan_master": {"Product": "product_code"}}
+    assert "L1" not in text and "Loan Book" not in text  # no rows, no file names
+
+    other = Engagement.create(tmp_path / "ws" / "next")
+    out = config_io.import_config(other, text)
+    assert out["settings"] and out["reports"] == ["Loan Master"] and not out["rebuilt"]
+    got = settings.load_settings(other)
+    assert got["params"] == {"tolerance_abs": 7}
+    assert got["review"]["period_end"] is None  # its own dates are kept by default
+    assert config_io.export_config(other)["mappings"] == doc["mappings"]
+    with pytest.raises(ValueError):
+        config_io.import_config(other, {"settings": {}})
+    with pytest.raises(ValueError):
+        config_io.import_config(other, "not json")
+
+    svc = Service(book.root.parent)
+    r = svc.export_config("eng")
+    assert r["path"].startswith("config/") and r["config"]["settings"]["params"]
+    back = svc.import_config("eng", {"config": r["config"], "mappings": False}, None)
+    assert back["settings"] and back["reports"] == []
+    with pytest.raises(ApiError):
+        svc.import_config("eng", {"config": {"format": "x"}}, None)
+
+
+def test_window_mode_engine_stops_when_idle_or_told(tmp_path, monkeypatch):
+    import threading
+    import time
+
+    from lekha import api, window
+
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path / "local"))
+    monkeypatch.setenv("LEKHA_BROWSER", str(tmp_path / "edge.exe"))
+    assert window.find_browser() == tmp_path / "edge.exe"
+    assert window.profile_dir() == tmp_path / "local" / "Lekha" / "window"
+    monkeypatch.setenv("LEKHA_BROWSER", "")
+    monkeypatch.setattr(window, "_candidates", lambda: [tmp_path / "missing.exe"])
+    assert window.find_browser() is None and not window.open_app_window("http://x")
+
+    for kw in ({"idle_exit": 0.1}, {"stop": threading.Event()}):
+        urls = []
+        t = threading.Thread(
+            target=api.serve, args=(tmp_path / "ws", 0), daemon=True,
+            kwargs={"static_dir": None, "ready": urls.append, **kw},
+        )  # fmt: skip
+        t.start()
+        time.sleep(1)
+        assert urls
+        if "stop" in kw:
+            kw["stop"].set()
+        t.join(timeout=15)
+        assert not t.is_alive()

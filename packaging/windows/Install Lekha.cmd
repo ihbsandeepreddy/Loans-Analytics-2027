@@ -33,11 +33,13 @@ pause
 exit /b 1
 
 :shortcut
-powershell -NoProfile -Command "$s=(New-Object -ComObject WScript.Shell).CreateShortcut([IO.Path]::Combine([Environment]::GetFolderPath('Desktop'),'Lekha.lnk')); $s.TargetPath=$env:DEST+'\python\python.exe'; $s.Arguments='-m lekha desktop'; $s.WorkingDirectory=$env:DEST; $s.IconLocation=$env:DEST+'\app\desktop\dist\lekha.ico'; $s.WindowStyle=7; $s.Save()"
+REM One-click shortcuts on the desktop and in the Start menu. They start the signed
+REM pythonw.exe (no console) and the app opens in its own window.
+powershell -NoProfile -Command "$sh=New-Object -ComObject WScript.Shell; foreach ($d in @([Environment]::GetFolderPath('Desktop'), [Environment]::GetFolderPath('Programs'))) { $s=$sh.CreateShortcut([IO.Path]::Combine($d,'Lekha.lnk')); $s.TargetPath=$env:DEST+'\python\pythonw.exe'; $s.Arguments='-m lekha desktop --window'; $s.WorkingDirectory=$env:DEST; $s.IconLocation=$env:DEST+'\app\desktop\dist\lekha.ico'; $s.Description='Lekhaparikska loan-book analytics'; $s.Save() }"
 if errorlevel 1 (
-  echo Could not create the desktop shortcut. Start the app with "%DEST%\Start Lekha.cmd".
+  echo Could not create the shortcuts. Start the app with "%DEST%\Start Lekha.cmd".
 ) else (
-  echo Done. Start the app with the "Lekha" shortcut on your desktop.
-  echo It runs in a minimised window; close that window to stop the app.
+  echo Done. Start the app with the "Lekha" icon on your desktop or in the Start menu.
+  echo It opens in its own window; closing the window stops the app.
 )
 pause

@@ -12,10 +12,20 @@ See [docs/INTERFACES.md](docs/INTERFACES.md) for the contracts between modules.
 
 1. Right-click `Lekha-1.0.0-windows-x64.zip`, choose **Properties**, tick **Unblock**, then
    extract the whole zip.
-2. Double-click **Install Lekha.cmd**, then start the app with the **Lekha** desktop shortcut.
+2. Double-click **Install Lekha.cmd**, then start the app with one click on the **Lekha**
+   icon (desktop or Start menu). It opens in its own window; closing the window stops it.
 
-`READ ME FIRST.txt` in the zip covers updating, removing and problems. The package holds the
-official signed Python and no custom `.exe`, which Windows Smart App Control would block.
+The zip is the app only (no engagements, no client data), so it can be passed to colleagues.
+`READ ME FIRST.txt` in the zip covers updating, removing and problems.
+
+**Why no `Lekha.exe`.** Windows Smart App Control and company allow-lists block programs and
+libraries that are not code-signed. The icon therefore starts the official, signed
+`pythonw.exe` (no console), and the window is Microsoft Edge in app mode (`--app`, a profile
+of its own), which every Windows 10/11 PC has and trusts. On a PC with Smart App Control on,
+Windows can still block the package's unsigned data libraries (pyarrow, DuckDB) until it has
+looked them up; the installer retries, and the lasting fix is to sign every `.exe`, `.dll`
+and `.pyd` in the package with a code-signing certificate (for example Azure Artifact
+Signing) before zipping it.
 
 **Building the package** (needs Python, Node.js and internet access):
 
@@ -77,7 +87,8 @@ blocks the `lekha.exe` launcher. Every command below also runs as `python -m lek
 The same workflow in the React desktop design: double-click `start-lekha-desktop.bat`
 (macOS / Linux: `./start-lekha-desktop.sh`), or run
 `.venv\Scripts\python.exe -m lekha desktop`. It opens the app in your browser on
-http://127.0.0.1:8502; always start it from the launcher, because the address it opens
+http://127.0.0.1:8502 (`--window` opens it in its own app window instead, and stops the
+engine when that window closes); always start it from the launcher, because the address it opens
 carries a key for that run (a bookmark of the bare address shows "not connected"). Starting
 it again while it runs reopens the running app. The first start builds the screens with
 Node.js (install the LTS from https://nodejs.org once); after that Node is not needed. Both apps read and write the same engagement folders, so you can

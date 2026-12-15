@@ -27,6 +27,11 @@ MODULES = (
     "lekha.reporting.pdf",
     "lekha.reporting.portfolio",
     "lekha.reporting.workbook",
+    "lekha.reporting.dashboard",
+    "lekha.config_io",
+    "lekha.settings",
+    "lekha.tools",
+    "lekha.window",
 )
 
 

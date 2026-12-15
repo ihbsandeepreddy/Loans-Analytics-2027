@@ -23,40 +23,51 @@ the shortcut.
 
 ## 2. Start and stop
 
-Double-click the **Lekha** shortcut. A small minimised window starts the app and your
-browser opens it. Close that window to stop the app.
+Click the **Lekha** icon on your desktop or in the Start menu. The app opens in its own
+window (shown by Microsoft Edge, with a profile of its own: none of your browsing). Close the
+window to stop the app; the engine stops a few seconds later, or within 3 minutes at most,
+and never while a task is still running.
 
-- Always open the app from the shortcut. The address it opens carries a key for that run,
-  so a bookmark of `http://127.0.0.1:8502` shows *not connected to the running app*.
-- Double-clicking the shortcut again while the app runs just reopens it.
-- If another program already uses port 8502, start `Start Lekha.cmd --port 8503` from the
-  install folder.
+- Clicking the icon again while the app runs opens another window on the same app.
+- If nothing opens, run `Start Lekha (troubleshoot).cmd` in the install folder: it shows the
+  message. If another program uses port 8502, run it with `--port 8503`.
 
 ## 3. A review, step by step
 
-The left menu lists the steps in order; the **Pipeline** page shows which are done.
+The left menu lists the steps in order; **Overview** shows which are done.
 
 1. **Start.** Create an engagement: one per client per quarter. To try the app first,
    press **Create demo engagement**: it builds a synthetic loan book with planted
-   exceptions and runs the checks (a few minutes).
+   exceptions and runs the analytics (a few minutes).
 2. **PII key.** Type the engagement's secret before loading reports with PAN, Aadhaar,
    names, phone or account numbers. These values are replaced by keyed tokens; the key is
    never saved. Use the same key for every load of the engagement (the app warns if it
    differs) and keep it somewhere safe: without it you cannot add more data later.
-3. **Load data.** Upload files (CSV, TXT, TSV, XLSX) or pick **Files in a folder on this computer**, and give the
-   tape (as-on) date. Load one tape date at a time. The report type and header row are
+3. **Load data.** Upload files (CSV, TXT, TSV, XLSX) or pick a folder on this computer
+   (subfolders too), and give the tape (as-on) date. The report type and header row are
    detected; when they are not, pick the report and load again. Save `.xls` files as
    `.xlsx` in Excel first.
 4. **Column mapping.** Reports with headers to review are listed first. Pick the standard
    column for each header (or ignore it) and save; the data is rebuilt for every tape.
 5. **Data readiness.** What was received, rejected rows, and missing required columns.
-6. **Run checks.** Pick A20, optionally a period, and run. A check whose report was not
-   received shows *Not run, data not received*.
-7. **Exceptions.** Filter by check, severity or status, open a loan's history, and record a
-   disposition with your initials and a comment. Dispositions are kept in an append-only log.
-8. **Portfolio analytics.** Outstanding, DPD buckets and NPA from the latest tape.
-9. **Outputs.** Export the Excel working papers and the PDF summary. Exports are kept in
-   `<engagement>\exports\` and never overwritten; download any of them from this page.
+6. **Find records.** Look up a LAN, customer or any value across every loaded file.
+7. **Analytics settings.** Cut-off date, limits and tolerances for this client, review
+   periods, risk scoring and sample sizes. **Export configuration** saves these settings and
+   your confirmed column mappings to a small `.json` file (never client data); **Import
+   configuration** applies such a file to another engagement, for the next quarter, another
+   client or a colleague.
+8. **Run checks.** Runs the analytics with the saved settings. An analytic whose report was
+   not received shows *Not run, data not received*.
+9. **Exceptions.** Filter by analytic, severity or status, open a loan's history, and record
+   a disposition with your initials and a comment. Dispositions are kept in an append-only
+   log.
+10. **Portfolio analytics.** Management MIS, portfolio quality and audit-risk charts.
+11. **Outputs.** Export the analytics workbook (with a folder of CSVs holding every
+    exception) and the PDF summary. Exports are kept in `<engagement>\exports\` and never
+    overwritten.
+
+Tools: **SQL workbench** (read-only queries) and **System monitor** (memory, processor and
+the engine's limits).
 
 ## 4. Large files
 
@@ -92,7 +103,7 @@ holds client files. Back it up the way your firm backs up audit files.
 | You see | Do this |
 |---|---|
 | *Windows is blocking part of the app* | Wait a few minutes, run **Install Lekha.cmd** again |
-| *Not connected to the running app* | Close the tab and start the app from the shortcut |
+| *Not connected to the running app* | Close the window and start the app from the icon |
 | *Another program uses that port* | Run `Start Lekha.cmd --port 8503` |
 | The browser does not open | Copy the full address (with `?t=...`) from the app's window into your browser |
 | *File too large* | Load it from a folder instead of uploading |

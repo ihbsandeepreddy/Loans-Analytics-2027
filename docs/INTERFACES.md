@@ -286,6 +286,20 @@ label, unit, default, source, the analytics using it and its screen section;
 `[{name, start, end, tapes, closing_tape}]`. The desktop's Run checks passes the saved
 period, the parameters and (unless `mode` is tape) the periods' closing tapes.
 
+**Configuration files** (`lekha.config_io`): `export_config(e)` gives `{format:
+"lekha-config", format_version: 1, app_version, exported_at, exported_from, settings,
+mappings: {report_slug: {client header: standard column or null}}}`: the settings and the
+confirmed mappings only, never rows, file names, load history or the PII key.
+`import_config(e, doc, settings=True, mappings=True, review_dates=False, pii_key=None)`
+validates it, keeps the engagement's own review dates unless asked, skips mappings to columns
+the dictionary does not have, and rebuilds Silver for reports already loaded.
+
+**App window** (`python -m lekha desktop --window`, used by the package's shortcut with
+`pythonw.exe`): `lekha.window` opens the page in Edge (else Chrome) with `--app` and a
+profile under `%LOCALAPPDATA%\Lekha\window`; `serve(..., idle_exit=180, stop=event)` stops
+the engine when that window process ends or no page has called the API for 3 minutes while
+no task runs.
+
 **Engine limits** (`lekha.limits`): `MEMORY_LIMIT` (`LEKHA_MEMORY_LIMIT`, default 2GB) and
 `THREADS` apply to every DuckDB connection (loads, checks, catalog, queries). The System
 screen changes them (`lekha.tools.set_engine_limits`) and saves them to
@@ -359,7 +373,11 @@ functions the Streamlit pages call (`lekha.workflow`, `run_checks`, `lekha.revie
   `.../exceptions?check=&severity=&status=open|closed|<disposition>&q=&limit=`,
   `.../closure`, `POST /api/e/<e>/dispositions`, `GET|POST /api/e/<e>/exports` (the list
   includes each workbook's CSV folder, `folder: true`; open it with `exports/open`),
-  `GET|POST /api/e/<e>/settings`, `GET /api/e/<e>/sources`, `POST /api/e/<e>/find`,
+  `GET|POST /api/e/<e>/settings`, `POST /api/e/<e>/config/export` (writes
+  `exports/config/Lekha_config_<e>_<stamp>.json`), `POST /api/e/<e>/config/import`
+  (`{config, settings, mappings, review_dates}`; carries `X-Lekha-Key` because loaded reports
+  are rebuilt with imported mappings), `GET /api/ping` (the page calls it every 30 s),
+  `GET /api/e/<e>/sources`, `POST /api/e/<e>/find`,
   `GET|POST /api/e/<e>/sql` (POST `{query, export}`), `GET /api/system`,
   `POST /api/system/limits` (`{memory_gb, threads}`), `POST /api/system/clear`,
   `GET /api/e/<e>/exports/file?path=` (only files under `exports/`),

@@ -1,6 +1,4 @@
 @echo off
-REM Opens Lekhaparikska in your browser. Close this window to stop the app.
-cd /d "%~dp0"
-title Lekha - close this window to stop the app
-"python\python.exe" -m lekha desktop %*
-if errorlevel 1 pause
+REM Opens Lekhaparikska in its own window. Closing that window stops the app.
+REM Uses Python's signed pythonw.exe and Microsoft Edge, so Smart App Control allows it.
+start "" "%~dp0python\pythonw.exe" -m lekha desktop --window %*

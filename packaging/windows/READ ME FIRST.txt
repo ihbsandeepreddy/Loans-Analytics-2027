@@ -8,11 +8,20 @@ INSTALL
    "Unblock" and press OK. Without this, Windows may refuse to run the files.
 2. Extract the whole zip (right-click, Extract All).
 3. Double-click "Install Lekha.cmd".
-4. Start the app with the "Lekha" shortcut on your desktop.
+4. Start the app with the "Lekha" icon on your desktop or in the Start menu.
+   It opens in its own window. Closing the window stops the app.
 
 Or, without installing, double-click "Start Lekha.cmd" in the extracted folder.
 
-You do not need Python, Git or Node.js.
+You do not need Python, Git or Node.js, or administrator rights. The window is
+shown by Microsoft Edge (already on every Windows 10 and 11 PC); the app does not
+use your Edge profile, history or extensions.
+
+SHARE WITH A COLLEAGUE
+Send the zip. It holds the app only, never your engagements or client files.
+To give them your analytics settings and column mappings, use Analytics settings,
+"Export configuration", and send them that small .json file; they use
+"Import configuration" in their engagement.
 
 USE
 Follow the steps in the left menu. To try it without client data, open Start and
@@ -34,6 +43,8 @@ Delete the folder %LOCALAPPDATA%\Programs\Lekha and the desktop shortcut.
 
 IF SOMETHING GOES WRONG
 "Windows is blocking part of the app"  Wait a few minutes and run the install again.
+Nothing opens                          Run "Start Lekha (troubleshoot).cmd" to see
+                                       the message.
 "Another program uses that port"       Close the other program, or run:
                                        "Start Lekha.cmd" --port 8503
 "Not connected to the running app"     Close the tab and start the app again from

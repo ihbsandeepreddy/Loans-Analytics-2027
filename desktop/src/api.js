@@ -70,6 +70,8 @@ export const api = {
   openExport: (name, path, reveal = false) => call("POST", e(name) + "/exports/open", { body: { path, reveal } }),
   settings: (name) => call("GET", e(name) + "/settings"),
   saveSettings: (name, settings) => call("POST", e(name) + "/settings", { body: { settings } }),
+  exportConfig: (name) => call("POST", e(name) + "/config/export", { body: {} }),
+  importConfig: (name, config, opts) => call("POST", e(name) + "/config/import", { body: { config, ...opts } }),
   sources: (name) => call("GET", e(name) + "/sources"),
   find: (name, body) => call("POST", e(name) + "/find", { body }),
   sqlSchema: (name) => call("GET", e(name) + "/sql"),
@@ -107,3 +109,8 @@ export const bytes = (v) => {
   return n.toLocaleString("en-IN", { maximumFractionDigits: i > 2 ? 1 : 0 }) + " " + u[i];
 };
 export const pct = (v, d = 1) => (v === null || v === undefined || v === "" ? "-" : Number(v).toFixed(d) + "%");
+
+// Tell the engine a window is still open. The one-click launcher stops the engine when no
+// window has called it for a few minutes (Chromium slows timers in hidden windows to once a
+// minute, which is still often enough).
+if (TOKEN) setInterval(() => { fetch("/api/ping", { headers: { "X-Lekha-Token": TOKEN } }).catch(() => {}); }, 30000);

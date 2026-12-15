@@ -25,6 +25,7 @@ export default function Settings({ go, engagement, refresh }) {
   const [only, setOnly] = useState(false);
   const [msg, setMsg] = useState(["", ""]);
   const [busy, setBusy] = useState(false);
+  const [cfg, setCfg] = useState(null); // config export result or a file chosen to import
   const load = () => api.settings(engagement).then((d) => {
     setData(d); setS(clone(d.settings));
     setText(Object.fromEntries(d.parameters.map((p) => [p.name, show(p.value)])));
@@ -58,6 +59,38 @@ export default function Settings({ go, engagement, refresh }) {
     setBusy(false);
   };
   const reset = () => { setText(Object.fromEntries(data.parameters.map((p) => [p.name, ""]))); setS(clone(data.defaults)); setMsg(["info", "Defaults restored on screen. Save to keep them."]); };
+  const exportCfg = async () => {
+    setMsg(["", ""]);
+    try {
+      const d = await api.exportConfig(engagement);
+      setCfg({ exported: d });
+      setMsg(["ok", `Configuration saved as ${d.file}. It holds these settings and the confirmed column mappings, never client data.`]);
+    } catch (e) { setMsg(["err", e.message]); }
+  };
+  const pickCfg = async (file) => {
+    if (!file) return;
+    try {
+      const doc = JSON.parse(await file.text());
+      if (doc.format !== "lekha-config") throw new Error("not a Lekha configuration file");
+      setCfg({ pending: doc, name: file.name, settings: true, mappings: true, review_dates: false });
+    } catch (e) { setMsg(["err", `${file.name}: ${e.message.replace(/^JSON.parse: /, "")}`]); }
+  };
+  const importCfg = async () => {
+    setBusy(true); setMsg(["", ""]);
+    try {
+      const d = await api.importConfig(engagement, cfg.pending, { settings: cfg.settings, mappings: cfg.mappings, review_dates: cfg.review_dates });
+      setData(d); setS(clone(d.settings));
+      setText(Object.fromEntries(d.parameters.map((p) => [p.name, show(p.value)])));
+      const bits = [];
+      if (d.settings) bits.push("settings applied");
+      if (d.reports.length) bits.push(`mappings added for ${d.reports.join(", ")}`);
+      if (d.rebuilt.length) bits.push(`loaded data rebuilt for ${d.rebuilt.join(", ")}`);
+      if (d.skipped.length) bits.push(`skipped: ${d.skipped.join("; ")}`);
+      setMsg(["ok", `Imported ${cfg.name}: ${bits.join("; ") || "nothing new to apply"}.`]);
+      setCfg(null); refresh();
+    } catch (e) { setMsg(["err", e.message]); }
+    setBusy(false);
+  };
   const preview = data.periods[s.periods.mode] || [];
   const custom = s.periods.custom || [];
   const tapes = data.tapes || [];
@@ -70,6 +103,33 @@ export default function Settings({ go, engagement, refresh }) {
         <Btn kind="lime" onClick={async () => { await save(); go("run"); }}>Save and run checks</Btn>
       </Header>
       <Msg tone={msg[0]}>{msg[1]}</Msg>
+      <Card>
+        <div className="between">
+          <div>
+            <h2>Configuration file</h2>
+            <p className="sub" style={{ marginTop: 4 }}>Reuse this engagement's settings for the next quarter, another client or a colleague. The file holds the settings on this screen and the confirmed column mappings. It never holds client data, file names or the PII key.</p>
+          </div>
+          <div className="inline" style={{ flexShrink: 0 }}>
+            <Btn kind="ghost" onClick={exportCfg}>Export configuration</Btn>
+            <label className="btn ghost" style={{ cursor: "pointer" }}>Import configuration<input type="file" accept=".json,application/json" hidden onChange={(e) => { pickCfg(e.target.files[0]); e.target.value = ""; }} /></label>
+          </div>
+        </div>
+        {cfg?.exported && (
+          <div className="inline" style={{ marginTop: 10 }}>
+            <Badge>{cfg.exported.file}</Badge>
+            <Btn kind="ghost" onClick={() => api.openExport(engagement, cfg.exported.path, true)}>Show in folder</Btn>
+          </div>
+        )}
+        {cfg?.pending && (
+          <div className="stack" style={{ marginTop: 12 }}>
+            <p className="small" style={{ margin: 0 }}><b>{cfg.name}</b>, exported from “{cfg.pending.exported_from}” on {String(cfg.pending.exported_at).slice(0, 10)}: {Object.keys(cfg.pending.settings?.params || {}).length} changed parameters, mappings for {Object.keys(cfg.pending.mappings || {}).length} report(s).</p>
+            <label className="switch"><input type="checkbox" checked={cfg.settings} onChange={(e) => setCfg({ ...cfg, settings: e.target.checked })} />Analytics settings (parameters, periods, outputs, risk scoring)</label>
+            <label className="switch"><input type="checkbox" checked={cfg.review_dates} disabled={!cfg.settings} onChange={(e) => setCfg({ ...cfg, review_dates: e.target.checked })} />Also take its review period and cut-off date (off keeps this engagement's dates)</label>
+            <label className="switch"><input type="checkbox" checked={cfg.mappings} onChange={(e) => setCfg({ ...cfg, mappings: e.target.checked })} />Column mappings (reports already loaded are rebuilt with them)</label>
+            <div className="inline"><Btn disabled={busy || (!cfg.settings && !cfg.mappings)} onClick={importCfg}>{busy ? "Importing…" : "Import into this engagement"}</Btn><Btn kind="ghost" onClick={() => setCfg(null)}>Cancel</Btn></div>
+          </div>
+        )}
+      </Card>
       <div className="grid2">
         <Card>
           <h2>Review period and cut-off</h2>
