@@ -396,7 +396,9 @@ def test_open_export_opens_the_file_on_this_computer(tmp_path, monkeypatch):
     monkeypatch.setattr(subprocess, "Popen", lambda args: calls.append(("popen", args)))
     assert svc.open_export("eng", {"path": "run_id=r1/summary_x.pdf"})["opened"] == "summary_x.pdf"
     assert svc.open_export("eng", {"path": "run_id=r1/summary_x.pdf", "reveal": True})["reveal"]
-    assert len(calls) == 2 and all("summary_x.pdf" in str(c[1]) for c in calls)
+    assert len(calls) == 2 and "summary_x.pdf" in str(calls[0][1])
+    # Reveal selects the file (Windows, macOS) or opens its folder (Linux: xdg-open).
+    assert "run_id=r1" in str(calls[1][1])
 
 
 def test_missing_pii_key_message_says_what_to_do():
