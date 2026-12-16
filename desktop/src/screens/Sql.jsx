@@ -72,7 +72,7 @@ export default function Sql({ go, engagement }) {
             <textarea ref={ed} className="editor" rows={9} spellCheck={false} value={q} onChange={(e) => setQ(e.target.value)} aria-label="SQL query"
               onKeyDown={(e) => { if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); run(); } if (e.key === "Tab") { e.preventDefault(); insert("  "); } }} />
             <div className="between">
-              <div className="chips">{(schema?.examples || []).map(([label, sql]) => <button key={label} className="chip" onClick={() => setQ(sql)}>{label}</button>)}</div>
+              <div className="chips loose">{(schema?.examples || []).map(([label, sql]) => <button key={label} className="chip" onClick={() => setQ(sql)}>{label}</button>)}</div>
               <div className="inline">
                 <Btn kind="ghost" disabled={!!busy} onClick={() => run(true)}>{busy === "export" ? "Saving…" : "Save full result as CSV"}</Btn>
                 <Btn disabled={!!busy} onClick={() => run()}>{busy === "run" ? "Running…" : "Run"}</Btn>

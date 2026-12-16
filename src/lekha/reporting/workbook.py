@@ -32,6 +32,7 @@ from __future__ import annotations
 import csv
 import json
 import re
+import textwrap
 import uuid
 from collections.abc import Iterable, Iterator
 from copy import copy
@@ -701,7 +702,7 @@ def _summary(wb, title, ctx: Ctx, con, rows, trend, st) -> None:
         "Headline results of the run.",
         [],
         ctx,
-        widths=[45, 15, 15, 15, 15, 15, 15],
+        widths=[45, 15, 15, 15, 20, 15, 4],
     )
     ws = s.ws
     one = lambda q: con.execute(q).fetchall()[0][0]  # noqa: E731
@@ -735,7 +736,9 @@ def _summary(wb, title, ctx: Ctx, con, rows, trend, st) -> None:
     ).fetchall()
     threshold = float(st["params"].get("swing_threshold_pct") or 20)
     for i, text in enumerate(insights.observations(trend, by_group, threshold), 1):
-        s.append([_cell(ws, f"{i}. {text}", align=Alignment(vertical="top"))])
+        # A write-only sheet cannot merge cells, so a long observation runs on over rows.
+        for j, part in enumerate(textwrap.wrap(f"{i}. {text}", 120)):
+            s.append([_cell(ws, part if not j else "    " + part, align=Alignment(vertical="top"))])
     s.append([])
     s.section("Exceptions by analytic group and severity", 6)
     head = ["Group", "Analytics", "High", "Medium", "Low", "Total"]
@@ -778,13 +781,22 @@ def _summary(wb, title, ctx: Ctx, con, rows, trend, st) -> None:
         )
         ch = BarChart()
         ch.type, ch.grouping, ch.overlap = "bar", "stacked", 100
-        ch.title, ch.height, ch.width = "Exceptions by group and severity", 9, 18
+        ch.title = "Exceptions by group and severity"
+        ch.height, ch.width = max(9.0, 0.5 * (last - first + 4)), 17
+        ch.style, ch.varyColors = 2, False
         ch.add_data(
             Reference(ws, min_col=3, max_col=5, min_row=first - 1, max_row=last),
             titles_from_data=True,
         )
         ch.set_categories(Reference(ws, min_col=1, min_row=first, max_row=last))
-        ws.add_chart(ch, "H10")
+        for ser, color in zip(ch.series, _SEV_COLORS, strict=False):
+            _style_series(ser, color, "bar")
+        _style_axes(ch, None, "#,##0")
+        ch.x_axis.scaling.orientation = "maxMin"
+        ch.x_axis.tickLblSkip = 1
+        ch.legend.position, ch.legend.overlay = "b", False
+        ch.title.overlay = False
+        ws.add_chart(ch, f"H{first - 1}")
     for dim, label in (("product_code", "product"), ("branch_code", "branch")):
         s.append([])
         s.section(f"Exceptions by {label} (top 15)", 5)
@@ -1507,6 +1519,10 @@ def _trend(wb, title, ctx: Ctx, st, base: list[dict]) -> None:
                 titles_from_data=True,
             )
         ch.set_categories(Reference(ws, min_col=3, max_col=2 + n, min_row=HEADER_ROWS + 1))
+        for ser, color in zip(ch.series, ["1F3864", "E04F5F"], strict=False):
+            _style_series(ser, color, "line")
+        _style_axes(ch, None, "#,##0")
+        ch.legend.position, ch.legend.overlay = "b", False
         ws.add_chart(ch, f"{get_column_letter(n + 4)}10")
         if "disb" in row_of and "coll" in row_of:
             b = BarChart()
@@ -1518,6 +1534,10 @@ def _trend(wb, title, ctx: Ctx, st, base: list[dict]) -> None:
                     titles_from_data=True,
                 )
             b.set_categories(Reference(ws, min_col=3, max_col=2 + n, min_row=HEADER_ROWS + 1))
+            for ser, color in zip(b.series, ["1F3864", "8DBA1F"], strict=False):
+                _style_series(ser, color, "bar")
+            _style_axes(b, None, "#,##0")
+            b.legend.position, b.legend.overlay = "b", False
             ws.add_chart(b, f"{get_column_letter(n + 4)}28")
 
 

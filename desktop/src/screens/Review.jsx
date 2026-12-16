@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Header, Card, Btn, Badge, Field, Msg, Stat, NeedEngagement, NeedRun, plural } from "../ui.jsx";
-import { api, count, money } from "../api.js";
+import { api, count, crore, money } from "../api.js";
+import { short } from "../charts.jsx";
 
 const TABS = [["signoff", "Sign-off"], ["notes", "Review notes"], ["obs", "Draft observations"], ["sched", "RBI and Ind AS schedules"], ["trail", "Audit trail"]];
 const PRI = { High: "red", Medium: "orange", Low: "gray" };
@@ -57,7 +58,7 @@ export default function Review({ go, engagement, runId }) {
           <Stat tone="lime" label="Prepared" value={count(s.prepared)} sub={`${Math.round((s.prepared * 100) / Math.max(s.analytics, 1))}% signed by the preparer`} />
           <Stat tone="dark" label="Reviewed" value={count(s.reviewed)} sub={`${Math.round((s.reviewed * 100) / Math.max(s.analytics, 1))}% signed by the reviewer`} />
           <Stat tone={s.open_notes ? "orange" : "white"} label="Open review notes" value={count(s.open_notes)} />
-          {m && <Stat label="Performance materiality" value={money(m.performance)} sub={`Overall ${money(m.overall)} · trivial ${money(m.trivial)}`} />}
+          {m && <Stat label="Performance materiality" value={crore(m.performance)} sub={`${money(m.performance)} · overall ${crore(m.overall)} · trivial ${short(m.trivial)}`} />}
         </div>
       )}
       <div className="chips" role="tablist">
@@ -90,7 +91,7 @@ export default function Review({ go, engagement, runId }) {
             <tbody>{rows.map((c) => (
               <tr key={c.ref}>
                 <td><input type="checkbox" aria-label={"Select " + c.ref} checked={!!sel[c.ref]} onChange={(e) => setSel({ ...sel, [c.ref]: e.target.checked })} /></td>
-                <td className="nw"><b>{c.ref}</b></td><td>{c.title}</td><td className="small">{c.status}</td>
+                <td className="nw"><b>{c.ref}</b></td><td>{c.title}</td><td><Badge tone={/no exceptions/i.test(c.status) ? "lime" : /exceptions/i.test(c.status) ? "orange" : "gray"}>{c.status}</Badge></td>
                 <td className="r">{c.high || ""}</td><td className="r">{c.open || ""}</td>
                 <td className="small">{c.preparer ? <Badge tone={c.preparer.stale ? "orange" : "lime"}>{who(c.preparer)}</Badge> : ""}</td>
                 <td className="small">{c.reviewer ? <Badge tone={c.reviewer.stale ? "orange" : "lime"}>{who(c.reviewer)}</Badge> : ""}</td>
