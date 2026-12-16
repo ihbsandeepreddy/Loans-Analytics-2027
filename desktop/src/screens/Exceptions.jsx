@@ -3,8 +3,6 @@ import { Header, Card, Btn, Badge, Field, Msg, NeedEngagement, NeedRun, plural }
 import { api, money, count } from "../api.js";
 
 const SEV = { High: "red", Medium: "orange", Low: "gray" };
-const CARD = ["#3d5afe", "#ff7a3d", "#ff6fa8", "#ffc93c", "#8b6cf0", "#22b07d"];
-const brief = (t) => { const s = String(t || "").replace(/\s+/g, " ").trim(); const i = s.indexOf(". "); const f = i > 0 && i < 140 ? s.slice(0, i + 1) : s; return f.length > 120 ? f.slice(0, 117) + "…" : f; };
 const key = (r) => r.check_ref + "|" + r.entity_id;
 const ACRONYMS = /\b(lan|emi|roi|dpd|pos|ead|npa|pan|gst|ifsc|cif|ltv|foir|eir|ecl|pd|lgd|kyc|nach|tds|id)\b/g;
 const label = (k) => k.replace(/_/g, " ").replace(/\bpct\b/, "%").replace(ACRONYMS, (m) => m.toUpperCase()).replace(/^./, (c) => c.toUpperCase());
@@ -32,17 +30,14 @@ export default function Exceptions({ go, engagement, runId, overview, refresh, s
   const [form, setForm] = useState({ status: "Explained, no misstatement", reviewer: "", comment: "" });
   const [msg, setMsg] = useState(["", ""]);
   const [lan, setLan] = useState(null);
-  const [checks, setChecks] = useState(null);
-  const [sort, setSort] = useState("open");
-  useEffect(() => { if (engagement && runId) api.checks(engagement, runId).then((d) => setChecks(d.checks || [])).catch(() => setChecks([])); }, [engagement, runId, overview]);
   const load = () => api.exceptions(engagement, runId, filter).then((d) => { setData(d); setFocus((f) => d.rows.find((r) => f && key(r) === key(f)) || d.rows[0] || null); }).catch((e) => setMsg(["err", e.message]));
   useEffect(() => { if (engagement && runId) { const t = setTimeout(load, 200); return () => clearTimeout(t); } }, [engagement, runId, filter]);
   useEffect(() => {
     setLan(null);
     if (focus?.lan) api.lan(engagement, focus.lan).then(setLan).catch(() => setLan(null));
   }, [focus?.lan]);
-  if (!engagement) return <><Header eyebrow="Step 8" title="Exceptions review" /><NeedEngagement go={go} /></>;
-  if (!runId) return <><Header eyebrow="Step 8" title="Exceptions review" /><NeedRun go={go} /></>;
+  if (!engagement) return <><Header eyebrow="Step 8" title="Exception explorer" /><NeedEngagement go={go} /></>;
+  if (!runId) return <><Header eyebrow="Step 8" title="Exception explorer" /><NeedRun go={go} /></>;
 
   const picked = data ? data.rows.filter((r) => sel[key(r)]) : [];
   const targets = picked.length ? picked : focus ? [focus] : [];
@@ -58,57 +53,10 @@ export default function Exceptions({ go, engagement, runId, overview, refresh, s
   const allOn = data && data.rows.length > 0 && data.rows.every((r) => sel[key(r)]);
   return (
     <>
-      <Header eyebrow="Step 8" title="Exceptions review">
+      <Header eyebrow="Step 8" title="Exception explorer">
         {data && <span className="muted">{count(data.counts.open)} open of {count(data.counts.total)}</span>}
       </Header>
       {data && data.counts.total === 0 && <Card><b>This run has no exceptions.</b></Card>}
-      {data && data.counts.total > 0 && (() => {
-        const total = data.counts.total, open = data.counts.open, done = total - open;
-        const all = (checks || []).filter((c) => Number(c.exceptions) > 0);
-        const highOpen = all.reduce((s, c) => s + Math.min(Number(c.high) || 0, Number(c.open) || 0), 0);
-        const shown = [...(sort === "high" ? all.filter((c) => Number(c.high) > 0) : all)].sort((a, b) => sort === "high" ? b.high - a.high : sort === "all" ? 0 : b.open - a.open).slice(0, sort === "all" ? 60 : 6);
-        const next = () => { setFilter({ ...filter, status: "open" }); document.querySelector(".list .row")?.scrollIntoView({ behavior: "smooth", block: "center" }); };
-        return (
-          <>
-            <div className="hero ex-banner">
-              <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true"><path d="M12 3 22 20H2Z" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round" /></svg>
-              <div className="grow">
-                <div className="label">Step 8 · Review exceptions</div>
-                <div className="hero-title" style={{ margin: "2px 0 8px" }}>{count(open)} of {count(total)} exceptions still need a disposition</div>
-                <div className="bar" style={{ maxWidth: 460 }}><div style={{ width: (total ? (done * 100) / total : 0) + "%" }} /></div>
-              </div>
-              {open > 0 && <Btn onClick={next}>Next open exception</Btn>}
-            </div>
-            <div className="grid3">
-              <div className="stat"><div className="stat-label">Exceptions</div><div className="stat-value">{count(total)}</div><div className="stat-sub">from {plural(all.length, "check")} in this run</div></div>
-              <div className="stat"><div className="stat-label">Disposed</div><div className="stat-value">{count(done)}</div><div className="stat-sub">{total ? Math.round((done * 100) / total) : 0}% done</div></div>
-              <div className={"stat" + (highOpen ? " orange" : " lime")}><div className="stat-label">High risk, open</div><div className="stat-value">{count(highOpen)}</div><div className="stat-sub">{highOpen ? "clear these before sign-off" : "none left open"}</div></div>
-            </div>
-            <div className="between">
-              <h2 className="sec-title">Checks <span className="pill">{shown.length} of {all.length}</span></h2>
-              <div className="chips" role="group" aria-label="Order checks">{[["open", "Most open"], ["high", "High risk"], ["all", "All"]].map(([id, l]) => <button key={id} className={"chip" + (sort === id ? " on" : "")} aria-pressed={sort === id} onClick={() => setSort(id)}>{l}</button>)}</div>
-            </div>
-            <div className="grid3 check-cards">
-              {shown.map((c, i) => {
-                const ex = Number(c.exceptions) || 0, op = Number(c.open) || 0;
-                const sev = Number(c.high) > 0 ? "High" : c.severity || "Medium";
-                return (
-                  <button key={c.ref} className={"ccard" + (filter.check === c.ref ? " on" : "")} onClick={() => setFilter({ ...filter, check: filter.check === c.ref ? "" : c.ref })} aria-pressed={filter.check === c.ref}>
-                    <div className="ccard-top" style={{ background: CARD[i % CARD.length] }}><span className="tag">{c.ref}</span><span className="ccard-n">{count(ex)}</span></div>
-                    <div className="ccard-body">
-                      <h3>{c.title}</h3>
-                      <p className="muted small">{brief(c.procedure) || c.group}</p>
-                      <div className="bar"><div style={{ width: (ex ? ((ex - op) * 100) / ex : 0) + "%" }} /></div>
-                      <div className="between"><span className="num-r small muted">{count(ex - op)} of {count(ex)} disposed</span><Badge tone={SEV[sev] || "gray"}>{sev}</Badge></div>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-            <h2 className="sec-title">Open exceptions <span className="pill">{count(open)}</span></h2>
-          </>
-        );
-      })()}
       <div className="split">
         <Card className="grow2">
           <div className="chips" role="group" aria-label="Filter">
