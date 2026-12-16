@@ -13,6 +13,14 @@ before.
   goes to CSV only.
 * ``scoring`` - the points each exception severity adds to a LAN's / customer's risk score.
 * ``periods`` - how the tapes are grouped into review periods (see :func:`periods`).
+* ``materiality`` - the SA 320 benchmark and percentages: overall materiality is
+  ``overall_pct`` of the benchmark (gross loans from the EAD unless an amount is entered),
+  performance materiality ``performance_pct`` of it, clearly trivial ``trivial_pct`` of it.
+  Used by the draft observations and the workbook (see
+  :mod:`lekha.reporting.observations`).
+* ``iracp`` - RBI IRACP provisioning rates (%) used by the IRACP vs Ind AS 109 schedule
+  (see :mod:`lekha.reporting.schedules`).
+* ``team`` - the engagement team shown on the working papers and offered on sign-offs.
 """
 
 from __future__ import annotations
@@ -45,6 +53,25 @@ DEFAULTS: dict[str, Any] = {
         "analytic_points": 3,
         "npa_points": 8,
         "dpd_points_per_30": 2,
+    },
+    "materiality": {
+        "benchmark": "gross_loans",  # gross_loans | total_assets | pbt | revenue | custom
+        "benchmark_amount": None,  # blank with gross_loans = EAD principal at the cut-off
+        "overall_pct": 1.0,
+        "performance_pct": 75.0,
+        "trivial_pct": 5.0,
+        "rationale": "",
+    },
+    "team": {"firm": "", "frn": "", "partner": "", "preparer": "", "reviewer": ""},
+    # RBI IRACP provisioning rates (%) for the IRACP vs Ind AS 109 schedule.
+    "iracp": {
+        "standard_pct": 0.40,
+        "substandard_pct": 10.0,
+        "d1_secured_pct": 20.0,
+        "d2_secured_pct": 30.0,
+        "d3_secured_pct": 50.0,
+        "doubtful_unsecured_pct": 100.0,
+        "loss_pct": 100.0,
     },
     "periods": {
         "mode": "tape",  # tape | month | quarter | half_year | year | custom
@@ -148,6 +175,42 @@ def save_settings(e: Engagement, doc: dict[str, Any]) -> dict[str, Any]:
                 s["review"][k] = date.fromisoformat(str(v)).isoformat()
             except ValueError as exc:
                 raise ValueError(f"{k.replace('_', ' ')} must be a date (YYYY-MM-DD)") from exc
+    m = s["materiality"]
+    if m.get("benchmark") not in ("gross_loans", "total_assets", "pbt", "revenue", "custom"):
+        raise ValueError(
+            "materiality benchmark must be gross_loans, total_assets, pbt, revenue or custom"
+        )
+    for k, lo, hi in (
+        ("overall_pct", 0.01, 10),
+        ("performance_pct", 10, 100),
+        ("trivial_pct", 0, 50),
+    ):
+        try:
+            v = float(m.get(k))
+        except (TypeError, ValueError) as exc:
+            raise ValueError(f"materiality {k.replace('_', ' ')} must be a number") from exc
+        if not lo <= v <= hi:
+            raise ValueError(f"materiality {k.replace('_pct', '')} % must be between {lo} and {hi}")
+        m[k] = v
+    if m.get("benchmark_amount") in ("", None):
+        m["benchmark_amount"] = None
+        if m["benchmark"] != "gross_loans":
+            raise ValueError("enter the benchmark amount for that materiality benchmark")
+    else:
+        try:
+            m["benchmark_amount"] = float(m["benchmark_amount"])
+        except (TypeError, ValueError) as exc:
+            raise ValueError("the materiality benchmark amount must be a number") from exc
+        if m["benchmark_amount"] <= 0:
+            raise ValueError("the materiality benchmark amount must be above zero")
+    s["team"] = {k: str(v or "").strip() for k, v in (s.get("team") or {}).items()}
+    for k, v in (s.get("iracp") or {}).items():
+        try:
+            s["iracp"][k] = float(v)
+        except (TypeError, ValueError) as exc:
+            raise ValueError(f"IRACP rate {k.replace('_', ' ')} must be a number") from exc
+        if not 0 <= s["iracp"][k] <= 100:
+            raise ValueError(f"IRACP rate {k.replace('_', ' ')} must be between 0 and 100")
     r = s["review"]
     if r["period_start"] and r["period_end"] and r["period_start"] > r["period_end"]:
         raise ValueError("the review period ends before it starts")

@@ -35,7 +35,7 @@ severity: {}
 impl:
   kind: python
   file: checks/a21/fn_02_fuzzy_de_duplication.py
-  status: planned
+  status: implemented
 entity: customer
 amount_at_risk: null
 judgment:

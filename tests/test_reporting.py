@@ -103,14 +103,18 @@ def test_working_papers_workbook(ran, monkeypatch, tmp_path):
     assert wb.sheetnames == [
         "How to use",
         "Summary",
+        "Materiality",
+        "Draft observations",
         "Analytics lead sheet",
         "Exception register",
         "LAN-wise exceptions",
         "Customer risk profile",
         "TOC-TOD sample",
         "Trend analysis",
+        "RBI and Ind AS schedules",
         "Control totals",
         "Data profile",
+        "Review and sign-off",
     ]
     assert not any("A27" in n or "A20" in n for n in wb.sheetnames)
     head, body = _table(wb["Analytics lead sheet"])

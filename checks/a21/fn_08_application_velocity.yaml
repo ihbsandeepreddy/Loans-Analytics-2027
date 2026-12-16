@@ -38,9 +38,9 @@ params:
     source: auditor
 severity: {}
 impl:
-  kind: python
-  file: checks/a21/fn_08_application_velocity.py
-  status: planned
+  kind: sql
+  file: checks/a21/fn_08_application_velocity.sql
+  status: implemented
 entity: customer
 amount_at_risk: null
 judgment:

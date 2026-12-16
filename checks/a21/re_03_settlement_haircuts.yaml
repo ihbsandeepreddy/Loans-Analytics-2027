@@ -30,7 +30,7 @@ severity: {}
 impl:
   kind: sql
   file: checks/a21/re_03_settlement_haircuts.sql
-  status: planned
+  status: implemented
 entity: lan
 amount_at_risk: settlement_amount
 judgment:

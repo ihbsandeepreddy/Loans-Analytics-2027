@@ -152,6 +152,44 @@ export default function Settings({ go, engagement, refresh }) {
         </Card>
       </div>
 
+      <div className="grid2">
+        <Card>
+          <h2>Materiality (SA 320)</h2>
+          <p className="sub">Overall materiality is a % of the benchmark; performance materiality and the clearly-trivial threshold are % of overall. The draft observations are ranked against these. Gross loans with no amount uses the EAD principal at the cut-off.</p>
+          <div className="grid4">
+            <Field id="mb" label="Benchmark">
+              <select id="mb" value={s.materiality?.benchmark || "gross_loans"} onChange={(e) => set(["materiality", "benchmark"], e.target.value)}>
+                <option value="gross_loans">Gross loans</option><option value="total_assets">Total assets</option><option value="pbt">Profit before tax</option><option value="revenue">Total income</option><option value="custom">Other</option>
+              </select>
+            </Field>
+            <Field id="ma" label="Benchmark amount (₹)"><input id="ma" type="number" min="0" value={s.materiality?.benchmark_amount ?? ""} placeholder={s.materiality?.benchmark === "gross_loans" ? "From the EAD" : "Required"} onChange={(e) => set(["materiality", "benchmark_amount"], e.target.value === "" ? null : e.target.value)} /></Field>
+            <Field id="mo" label="Overall %"><input id="mo" type="number" step="0.05" value={s.materiality?.overall_pct ?? 1} onChange={(e) => set(["materiality", "overall_pct"], e.target.value)} /></Field>
+            <Field id="mp" label="Performance % of overall"><input id="mp" type="number" step="5" value={s.materiality?.performance_pct ?? 75} onChange={(e) => set(["materiality", "performance_pct"], e.target.value)} /></Field>
+            <Field id="mt" label="Clearly trivial % of overall"><input id="mt" type="number" step="1" value={s.materiality?.trivial_pct ?? 5} onChange={(e) => set(["materiality", "trivial_pct"], e.target.value)} /></Field>
+          </div>
+          <Field id="mr" label="Rationale"><input id="mr" value={s.materiality?.rationale || ""} onChange={(e) => set(["materiality", "rationale"], e.target.value)} placeholder="Why this benchmark and %, e.g. loan book is the key metric for users of an NBFC's results" /></Field>
+          {data.materiality && <p className="muted small" style={{ margin: 0 }}>Saved values: overall ₹{Number(data.materiality.overall || 0).toLocaleString("en-IN")}, performance ₹{Number(data.materiality.performance || 0).toLocaleString("en-IN")}, clearly trivial ₹{Number(data.materiality.trivial || 0).toLocaleString("en-IN")}.</p>}
+        </Card>
+        <Card>
+          <h2>Engagement team</h2>
+          <p className="sub">Shown on the working papers and offered on sign-offs.</p>
+          <div className="grid4">
+            {[["firm", "Firm"], ["frn", "Firm registration no. (FRN)"], ["partner", "Engagement partner"], ["preparer", "Preparer"], ["reviewer", "Reviewer"]].map(([k, label]) => (
+              <Field key={k} id={"tm-" + k} label={label}><input id={"tm-" + k} value={s.team?.[k] || ""} onChange={(e) => set(["team", k], e.target.value)} /></Field>
+            ))}
+          </div>
+        </Card>
+        <Card>
+          <h2>RBI IRACP provisioning rates (%)</h2>
+          <p className="sub">Used by the IRACP vs Ind AS 109 schedule to work out any Impairment Reserve. Doubtful rates apply to the secured portion; the unsecured portion takes the doubtful unsecured rate.</p>
+          <div className="grid4">
+            {[["standard_pct", "Standard"], ["substandard_pct", "Sub-standard"], ["d1_secured_pct", "Doubtful 1 (secured)"], ["d2_secured_pct", "Doubtful 2 (secured)"], ["d3_secured_pct", "Doubtful 3 (secured)"], ["doubtful_unsecured_pct", "Doubtful (unsecured)"], ["loss_pct", "Loss"]].map(([k, label]) => (
+              <Field key={k} id={"ir-" + k} label={label}><input id={"ir-" + k} type="number" step="0.05" min="0" max="100" value={s.iracp?.[k] ?? ""} onChange={(e) => set(["iracp", k], e.target.value)} /></Field>
+            ))}
+          </div>
+        </Card>
+      </div>
+
       <Card>
         <div className="between"><div><h2>Review periods</h2><p className="sub" style={{ marginTop: 4 }}>How tapes are grouped. Period-on-period analytics (trend, roll-forward, staging movement) compare each period's closing tape with the previous period's, and the workbook's Trend analysis has one column per period.</p></div></div>
         <div className="chips">{MODES.map(([id, label]) => <button key={id} className={"chip" + (s.periods.mode === id ? " on" : "")} onClick={() => set(["periods", "mode"], id)}>{label}</button>)}</div>

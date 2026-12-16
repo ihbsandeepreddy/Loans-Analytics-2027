@@ -274,9 +274,16 @@ class Service:
         to_review = sum(1 for r in loads for m in r.mapping if m.method in ("fuzzy", "conflict"))
         silver = [r for r in loads if r.status == "silver"]
         open_ = None
+        reviewed = False
         if latest:
             run = self._run(e, latest)
             open_ = sum(1 for s in run.exceptions.column("status").to_pylist() if s == "Open")
+            from lekha import signoff
+            from lekha.reporting import check_table
+
+            ran = [c["ref"] for c in check_table(run) if c["status"] != "Not started"]
+            sm = signoff.summary(e, ran, latest)
+            reviewed = bool(ran) and sm["reviewed"] == len(ran) and not sm["open_notes"]
         exports = workflow.list_exports(e)
         steps = {
             "start": True,
@@ -288,6 +295,7 @@ class Service:
             "run": latest is not None,
             "exceptions": latest is not None and open_ == 0,
             "analytics": any(r.report == "ead" for r in silver),
+            "review": latest is not None and reviewed,
             "outputs": latest is not None and has_working_papers(e.root, latest),
         }
         return {
@@ -575,13 +583,13 @@ class Service:
         from lekha.checks import load_catalog, run_checks
 
         e = self.eng(name)
-        sheets = tuple(s for s in (body.get("sheets") or ["a20"]) if s in ("a20", "a21"))
+        sheets = tuple(s for s in (body.get("sheets") or ["a20", "a21"]) if s in ("a20", "a21"))
         st = cfg.load_settings(e)
         ps = _parse_date(body.get("period_start") or st["review"]["period_start"], "period start")
         pe = _parse_date(body.get("period_end") or st["review"]["period_end"], "period end")
         if not any(r.status == "silver" for r in Manifest.read(e).current_loads()):
             raise ApiError(400, "Load data first: no report is loaded yet.")
-        params = cfg.check_params(e, load_catalog(sheets=sheets or ("a20",)))
+        params = cfg.check_params(e, load_catalog(sheets=sheets or ("a20", "a21")))
         closing = None
         if st["periods"]["mode"] != "tape":
             closing = [p["closing_tape"] for p in cfg.periods(e, self._tapes(e)) if p["tapes"]]
@@ -592,7 +600,7 @@ class Service:
 
             s = run_checks(
                 e,
-                sheets=sheets or ("a20",),
+                sheets=sheets or ("a20", "a21"),
                 period_start=ps,
                 period_end=pe,
                 params=params,
@@ -600,9 +608,137 @@ class Service:
                 progress=tick,
             )
             job.done = job.total
+            from lekha import signoff
+
+            signoff.log(
+                e, "run_completed", run_id=s.run_id, sheets=list(sheets or ("a20", "a21")),
+                period_start=ps, period_end=pe, by_status=s.by_status(),
+            )  # fmt: skip
             return {"run_id": s.run_id, "by_status": s.by_status()}
 
         return self._start_job("Run checks", e.root.name, work)
+
+    # -- review: sign-offs, review notes, audit trail, materiality, observations
+
+    def review_state(self, name: str, q: dict[str, str]) -> dict[str, Any]:
+        from lekha import settings as cfg
+        from lekha import signoff
+        from lekha.reporting import check_table, list_runs
+        from lekha.reporting.observations import materiality
+
+        e = self.eng(name)
+        st = cfg.load_settings(e)
+        run_id = q.get("run") or None
+        rows: list[dict] = []
+        runs = list_runs(e) if e.manifest_path.exists() else []
+        if run_id or runs:
+            run = self._run(e, run_id or runs[0]["run_id"])
+            run_id = run.run_id
+            keep = ("ref", "sheet", "group", "title", "status", "review_status", "high", "medium",
+                    "low", "open")  # fmt: skip
+            rows = [{k: c.get(k) for k in keep} for c in check_table(run)]
+        so = signoff.state(e, run_id)
+        for r in rows:
+            s = so.get(r["ref"]) or {}
+            r["preparer"] = s.get("preparer")
+            r["reviewer"] = s.get("reviewer")
+            r["open_notes"] = s.get("open_notes", 0)
+        evs = signoff.events(e)
+        refs = [r["ref"] for r in rows if r["status"] != "Not started"]
+        return jsonable(
+            {
+                "run_id": run_id,
+                "checks": rows,
+                "notes": signoff.notes(e, evs),
+                "summary": signoff.summary(e, refs, run_id),
+                "team": st.get("team") or {},
+                "materiality": materiality(e, st, st["review"].get("period_end")),
+                "trail": list(reversed(evs))[: int(q.get("limit") or 500)],
+                "trail_total": len(evs),
+            }
+        )
+
+    def review_sign(self, name: str, body: dict) -> dict[str, Any]:
+        from lekha import signoff
+
+        e = self.eng(name)
+        refs, role, who = body.get("refs") or [], body.get("role") or "", body.get("name") or ""
+        try:
+            with self._locked():
+                if body.get("withdraw"):
+                    return signoff.unsign(e, refs, role, who, body.get("comment"))
+                return signoff.sign(e, refs, role, who, body.get("run_id"), body.get("comment"))
+        except ValueError as exc:
+            raise ApiError(400, str(exc)) from exc
+
+    def review_note(self, name: str, body: dict) -> dict[str, Any]:
+        from lekha import signoff
+
+        e = self.eng(name)
+        action = body.get("action") or "raise"
+        who = body.get("name") or ""
+        try:
+            with self._locked():
+                if action == "raise":
+                    return signoff.raise_note(
+                        e, body.get("ref"), body.get("text") or "", who, body.get("run_id")
+                    )
+                if action == "respond":
+                    return signoff.respond_note(
+                        e, body.get("id") or "", body.get("response") or "", who
+                    )
+                if action == "clear":
+                    return signoff.clear_note(e, body.get("id") or "", who, body.get("response"))
+        except KeyError as exc:
+            raise ApiError(404, "no such review note") from exc
+        except ValueError as exc:
+            raise ApiError(400, str(exc)) from exc
+        raise ApiError(400, "action must be raise, respond or clear")
+
+    def schedules(self, name: str) -> dict[str, Any]:
+        from lekha import settings as cfg
+        from lekha.reporting import schedules as sc
+        from lekha.reporting.portfolio import connect
+
+        e = self.eng(name)
+        st = cfg.load_settings(e)
+        try:
+            con = connect(e, refresh=False)
+        except Exception as exc:  # noqa: BLE001 - nothing loaded
+            raise ApiError(400, "Load an EAD tape first.") from exc
+        try:
+            opening, closing = sc.tapes_for(
+                con, st["review"].get("period_start"), st["review"].get("period_end")
+            )
+            if closing is None:
+                raise ApiError(400, "Load an EAD tape first.")
+            rates = st.get("iracp") or {}
+            out: dict[str, Any] = {
+                "opening_tape": opening,
+                "closing_tape": closing,
+                "iracp": sc.iracp_vs_ecl(con, closing, rates),
+                "disclosures": sc.disclosures(con, closing),
+            }
+            if opening != closing:
+                out["npa"] = sc.npa_movement(con, opening, closing, rates)
+                out["stages"] = sc.stage_movement(con, opening, closing, rates)
+        except ApiError:
+            raise
+        except Exception as exc:  # noqa: BLE001 - EAD view missing
+            raise ApiError(400, f"Could not build the schedules: {exc}") from exc
+        finally:
+            con.close()
+        return jsonable(out)
+
+    def observations(self, name: str, run_id: str) -> dict[str, Any]:
+        from lekha import settings as cfg
+        from lekha.reporting.observations import draft, materiality
+
+        e = self.eng(name)
+        run = self._run(e, run_id)
+        st = cfg.load_settings(e)
+        mat = materiality(e, st, run.manifest.get("as_on_date") or st["review"].get("period_end"))
+        return jsonable({"materiality": mat, "observations": draft(run, mat)})
 
     # -- analytics settings (cut-off, limits, periods, outputs)
 
@@ -646,8 +782,18 @@ class Service:
                 "parameters": params,
                 "tapes": tapes,
                 "periods": preview,
+                "materiality": self._materiality(e, st),
             }
         )
+
+    @staticmethod
+    def _materiality(e: Engagement, st: dict) -> dict | None:
+        from lekha.reporting.observations import materiality
+
+        try:
+            return materiality(e, st, st["review"].get("period_end"))
+        except Exception:  # noqa: BLE001 - no EAD loaded yet
+            return None
 
     def save_settings(self, name: str, body: dict) -> dict[str, Any]:
         from lekha import settings as cfg
@@ -657,6 +803,9 @@ class Service:
             cfg.save_settings(e, body.get("settings") or {})
         except ValueError as exc:
             raise ApiError(400, str(exc)) from exc
+        from lekha import signoff
+
+        signoff.log(e, "settings_saved")
         return self.settings(name)
 
     def export_config(self, name: str) -> dict[str, Any]:
@@ -694,6 +843,9 @@ class Service:
             except (KeyError, ValueError) as exc:
                 raise ApiError(400, str(exc).strip("'\"")) from exc
             self._run_cache.clear()
+            from lekha import signoff
+
+            signoff.log(e, "config_imported", **{k: v for k, v in out.items() if k != "config"})
         return {**out, **self.settings(name)}
 
     # -- tools: find records, SQL, system
@@ -905,6 +1057,12 @@ class Service:
             review.record(
                 e, items, status, reviewer, body.get("comment") or None, body.get("run_id")
             )
+            from lekha import signoff
+
+            signoff.log(
+                e, "dispositions", status=status.value, name=reviewer, count=len(items),
+                refs=sorted({a for a, _ in items}), run_id=body.get("run_id"),
+            )  # fmt: skip
         return {"saved": len(items)}
 
     def closure(self, name: str, run_id: str) -> list[dict[str, Any]]:
@@ -961,6 +1119,9 @@ class Service:
                 raise ApiError(400, "No check run yet: run the checks first.") from exc
             except RuntimeError as exc:  # ReportLab missing
                 raise ApiError(400, str(exc)) from exc
+            from lekha import signoff
+
+            signoff.log(e, "exported", kind=kind, file=out.name, run_id=run_id)
         return {"file": out.name, "folder": str(out.parent)}
 
     def open_export(self, name: str, body: dict) -> dict[str, Any]:
@@ -1032,6 +1193,11 @@ _ROUTES: list[tuple[str, re.Pattern, str]] = [
         ("GET", r"/e/(?P<name>[^/]+)/runs/(?P<run_id>[^/]+)/exceptions", "exceptions"),
         ("GET", r"/e/(?P<name>[^/]+)/runs/(?P<run_id>[^/]+)/closure", "closure"),
         ("POST", r"/e/(?P<name>[^/]+)/dispositions", "dispose"),
+        ("GET", r"/e/(?P<name>[^/]+)/review", "review_state"),
+        ("GET", r"/e/(?P<name>[^/]+)/schedules", "schedules"),
+        ("POST", r"/e/(?P<name>[^/]+)/review/sign", "review_sign"),
+        ("POST", r"/e/(?P<name>[^/]+)/review/notes", "review_note"),
+        ("GET", r"/e/(?P<name>[^/]+)/runs/(?P<run_id>[^/]+)/observations", "observations"),
         ("GET", r"/e/(?P<name>[^/]+)/exports", "exports"),
         ("POST", r"/e/(?P<name>[^/]+)/exports", "export"),
         ("GET", r"/e/(?P<name>[^/]+)/exports/file", "export_file"),
@@ -1137,6 +1303,8 @@ def make_handler(svc: Service, token: str, static_dir: Path | None, port: int):
                 out = svc.folder(q.get("path", ""), q.get("recursive", "") in ("1", "true"))
             elif fn in ("exceptions",):
                 out = svc.exceptions(args["name"], args["run_id"], q)
+            elif fn == "review_state":
+                out = svc.review_state(args["name"], q)
             elif fn == "overview":
                 out = svc.overview(args["name"], key)
             elif self.command == "POST":

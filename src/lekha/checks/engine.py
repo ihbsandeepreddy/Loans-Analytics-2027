@@ -68,6 +68,8 @@ class RunContext:
     prev_tape: date | None
     tapes: list[date]
     params: dict[str, Any] = field(default_factory=dict)
+    # Results of the checks already run in this run, by ref (for checks that build on ALL).
+    results: dict[str, Any] = field(default_factory=dict)
 
     def values(self) -> dict[str, Any]:
         return {
@@ -467,6 +469,7 @@ def run_checks(
         ctx = _context(con, e, period_start, period_end)
         received = _received(con)
         results: dict[str, CheckResult] = {}
+        ctx.results = results
         order = plan(specs)
         for i, ref in enumerate(order):
             if progress:

@@ -4,7 +4,10 @@ A local-first analytics app for NBFC loan-book reviews (SRE 2410 limited reviews
 client loan reports as Parquet, standardises them to the A25 column dictionary of the
 audit-program workbook, runs the analytics (in the order of the audit process) as a catalog
 of checks on DuckDB, and gives the auditor dashboards, one Excel analytics workbook with CSV
-exception lists, and a PDF summary. 142 analytics run today; 66 more are specified.
+exception lists, and a PDF summary. All 208 analytics run: the 142 core checks (A20) and 66
+advanced analytics (A21) covering RBI IRACP/SMA, CRILC/CIC, ALM, Ind AS 109 ECL and EIR,
+substantive analytical procedures (SA 520), fraud networks, process mining, vintage and roll
+rates, recovery, loan transfers and Ind AS 107 / Schedule III disclosures.
 
 See [docs/INTERFACES.md](docs/INTERFACES.md) for the contracts between modules.
 

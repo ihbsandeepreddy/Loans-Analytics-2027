@@ -197,6 +197,11 @@ td.mono,.mono{font-family:ui-monospace,Consolas,monospace;font-size:12px}
 .card.dark details{display:flex;flex-direction:column;gap:8px}
 .card.dark .facts.small{margin-top:8px}
 table.mini{margin-top:10px;font-size:12px}
+table.mini.wide{width:100%}
+.stats{margin-bottom:14px;align-items:stretch;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+details.obs{border:1px solid var(--line,#e3e5ea);border-radius:10px;padding:10px 12px}
+details.obs summary{cursor:pointer;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+details.obs .num-r{margin-left:auto}
 .card.dark table.mini th{background:var(--ink);color:#c9ccd6;border-color:#2c3142}
 .card.dark table.mini td{border-color:#2c3142}
 .card.dark tbody tr:hover td{background:transparent}

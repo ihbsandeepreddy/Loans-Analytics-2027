@@ -36,7 +36,7 @@ severity: {}
 impl:
   kind: sql
   file: checks/a21/rg_08_digital_lending_dlg.sql
-  status: planned
+  status: implemented
 entity: portfolio
 amount_at_risk: outstanding_principal
 judgment:

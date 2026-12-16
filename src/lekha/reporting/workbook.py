@@ -432,14 +432,18 @@ def _build(out: Path, e: Engagement, run: RunData, st: dict, ctx: Ctx, con) -> N
         for k, v in (
             ("howto", "How to use"),
             ("summary", "Summary"),
+            ("materiality", "Materiality"),
+            ("observations", "Draft observations"),
             ("lead", "Analytics lead sheet"),
             ("register", "Exception register"),
             ("lanwise", "LAN-wise exceptions"),
             ("customers", "Customer risk profile"),
             ("sample", "TOC-TOD sample"),
             ("trend", "Trend analysis"),
+            ("schedules", "RBI and Ind AS schedules"),
             ("totals", "Control totals"),
             ("profile", "Data profile"),
+            ("signoff", "Review and sign-off"),
         )
     }
     by_report = [
@@ -462,14 +466,23 @@ def _build(out: Path, e: Engagement, run: RunData, st: dict, ctx: Ctx, con) -> N
     tapes = [r[0] for r in con.execute("SELECT tape FROM v_tapes ORDER BY 1").fetchall()]
     trend = insights.trend_table(con, periods(e, tapes))
     _summary(wb, titles["summary"], ctx, con, rows, trend, st)
-    _lead(wb, titles["lead"], ctx, rows, con, rep_title, titles["register"])
+    from lekha import signoff
+    from lekha.reporting.observations import draft, materiality
+
+    mat = materiality(e, st, ctx.as_on)
+    so = signoff.state(e, run.run_id)
+    _materiality(wb, titles["materiality"], ctx, mat)
+    _observations(wb, titles["observations"], ctx, draft(run, mat), titles["register"])
+    _lead(wb, titles["lead"], ctx, rows, con, rep_title, titles["register"], so)
     _register(wb, titles["register"], ctx, con, files)
     _lanwise(wb, titles["lanwise"], ctx, con)
     _customers(wb, titles["customers"], ctx, con, st)
     _sample(wb, titles["sample"], ctx, con, st, order)
     _trend(wb, titles["trend"], ctx, st, trend)
+    _schedules(wb, titles["schedules"], ctx, con, st)
     _totals(wb, titles["totals"], ctx, e)
     _profile(wb, titles["profile"], ctx, e, con)
+    _signoff_sheet(wb, titles["signoff"], ctx, e, rows, so)
     for slug in reports_with_exc:
         _report_sheet(wb, rep_title.get(slug), ctx, con, slug, report_name.get(slug, slug), files)
     wb.save(out)
@@ -512,6 +525,17 @@ def _howto(wb, titles, rep_title, report_name, ctx: Ctx, st: dict, reports) -> N
             "severity, product and branch, with charts.",
         ),
         (
+            "materiality",
+            "See overall, performance and clearly-trivial materiality (SA 320) and the "
+            "benchmark they come from; the draft observations are ranked against them.",
+        ),
+        (
+            "observations",
+            "Start the limited-review points: one draft per analytic that still matters "
+            "after review (criteria, condition, effect, recommendation). Edit before use; "
+            "fill cause and management response in the yellow columns.",
+        ),
+        (
             "lead",
             "Work through the analytics in process order: status, population, "
             "exceptions, amount at risk, parameters used; jump to each analytic's "
@@ -540,9 +564,20 @@ def _howto(wb, titles, rep_title, report_name, ctx: Ctx, st: dict, reports) -> N
             "period variance, the POS roll-forward and the income test (formulas).",
         ),
         (
+            "schedules",
+            "Agree the RBI and Ind AS notes: IRACP vs Ind AS 109 provisions and the "
+            "impairment reserve, the NPA movement, the Ind AS 107 stage movement, loans by "
+            "security and the concentration tables, all recomputed from the tapes.",
+        ),
+        (
             "totals",
             "Cross-check each file's rows and amount totals with the client's own "
             "reports and the GL.",
+        ),
+        (
+            "signoff",
+            "See who prepared and reviewed each analytic, the review notes raised and "
+            "cleared, and the engagement's audit trail.",
         ),
         (
             "profile",
@@ -783,10 +818,20 @@ _LEAD_COLS = [
     Col("Auditor judgment", "judgment_note", "text"),
     Col("Run note", "message", "text"),
     Col("Auditor conclusion", "conclusion", "text"),
+    Col("Prepared by / date", "prepared", "text"),
+    Col("Reviewed by / date", "reviewed", "text"),
+    Col("Open review notes", "open_notes", "int"),
 ]
 
 
-def _lead(wb, title, ctx: Ctx, rows, con, rep_title, register) -> None:
+def _signed(x: dict | None) -> str | None:
+    if not x:
+        return None
+    out = f"{x.get('name')} · {str(x.get('at') or '')[:16].replace('T', ' ')}"
+    return out + " (earlier run: sign again)" if x.get("stale") else out
+
+
+def _lead(wb, title, ctx: Ctx, rows, con, rep_title, register, so=None) -> None:
     s = Sheet(
         wb,
         title,
@@ -806,6 +851,10 @@ def _lead(wb, title, ctx: Ctx, rows, con, rep_title, register) -> None:
             group = r["group"]
             s.group(group or "Other")
         rec = dict(r, sno=i)
+        sign = (so or {}).get(r["ref"]) or {}
+        rec["prepared"] = _signed(sign.get("preparer"))
+        rec["reviewed"] = _signed(sign.get("reviewer"))
+        rec["open_notes"] = sign.get("open_notes") or None
         p = rec.get("parameters")
         if p in ("{}", None):
             rec["parameters"] = None
@@ -1552,3 +1601,330 @@ def _profile(wb, title, ctx: Ctx, e: Engagement, con) -> None:
             fills = {"Missing %": _FILL_SEV["Medium"], "Missing": _FILL_SEV["Medium"]}
         s.record(r, fills)
     s.filter()
+
+
+# --- Materiality, draft observations, review and sign-off -----------------------------------
+
+
+def _materiality(wb, title, ctx: Ctx, mat: dict) -> None:
+    s = Sheet(
+        wb,
+        title,
+        "AW-01A",
+        "Materiality for the limited review (SA 320 / SRE 2410), as set on the settings screen.",
+        [],
+        ctx,
+        widths=[40, 24, 70],
+    )
+    ws = s.ws
+    s.section("Materiality", 3)
+    rows = (
+        ("Benchmark", mat.get("benchmark_label"), mat.get("benchmark_source")),
+        ("Benchmark amount", mat.get("benchmark_amount"), None),
+        ("Overall materiality %", mat.get("overall_pct"), "of the benchmark"),
+        ("Overall materiality", mat.get("overall"), None),
+        ("Performance materiality %", mat.get("performance_pct"), "of overall materiality"),
+        ("Performance materiality", mat.get("performance"), None),
+        ("Clearly trivial %", mat.get("trivial_pct"), "of overall materiality"),
+        ("Clearly trivial threshold", mat.get("trivial"), None),
+        ("Rationale", mat.get("rationale") or None, None),
+    )
+    for label, v, note in rows:
+        is_amt = isinstance(v, float) and "%" not in label
+        s.append(
+            [
+                _cell(ws, label, _F_BOLD, _FILL_LABEL, border=_BORDER),
+                _cell(ws, v, fmt=_FMT["amount"] if is_amt else None, border=_BORDER),
+                _cell(ws, note, _F_NOTE),
+            ]
+        )
+    s.append([])
+    s.note(
+        "Fraud, control and regulatory findings are treated as material by nature, whatever "
+        "the amount (SA 320 para A2, SA 240). Change the benchmark and percentages on the "
+        "settings screen; the draft observations are ranked against these amounts."
+    )
+
+
+_OBS_COLS = [
+    Col("No", "no", "int"),
+    Col("Priority", "priority"),
+    Col("Ref", "ref"),
+    Col("Area", "area", "text"),
+    Col("Observation", "title", "text"),
+    Col("Criteria", "criteria", "text"),
+    Col("Condition", "condition", "text"),
+    Col("Examples", "examples", "text"),
+    Col("Effect / risk", "effect", "text"),
+    Col("Recommendation", "recommendation", "text"),
+    Col("Exposure", "amount_at_risk", "amount"),
+    Col("Above PM", "above_pm"),
+    Col("Cause (auditor)", "cause", "text"),
+    Col("Management response", "management_response", "text"),
+    Col("Include in report? (Y/N)", "include"),
+]
+
+
+def _observations(wb, title, ctx: Ctx, obs: list[dict], register: str) -> None:
+    s = Sheet(
+        wb,
+        title,
+        "AW-01B",
+        "Draft limited-review observations from the exceptions still open or confirmed after "
+        "review, ranked by priority. Drafts: edit before use.",
+        _OBS_COLS,
+        ctx,
+        freeze_col="E",
+    )
+    ws = s.ws
+    for o in obs:
+        rec = dict(o, examples="\n".join(o.get("examples") or []))
+        rec["above_pm"] = "Yes" if o.get("above_performance_materiality") else "No"
+        fill = {"priority": _FILL_GROUP} if o["priority"] == "High" else None
+        cells = [_value_cell(ws, c, rec.get(c.key), (fill or {}).get(c.key)) for c in _OBS_COLS]
+        for j in (12, 13, 14):
+            cells[j] = _cell(ws, None, _F_INPUT, _FILL_INPUT, border=_BORDER)
+        for c in cells:
+            c.alignment = Alignment(vertical="top", wrap_text=True)
+        s.append(cells)
+    if not obs:
+        s.note("No observations: every exception is explained, trivial or a listing.")
+    s.filter()
+
+
+_SIGN_COLS = [
+    Col("Ref", "ref"),
+    Col("Analytic", "title", "text"),
+    Col("Status", "status"),
+    Col("Prepared by / date", "prepared", "text"),
+    Col("Reviewed by / date", "reviewed", "text"),
+    Col("Open review notes", "open_notes", "int"),
+]
+
+
+def _signoff_sheet(wb, title, ctx: Ctx, e, rows, so) -> None:
+    from lekha import signoff
+
+    s = Sheet(
+        wb,
+        title,
+        "AW-12",
+        "Preparer and reviewer sign-off of each analytic, review notes and the audit trail.",
+        _SIGN_COLS,
+        ctx,
+    )
+    ws = s.ws
+    for r in rows:
+        if r["status"] == "Not started":
+            continue
+        x = so.get(r["ref"]) or {}
+        s.record(
+            {
+                "ref": r["ref"],
+                "title": r["title"],
+                "status": r["status"],
+                "prepared": _signed(x.get("preparer")),
+                "reviewed": _signed(x.get("reviewer")),
+                "open_notes": x.get("open_notes") or None,
+            }
+        )
+    s.append([])
+    s.section("Review notes", 6)
+    heads = ("Ref", "Note", "Raised by / date", "Response", "Cleared by / date", "Status")
+    s.append([_cell(ws, h, _F_HEAD, _FILL_HEAD, border=_BORDER) for h in heads])
+    notes = signoff.notes(e)
+    for n in notes:
+        s.append(
+            [
+                _cell(ws, n["ref"] or "General", border=_BORDER),
+                _cell(ws, n["text"], align=_WRAP, border=_BORDER),
+                _cell(
+                    ws,
+                    f"{n['raised_by']} · {n['raised_at'][:16].replace('T', ' ')}",
+                    border=_BORDER,
+                ),
+                _cell(ws, n["response"], align=_WRAP, border=_BORDER),
+                _cell(
+                    ws,
+                    f"{n['cleared_by']} · {n['cleared_at'][:16].replace('T', ' ')}"
+                    if n["cleared_at"]
+                    else None,
+                    border=_BORDER,
+                ),
+                _cell(ws, n["status"].title(), border=_BORDER),
+            ]
+        )
+    if not notes:
+        s.note("No review notes raised.")
+    s.append([])
+    s.section("Audit trail (latest 2,000 events)", 6)
+    heads = ("When (UTC)", "Event", "By", "Details", "Windows user", "Id")
+    s.append([_cell(ws, h, _F_HEAD, _FILL_HEAD, border=_BORDER) for h in heads])
+    skip = {"id", "at", "event", "name", "os_user"}
+    for ev in list(reversed(signoff.events(e)))[:2000]:
+        det = "; ".join(f"{k}: {v}" for k, v in ev.items() if k not in skip and v not in (None, ""))
+        s.append(
+            [
+                _cell(ws, str(ev.get("at", "")).replace("T", " "), border=_BORDER),
+                _cell(ws, str(ev.get("event", "")).replace("_", " "), border=_BORDER),
+                _cell(ws, ev.get("name"), border=_BORDER),
+                _cell(ws, det[:500], align=_WRAP, border=_BORDER),
+                _cell(ws, ev.get("os_user"), border=_BORDER),
+                _cell(ws, ev.get("id"), border=_BORDER),
+            ]
+        )
+
+
+# --- RBI and Ind AS schedules --------------------------------------------------------------
+
+
+def _schedules(wb, title, ctx: Ctx, con, st: dict) -> None:
+    from lekha.reporting import schedules as sc
+
+    s = Sheet(
+        wb,
+        title,
+        "AW-09A",
+        "Recompute the RBI and Ind AS loan notes from the tapes, to agree to the client's "
+        "financial results and RBI returns.",
+        [],
+        ctx,
+        widths=[44, 18, 18, 18, 18, 18, 18, 18],
+    )
+    ws = s.ws
+    try:
+        opening, closing = sc.tapes_for(con, st["review"].get("period_start"), ctx.as_on)
+    except Exception:  # noqa: BLE001 - no EAD loaded
+        opening = closing = None
+    if closing is None:
+        s.note("No EAD tape loaded: the schedules need at least one EAD tape.")
+        return
+    rates = st.get("iracp") or {}
+    amt, pct = _FMT["amount"], "0.00"
+
+    def head(*hs):
+        s.append([_cell(ws, h, _F_HEAD, _FILL_HEAD, align=_WRAP, border=_BORDER) for h in hs])
+
+    def line(label, *vals, bold=False, fmt=amt):
+        s.append(
+            [_cell(ws, label, _F_BOLD if bold else _F, border=_BORDER)]
+            + [
+                _cell(ws, v, _F_BOLD if bold else _F, fmt=fmt if isinstance(v, float) else None,
+                      border=_BORDER)
+                for v in vals
+            ]
+        )  # fmt: skip
+
+    # 1. IRACP vs Ind AS 109
+    r = sc.iracp_vs_ecl(con, closing, rates)
+    s.section(f"1. IRACP provisions vs Ind AS 109 impairment allowance at {closing}", 8)
+    head(
+        "Asset classification as per RBI norms",
+        "Asset classification as per Ind AS 109",
+        "Loans",
+        "Gross carrying amount as per Ind AS",
+        "Loss allowance (provision) required under Ind AS 109",
+        "Net carrying amount",
+        "Provision required as per IRACP norms",
+        "Difference between IRACP and Ind AS 109 provision",
+    )
+    for x in r["rows"]:
+        line(x["rbi_class"], x["stage"], x["loans"], x["gross"], x["ecl"], x["net"],
+             x["iracp"], x["difference"])  # fmt: skip
+    t = r["total"]
+    line("Total", "", t["loans"], t["gross"], t["ecl"], t["net"], t["iracp"], t["difference"],
+         bold=True)  # fmt: skip
+    s.append([])
+    line("Impairment reserve required (IRACP above Ind AS 109, in aggregate)",
+         r["impairment_reserve"], bold=True)  # fmt: skip
+    line("Gross NPA (recomputed)", r["gnpa"])
+    line("Gross NPA %", r["gnpa_pct"], fmt=pct)
+    line("Net NPA", r["nnpa"])
+    line("Net NPA %", r["nnpa_pct"], fmt=pct)
+    line("Provision coverage on NPAs %", r["pcr_pct"], fmt=pct)
+    line("Loans whose recomputed NPA status differs from the client's flag",
+         r["flag_mismatch"]["loans"], r["flag_mismatch"]["pos"])  # fmt: skip
+    line("NPAs (RBI) not in Stage 3 (Ind AS)", r["npa_not_stage3"]["loans"],
+         r["npa_not_stage3"]["pos"])  # fmt: skip
+    rt = r["rates"]
+    s.note(
+        "RBI class recomputed from DPD at borrower level (every loan of a borrower with a loan "
+        "at 90+ DPD is an NPA); Doubtful after 12 months as NPA. IRACP rates used: standard "
+        f"{rt['standard_pct']}%, sub-standard {rt['substandard_pct']}%, doubtful secured "
+        f"{rt['d1_secured_pct']}/{rt['d2_secured_pct']}/{rt['d3_secured_pct']}%, doubtful "
+        f"unsecured {rt['doubtful_unsecured_pct']}%, loss {rt['loss_pct']}% (settings: iracp). "
+        "Secured portion = covered amount on the tape. Under RBI's Ind AS circular of 13 March "
+        "2020 the shortfall is appropriated from net profit to an Impairment Reserve."
+    )
+    s.append([])
+
+    # 2. NPA movement
+    if opening != closing:
+        m = sc.npa_movement(con, opening, closing, rates)
+        s.section(f"2. Movement of Gross NPAs, {opening} to {closing}", 8)
+        head("Particulars", "Amount", "Loans")
+        for label, k, n in (
+            ("Opening gross NPA", "opening", None),
+            ("Add: additions during the period", "additions", "additions_n"),
+            ("Less: upgradations", "upgrades", "upgrades_n"),
+            ("Less: recoveries on continuing NPAs", "recoveries", None),
+            ("Less: write-offs", "write_offs", "write_offs_n"),
+            ("Less: assigned or sold", "sold", None),
+            ("Less: closed or settled", "closed", None),
+            ("Closing gross NPA", "closing", None),
+        ):
+            line(label, m[k], m[n] if n else None, bold=k in ("opening", "closing"))
+        line("Difference (should be nil)", m["check"])
+        s.append([])
+        head("Ratios", "Opening", "Closing")
+        line("Gross NPA %", m["opening_gnpa_pct"], m["closing_gnpa_pct"], fmt=pct)
+        line("Net NPA %", m["opening_nnpa_pct"], m["closing_nnpa_pct"], fmt=pct)
+        line("Provision coverage %", m["opening_pcr_pct"], m["closing_pcr_pct"], fmt=pct)
+        line("Provisions held on NPAs (ECL)", m["opening_provision"], m["closing_provision"])
+        s.append([])
+
+        # 3. Ind AS 107 stage movement
+        sm = sc.stage_movement(con, opening, closing, rates)
+        for kind, label in (("gross", "gross carrying amount"), ("ecl", "loss allowance (ECL)")):
+            s.section(f"3{'a' if kind == 'gross' else 'b'}. Ind AS 107: movement in {label} "
+                      f"by stage, {opening} to {closing}", 8)  # fmt: skip
+            head("Particulars", "Stage 1", "Stage 2", "Stage 3", "Total")
+            for ln in sm["lines"]:
+                v = sm[kind][ln]
+                line(ln, *v, sum(v), bold=ln in ("Opening balance", "Closing balance"))
+            s.append([])
+        s.section("3c. Stage transition matrix (opening principal of loans on both tapes)", 8)
+        head("Opening stage \\ closing stage", "Stage 1", "Stage 2", "Stage 3", "Total")
+        for i, row in enumerate(sm["transition"], 1):
+            line(f"Stage {i}", *row, sum(row))
+        s.append([])
+    else:
+        s.note("Only one EAD tape in the period: the movement schedules need two.")
+
+    # 4. Disclosures
+    d = sc.disclosures(con, closing)
+    s.section(f"4. Schedule III and RBI disclosures at {closing}", 8)
+    head("Loans (Schedule III, Division III)", "Loans", "Gross", "ECL", "% of gross")
+    for x in d["security"]:
+        line(x["kind"], x["loans"], x["gross"], x["ecl"], x["share_pct"])
+    s.append([])
+    head("Concentration of advances", "Amount", "% of total")
+    line("Total advances to the twenty largest borrowers", d["top20_total"], d["top20_pct"])
+    line("Total exposure to the top four NPA accounts", d["top4_total"],
+         d["top4_pct_of_gnpa"])  # fmt: skip
+    s.note("The top-four NPA percentage is of gross NPAs.")
+    s.append([])
+    head("Twenty largest borrowers", "Loans", "Exposure", "% of total")
+    for x in d["top20"]:
+        line(str(x["borrower"]), x["loans"], x["exposure"],
+             x["exposure"] * 100 / d["gross"] if d["gross"] else None)  # fmt: skip
+    s.append([])
+    head("Exposure by product", "Loans", "Gross", "% of total", "Gross NPA", "GNPA %", "ECL")
+    for x in d["product"]:
+        line(x["product"], x["loans"], x["gross"], x["share_pct"], x["gnpa"], x["gnpa_pct"],
+             x["ecl"])  # fmt: skip
+    s.append([])
+    rs = d["restructured"]
+    head("Restructured loans", "Loans", "Gross", "of which NPA (loans)", "NPA gross", "ECL")
+    line("Restructured (flag on the tape)", rs["loans"], rs["gross"], rs["npa_loans"],
+         rs["npa_gross"], rs["ecl"])  # fmt: skip

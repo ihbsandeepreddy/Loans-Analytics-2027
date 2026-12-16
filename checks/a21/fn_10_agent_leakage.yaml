@@ -37,9 +37,9 @@ params:
     source: policy
 severity: {}
 impl:
-  kind: python
-  file: checks/a21/fn_10_agent_leakage.py
-  status: planned
+  kind: sql
+  file: checks/a21/fn_10_agent_leakage.sql
+  status: implemented
 entity: agent
 amount_at_risk: receipt_amount
 judgment:

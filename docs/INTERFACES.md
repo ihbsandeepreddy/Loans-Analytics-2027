@@ -259,7 +259,9 @@ CLI: `lekha check list [--sheet a20]`, `lekha check run <engagement> [--refs A,B
 - **Statuses:** no implementation file = Not started; a required report not received, or
   `lekha.checks.raw.DataNotAvailable` raised = Not run, data not received; an error = Run
   failed (the message is stored and the run continues).
-- **Order:** `builds_on` (topological); `ALL` runs after everything else.
+- **Order:** `builds_on` (topological); `ALL` runs after everything else. A Python check
+  sees the results already produced in the same run as `ctx.results` (ref to
+  `CheckResult`); DS-05 (risk-based sampling) scores loans from them.
 - **PII:** Silver holds tokens. A check that must test the raw value (PAN format, age from
   birth date, name matches) builds a query with `lekha.checks.raw.bronze_sql(ctx, report,
   columns, keys)`. The raw value is used inside that query only; outputs carry keys and
@@ -279,12 +281,53 @@ CLI: `lekha check list [--sheet a20]`, `lekha check run <engagement> [--refs A,B
 applies to every analytic that has it), `outputs` (`risk_customers`, `sample_size`,
 `show_customer_names`, `excel_rows_per_sheet`), `scoring` (risk points) and `periods`
 (`mode`: tape, month, quarter, half_year, year (Indian FY) or custom with
-`custom: [{name, start, end}]`). `load_settings(e)` merges over `DEFAULTS`;
+`custom: [{name, start, end}]`), `materiality` (`benchmark`: gross_loans, total_assets,
+pbt, revenue or custom; `benchmark_amount`, blank with gross_loans = EAD principal on the
+last tape up to the cut-off; `overall_pct` 0.01-10, `performance_pct` 10-100 and
+`trivial_pct` 0-50, the last two of overall; `rationale`) and `team` (`firm`, `frn`,
+`partner`, `preparer`, `reviewer`) and `iracp` (RBI provisioning rates in %:
+`standard_pct`, `substandard_pct`, `d1_secured_pct`, `d2_secured_pct`, `d3_secured_pct`,
+`doubtful_unsecured_pct`, `loss_pct`). `load_settings(e)` merges over `DEFAULTS`;
 `save_settings(e, doc)` validates. `parameter_catalog(catalog)` lists every parameter with
 label, unit, default, source, the analytics using it and its screen section;
 `check_params(e, catalog)` gives `run_checks(params=...)`; `periods(e, tapes)` gives
 `[{name, start, end, tapes, closing_tape}]`. The desktop's Run checks passes the saved
 period, the parameters and (unless `mode` is tape) the periods' closing tapes.
+
+**Review, sign-off and audit trail** (`lekha.signoff`): one append-only JSONL file,
+`<engagement>/review/audit_trail.jsonl`; each line is `{id, at (UTC), event, os_user, ...}`.
+Events: `signed` / `unsigned` (`role` preparer|reviewer, `name`, `refs`, `run_id`),
+`note_raised` (`ref` or null, `text`, `name`, `run_id`), `note_responded` / `note_cleared`
+(`note_id`, `response`, `name`), and app actions logged by the API: `run_completed`,
+`exported`, `settings_saved`, `config_imported`, `dispositions`. `state(e, run_id)` gives
+`{ref: {preparer, reviewer, open_notes}}` with each sign-off `{name, at, run_id, stale}`
+(stale = given on another run). `sign(...)` returns `{signed, refused: {ref: why}}`: a
+reviewer needs a current preparer sign-off by a different person and no open notes.
+Withdrawing the preparation also withdraws the review. A torn last line is skipped.
+
+**Materiality and draft observations** (`lekha.reporting.observations`):
+`materiality(e, settings, as_on)` gives `{benchmark, benchmark_label, benchmark_amount,
+benchmark_source, overall_pct, performance_pct, trivial_pct, overall, performance, trivial,
+rationale}`. `draft(run, mat)` gives one observation per analytic still worth reporting:
+`{no, ref, area, title, priority High|Medium|Low, criteria, condition, examples, cause,
+effect, recommendation, management_response, exceptions, high, amount_at_risk,
+above_performance_materiality, confirmed}`. Exceptions marked *Explained, no misstatement*
+drop out; Low-only listings and amounts under clearly trivial are left out unless marked a
+misstatement or control deficiency. High = confirmed, or high-severity exceptions whose
+exposure reaches performance materiality, or high-severity FN/IP/BR/RG findings (material
+by nature). `CRITERIA` holds the criteria and recommendation for every group code.
+
+**RBI and Ind AS schedules** (`lekha.reporting.schedules`, on a catalog connection):
+`tapes_for(con, period_start, as_on)` gives (opening, closing) tapes. `classify(con, tape,
+rates)` builds temp table `_cls` (RBI class recomputed from DPD at borrower level, Ind AS
+stage, `pos`, `ecl`, `secured` = covered amount capped at the outstanding, `iracp`).
+`iracp_vs_ecl` gives the RBI 13-Mar-2020 comparison rows `{rbi_class, stage, loans, gross,
+ecl, net, iracp, difference}`, `total`, `impairment_reserve` (aggregate IRACP above ECL),
+GNPA / NNPA / PCR and flag mismatches. `npa_movement(con, opening, closing)` gives opening,
+additions, upgrades, recoveries, write_offs, sold, closed, closing (`check` = 0) and the
+ratios. `stage_movement` gives the Ind AS 107 lines by stage for `gross` and `ecl` and a
+`transition` matrix. `disclosures(con, tape)` gives loans by security, top-20 borrowers,
+top-4 NPAs, exposure by product and restructured loans.
 
 **Configuration files** (`lekha.config_io`): `export_config(e)` gives `{format:
 "lekha-config", format_version: 1, app_version, exported_at, exported_from, settings,
@@ -382,7 +425,17 @@ functions the Streamlit pages call (`lekha.workflow`, `run_checks`, `lekha.revie
   `POST /api/system/limits` (`{memory_gb, threads}`), `POST /api/system/clear`,
   `GET /api/e/<e>/exports/file?path=` (only files under `exports/`),
   `POST /api/e/<e>/exports/open` (`{path, reveal}`: opens that export, or shows it in its
-  folder, on the computer the engine runs on; same path rule).
+  folder, on the computer the engine runs on; same path rule),
+  `GET /api/e/<e>/review?run=&limit=` (`{run_id, checks: [{ref, title, status, preparer,
+  reviewer, open_notes, ...}], notes, summary, team, materiality, trail (newest first),
+  trail_total}`), `POST /api/e/<e>/review/sign` (`{refs, role, name, run_id, comment,
+  withdraw}`), `POST /api/e/<e>/review/notes` (`{action: raise|respond|clear, ref, text, id,
+  response, name, run_id}`), `GET /api/e/<e>/runs/<id>/observations` (`{materiality,
+  observations}`), `GET /api/e/<e>/schedules` (`{opening_tape, closing_tape, iracp,
+  disclosures, npa?, stages?}` for the saved period; the movements need two tapes). The
+  overview's `steps.review` is true when every analytic run in the
+  latest run is reviewed and no note is open; `GET /api/e/<e>/settings` also gives the
+  computed `materiality`.
 * `GET /api/state` names `recent`, the engagement changed last, which the page reopens when
   it has none open (the desktop window gets a new port, so new storage, at every start).
   `GET /api/folder?path=&recursive=1` answers `{files, exists}`; `files` are paths under

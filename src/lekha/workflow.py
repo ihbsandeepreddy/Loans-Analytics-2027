@@ -319,5 +319,5 @@ def run_demo(
     say("Loading the synthetic client files")
     ingest_synthetic(book, e, b"synthetic-demo-key")
     say("Running the analytics")
-    s = run_checks(e, sheets=("a20",))
+    s = run_checks(e)
     return e, s

@@ -5,7 +5,7 @@ import { api, waitJob, money, count } from "../api.js";
 const TONE = { "Run, no exceptions": "lime", Reviewed: "lime", "Run, exceptions to review": "orange", "Run failed": "orange", "Not run, data not received": "gray", "Not started": "gray" };
 
 export default function RunChecks({ go, engagement, overview, refresh, runId, setRunId, state, openExceptions }) {
-  const [sheets, setSheets] = useState(["a20"]);
+  const [sheets, setSheets] = useState(["a20", "a21"]);
   const [ps, setPs] = useState("");
   const [pe, setPe] = useState("");
   const [job, setJob] = useState(state?.busy?.kind === "Run checks" ? state.busy : null);
@@ -56,7 +56,7 @@ export default function RunChecks({ go, engagement, overview, refresh, runId, se
       <Card>
         <div className="grid4">
           <div className="field"><span className="label">Analytics</span>
-            <div className="chips">{[["a20", "Core analytics"], ["a21", "Extended analytics"]].map(([s, label]) => <button key={s} disabled={state?.catalog?.[s]?.implemented === 0} title={state?.catalog?.[s]?.implemented === 0 ? "None of these analytics are built yet" : undefined} className={"chip" + (sheets.includes(s) ? " on" : "")} aria-pressed={sheets.includes(s)} onClick={() => setSheets(sheets.includes(s) ? sheets.filter((x) => x !== s) : [...sheets, s])}>{label} · {state?.catalog?.[s]?.implemented ?? "…"}{state?.catalog?.[s]?.implemented === 0 ? ` of ${state.catalog[s].total} built` : ""}</button>)}</div>
+            <div className="chips">{[["a20", "Core analytics"], ["a21", "Advanced analytics"]].map(([s, label]) => <button key={s} disabled={state?.catalog?.[s]?.implemented === 0} title={state?.catalog?.[s]?.implemented === 0 ? "None of these analytics are built yet" : undefined} className={"chip" + (sheets.includes(s) ? " on" : "")} aria-pressed={sheets.includes(s)} onClick={() => setSheets(sheets.includes(s) ? sheets.filter((x) => x !== s) : [...sheets, s])}>{label} · {state?.catalog?.[s]?.implemented ?? "…"}{state?.catalog?.[s]?.implemented === 0 ? ` of ${state.catalog[s].total} built` : ""}</button>)}</div>
           </div>
           <Field id="ps" label="Period start (blank = first tape)"><input id="ps" type="date" value={ps} onChange={(e) => setPs(e.target.value)} /></Field>
           <Field id="pe" label="Cut-off date (blank = latest tape)"><input id="pe" type="date" value={pe} onChange={(e) => setPe(e.target.value)} /></Field>

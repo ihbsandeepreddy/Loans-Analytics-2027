@@ -8,5 +8,6 @@ export const STEPS = [
   { id: "run", label: "Run checks" },
   { id: "exceptions", label: "Exceptions" },
   { id: "analytics", label: "Portfolio analytics" },
+  { id: "review", label: "Review and sign-off" },
   { id: "outputs", label: "Outputs" },
 ];

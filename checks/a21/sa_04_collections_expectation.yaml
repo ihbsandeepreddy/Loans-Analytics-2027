@@ -31,9 +31,9 @@ builds_on:
 params: {}
 severity: {}
 impl:
-  kind: python
-  file: checks/a21/sa_04_collections_expectation.py
-  status: planned
+  kind: sql
+  file: checks/a21/sa_04_collections_expectation.sql
+  status: implemented
 entity: segment
 amount_at_risk: receipt_amount
 judgment:

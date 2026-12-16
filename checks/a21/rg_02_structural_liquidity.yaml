@@ -36,9 +36,9 @@ params:
     note: Per the ALM Directions.
 severity: {}
 impl:
-  kind: python
-  file: checks/a21/rg_02_structural_liquidity.py
-  status: planned
+  kind: sql
+  file: checks/a21/rg_02_structural_liquidity.sql
+  status: implemented
 entity: portfolio
 amount_at_risk: outstanding_principal
 judgment:

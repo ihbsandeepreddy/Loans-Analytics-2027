@@ -585,7 +585,7 @@ def check_runs() -> None:
         return
     with st.form("run"):
         c = st.columns([2, 2, 2, 1])
-        sheets = c[0].multiselect("Sheets", ["a20", "a21"], default=["a20"])
+        sheets = c[0].multiselect("Sheets", ["a20", "a21"], default=["a20", "a21"])
         ps = c[1].date_input("Period start (blank = first tape)", value=None)
         pe = c[2].date_input("Period end (blank = latest tape)", value=None)
         go = c[3].form_submit_button("Run checks", type="primary")

@@ -36,9 +36,9 @@ params:
     note: Set from performance materiality.
 severity: {}
 impl:
-  kind: python
-  file: checks/a21/ei_02_eir_amortisation.py
-  status: planned
+  kind: sql
+  file: checks/a21/ei_02_eir_amortisation.sql
+  status: implemented
 entity: lan
 amount_at_risk: unamortised_fee_amount
 judgment:

@@ -30,9 +30,9 @@ builds_on:
 params: {}
 severity: {}
 impl:
-  kind: python
-  file: checks/a21/ec_08_ecl_segmentation.py
-  status: planned
+  kind: sql
+  file: checks/a21/ec_08_ecl_segmentation.sql
+  status: implemented
 entity: segment
 amount_at_risk: null
 judgment:

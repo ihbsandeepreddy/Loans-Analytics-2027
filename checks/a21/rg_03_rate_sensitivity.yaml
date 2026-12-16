@@ -28,9 +28,9 @@ builds_on:
 params: {}
 severity: {}
 impl:
-  kind: python
-  file: checks/a21/rg_03_rate_sensitivity.py
-  status: planned
+  kind: sql
+  file: checks/a21/rg_03_rate_sensitivity.sql
+  status: implemented
 entity: portfolio
 amount_at_risk: outstanding_principal
 judgment:

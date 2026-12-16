@@ -18,7 +18,7 @@ export default function Home({ go, done, overview, state, engagement, runId }) {
           <Ring pct={pct} />
           <div><div className="hero-title">{count} of {STEPS.length} steps done</div><p>Each step's status comes from the engagement's own files. Pick up where you left off.</p></div>
         </div>
-        <Stat tone="lime" label="Analytics in the library" value={a20 ? a20.implemented + a21.implemented : "–"} sub={a20 ? `Run in audit-process order · ${a21.total - a21.implemented} more planned` : "Loading…"} />
+        <Stat tone="lime" label="Analytics in the library" value={a20 ? a20.implemented + a21.implemented : "–"} sub={a20 ? (a21.total - a21.implemented ? `Run in audit-process order · ${a21.total - a21.implemented} more planned` : `${a20.implemented} core and ${a21.implemented} advanced, run in audit-process order`) : "Loading…"} />
         <Stat label="Open exceptions" value={done.run ? (overview?.open_exceptions ?? 0).toLocaleString("en-IN") : "–"} sub={done.run ? "In the latest run, awaiting a disposition" : "Run checks first"} />
       </div>
       <div className="split">

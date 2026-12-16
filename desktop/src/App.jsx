@@ -9,13 +9,14 @@ import RunChecks from "./screens/RunChecks.jsx";
 import Exceptions from "./screens/Exceptions.jsx";
 import Analytics from "./screens/Analytics.jsx";
 import Outputs from "./screens/Outputs.jsx";
+import Review from "./screens/Review.jsx";
 import Home from "./screens/Home.jsx";
 import Find from "./screens/Find.jsx";
 import Settings from "./screens/Settings.jsx";
 import Sql from "./screens/Sql.jsx";
 import System from "./screens/System.jsx";
 
-const SCREENS = { home: Home, start: Start, load: Load, mapping: Mapping, readiness: Readiness, find: Find, settings: Settings, run: RunChecks, exceptions: Exceptions, analytics: Analytics, outputs: Outputs, sql: Sql, system: System };
+const SCREENS = { home: Home, start: Start, load: Load, mapping: Mapping, readiness: Readiness, find: Find, settings: Settings, run: RunChecks, exceptions: Exceptions, analytics: Analytics, review: Review, outputs: Outputs, sql: Sql, system: System };
 const NO_ENG = Object.fromEntries(STEPS.map((s) => [s.id, false]));
 const TOOLS = [
   { id: "sql", label: "SQL workbench", ico: "⌘" },

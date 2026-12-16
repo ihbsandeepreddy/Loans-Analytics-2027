@@ -29,9 +29,9 @@ builds_on:
 params: {}
 severity: {}
 impl:
-  kind: python
-  file: checks/a21/ei_03_closure_release.py
-  status: planned
+  kind: sql
+  file: checks/a21/ei_03_closure_release.sql
+  status: implemented
 entity: lan
 amount_at_risk: unamortised_fee_amount
 judgment:

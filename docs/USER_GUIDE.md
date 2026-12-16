@@ -1,7 +1,7 @@
 # Lekhāparīkṣā user guide (version 1.0)
 
 Lekhāparīkṣā checks an NBFC's loan book for a limited review. You load the client's loan
-reports, it runs the 142 A20 checks, you review and dispose of the exceptions, and it writes
+reports, it runs the 208 analytics (142 core A20 checks and 66 advanced A21 analytics), you review and dispose of the exceptions, and it writes
 the Excel working papers and a PDF summary with the A27 closure checklist.
 
 Everything runs on your computer. No client data is sent anywhere.
@@ -55,15 +55,33 @@ The left menu lists the steps in order; **Overview** shows which are done.
    periods, risk scoring and sample sizes. **Export configuration** saves these settings and
    your confirmed column mappings to a small `.json` file (never client data); **Import
    configuration** applies such a file to another engagement, for the next quarter, another
-   client or a colleague.
-8. **Run checks.** Runs the analytics with the saved settings. An analytic whose report was
-   not received shows *Not run, data not received*.
+   client or a colleague. Set **Materiality** (SA 320: benchmark, overall %, performance
+   and clearly-trivial % of overall, and your rationale) and the **Engagement team** here
+   too; the draft observations are ranked against materiality.
+8. **Run checks.** Runs the analytics with the saved settings: core and advanced together by
+   default (untick either group to run only the other). An analytic whose report was not
+   received shows *Not run, data not received*. The advanced risk-based sampling analytic
+   (DS-05) runs last and picks the loans for file review from everything the run flagged.
 9. **Exceptions.** Filter by analytic, severity or status, open a loan's history, and record
    a disposition with your initials and a comment. Dispositions are kept in an append-only
    log.
 10. **Portfolio analytics.** Management MIS, portfolio quality and audit-risk charts.
-11. **Outputs.** Export the analytics workbook (with a folder of CSVs holding every
-    exception) and the PDF summary. Exports are kept in `<engagement>\exports\` and never
+11. **Review and sign-off.** Sign each analytic off as preparer, then as reviewer (a
+    different person). Reviewers raise **review notes**; the preparer responds and the
+    reviewer clears them, and an analytic with an open note cannot be signed as reviewed.
+    A new run marks earlier sign-offs *earlier run* until they are signed again.
+    **Draft observations** lists the limited-review points (criteria, condition, examples,
+    effect, recommendation) ranked High, Medium or Low against materiality; fraud, control
+    and regulatory findings rank High whatever the amount. **RBI and Ind AS schedules**
+    recompute the IRACP vs Ind AS 109 comparison (and any Impairment Reserve), the gross NPA
+    movement, the Ind AS 107 stage movement, loans by security and the concentration tables
+    from the tapes; set the IRACP rates on Analytics settings. **Audit trail** shows every run,
+    export, settings change, configuration import, disposition, sign-off and note; it is an
+    append-only file in `<engagement>\review\`.
+12. **Outputs.** Export the analytics workbook (with a folder of CSVs holding every
+    exception) and the PDF summary. The workbook also has the Materiality, Draft
+    observations, RBI and Ind AS schedules and Review and sign-off sheets, and the lead sheet shows who prepared and
+    reviewed each analytic. Exports are kept in `<engagement>\exports\` and never
     overwritten.
 
 Tools: **SQL workbench** (read-only queries) and **System monitor** (memory, processor and

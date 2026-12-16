@@ -37,9 +37,9 @@ params:
     note: Ind AS 109 10% test.
 severity: {}
 impl:
-  kind: python
-  file: checks/a21/ei_05_modification_gain_loss.py
-  status: planned
+  kind: sql
+  file: checks/a21/ei_05_modification_gain_loss.sql
+  status: implemented
 entity: lan
 amount_at_risk: outstanding_principal
 judgment:
