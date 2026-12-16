@@ -282,7 +282,9 @@ def list_exports(e: Engagement) -> list[Path]:
     files = [
         p
         for p in d.glob("run_id=*/*")
-        if p.suffix.lower() in (".xlsx", ".pdf") or (p.is_dir() and p.name.endswith("_csv"))
+        # "~$..." is the lock file Excel keeps beside a workbook while it is open.
+        if not p.name.startswith("~$")
+        and (p.suffix.lower() in (".xlsx", ".pdf") or (p.is_dir() and p.name.endswith("_csv")))
     ]
     return sorted(files, key=lambda p: p.stat().st_mtime, reverse=True)
 

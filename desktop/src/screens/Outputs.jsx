@@ -50,11 +50,13 @@ export default function Outputs({ go, engagement, runId, overview, refresh }) {
   const mine = list.filter((f) => f.run_id === runId);
   const older = list.filter((f) => f.run_id !== runId);
   const Row = (f) => (
-    <div className="row" key={f.path}>
-      <span className="grow left"><b>{f.kind}</b><br /><span className="muted small">{f.file} · {f.modified.replace("T", " ")} · {f.size_kb.toLocaleString("en-IN")} KB</span></span>
-      <Btn kind="ghost" onClick={() => open(f, false)}>{f.folder ? "Open folder" : "Open"}</Btn>
-      {!f.folder && <button className="chip" onClick={() => open(f, true)}>Show in folder</button>}
-      {!f.folder && <button className="chip" onClick={() => download(f)}>Save a copy…</button>}
+    <div className="row export-row" key={f.path}>
+      <span className="grow left export-meta"><b>{f.kind}</b><span className="muted small export-file" title={f.file}>{f.file}</span><span className="muted small">{f.modified.replace("T", " ")} · {f.size_kb.toLocaleString("en-IN")} KB</span></span>
+      <span className="export-actions">
+        <Btn kind="small ghost" onClick={() => open(f, false)}>{f.folder ? "Open folder" : "Open"}</Btn>
+        {!f.folder && <Btn kind="small ghost" onClick={() => open(f, true)}>Show in folder</Btn>}
+        {!f.folder && <Btn kind="small ghost" onClick={() => download(f)}>Save a copy…</Btn>}
+      </span>
     </div>
   );
   return (
