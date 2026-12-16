@@ -30,8 +30,8 @@ export default function Review({ go, engagement, runId }) {
       && (!t || c.ref.toLowerCase().includes(t) || c.title.toLowerCase().includes(t))
       && (!only || (only === "unprepared" && !(c.preparer && !c.preparer.stale)) || (only === "unreviewed" && c.preparer && !(c.reviewer && !c.reviewer.stale)) || (only === "notes" && c.open_notes > 0)));
   }, [data, q, only]);
-  if (!engagement) return <><Header eyebrow="Review" title="Review and sign-off" /><NeedEngagement go={go} /></>;
-  if (!runId) return <><Header eyebrow="Review" title="Review and sign-off" /><NeedRun go={go} /></>;
+  if (!engagement) return <><Header eyebrow="Step 10" title="Review and sign-off" /><NeedEngagement go={go} /></>;
+  if (!runId) return <><Header eyebrow="Step 10" title="Review and sign-off" /><NeedRun go={go} /></>;
   const refs = Object.keys(sel).filter((k) => sel[k]);
   const act = async (p, ok) => {
     setMsg(["", ""]);
@@ -48,7 +48,7 @@ export default function Review({ go, engagement, runId }) {
   const m = data?.materiality;
   return (
     <>
-      <Header eyebrow="Review" title="Review and sign-off">
+      <Header eyebrow="Step 10" title="Review and sign-off">
         Preparer and reviewer sign-off on each analytic (SA 220, SA 230), review notes, the draft limited-review observations and the engagement's audit trail.
       </Header>
       {s && (

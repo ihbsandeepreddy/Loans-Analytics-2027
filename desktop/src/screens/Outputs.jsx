@@ -8,7 +8,7 @@ export default function Outputs({ go, engagement, runId, overview, refresh }) {
   const [msg, setMsg] = useState(["", ""]);
   const load = () => api.exports(engagement).then(setList).catch((e) => setMsg(["err", e.message]));
   useEffect(() => { if (engagement) load(); }, [engagement]);
-  if (!engagement) return <><Header eyebrow="Step 10" title="Outputs" /><NeedEngagement go={go} /></>;
+  if (!engagement) return <><Header eyebrow="Step 11" title="Outputs" /><NeedEngagement go={go} /></>;
 
   const make = async (kind) => {
     setBusy(kind); setMsg(["", ""]);
@@ -22,10 +22,23 @@ export default function Outputs({ go, engagement, runId, overview, refresh }) {
   const download = async (f) => {
     try {
       const blob = await api.download(engagement, f.path);
+      if (window.showSaveFilePicker) {
+        // A real Save As dialog: the app window has no download bar to show a download.
+        let handle;
+        try {
+          const ext = f.file.slice(f.file.lastIndexOf("."));
+          handle = await window.showSaveFilePicker({ suggestedName: f.file, types: [{ description: f.kind, accept: { [blob.type || "application/octet-stream"]: [ext] } }] });
+        } catch (e) { if (e.name === "AbortError") return; throw e; }
+        const w = await handle.createWritable();
+        await w.write(blob); await w.close();
+        setMsg(["ok", `Saved a copy as ${handle.name}.`]);
+        return;
+      }
       const url = URL.createObjectURL(blob);
       const a = Object.assign(document.createElement("a"), { href: url, download: f.file });
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 10000);
+      setMsg(["ok", `Downloaded ${f.file} to your Downloads folder.`]);
     } catch (e) { setMsg(["err", e.message]); }
   };
   const open = async (f, reveal) => {
@@ -46,21 +59,21 @@ export default function Outputs({ go, engagement, runId, overview, refresh }) {
   );
   return (
     <>
-      <Header eyebrow="Step 10" title="Outputs" />
+      <Header eyebrow="Step 11" title="Outputs" />
+      <Msg tone={msg[0]}>{msg[1]}</Msg>
       <div className="split">
         <Card className="grow1">
           <h2>Export</h2>
           {runId ? <p className="muted">For the run of {run?.created_at?.replace("T", " ")}. Files go to the engagement’s exports folder and are never overwritten.</p>
             : <p className="muted">No check run yet: run the checks first.</p>}
           <ul className="small muted" style={{ margin: 0, paddingLeft: 18, lineHeight: 1.7 }}>
-            <li><b>Workbook:</b> how to use, summary, analytics lead sheet, exception register, LAN-wise exceptions, customer risk profile, TOC/TOD sample, trend analysis, control totals and data profile.</li>
+            <li><b>Workbook:</b> how to use, summary, materiality, draft observations, analytics lead sheet (with sign-offs), exception register, LAN-wise exceptions, customer risk profile, TOC/TOD sample, trend analysis, RBI and Ind AS schedules, control totals, data profile, and review and sign-off.</li>
             <li><b>CSV folder:</b> every exception in full, one file per client report (Excel stops at about 10 lakh rows).</li>
           </ul>
           <div className="stack">
             <Btn disabled={!!busy || !runId} onClick={() => make("xlsx")}>{busy === "xlsx" ? "Writing…" : "Analytics workbook (Excel + CSV)"}</Btn>
             <Btn kind="ghost" disabled={!!busy || !runId} onClick={() => make("pdf")}>{busy === "pdf" ? "Writing…" : "PDF summary"}</Btn>
           </div>
-          <Msg tone={msg[0]}>{msg[1]}</Msg>
         </Card>
         <Card className="grow2">
           <h2>Exports</h2>

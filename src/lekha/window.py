@@ -95,3 +95,62 @@ def message(text: str, title: str = "Lekhaparikhsa") -> None:
         ctypes.windll.user32.MessageBoxW(None, text, title, 0x40)  # MB_ICONINFORMATION
     else:
         print(text)
+
+
+def bring_to_front(title_part: str, timeout: float = 8.0) -> bool:
+    """Bring the first top-level window whose title contains ``title_part`` to the front
+    (Windows). The engine runs in the background, so a program or folder it opens would
+    otherwise appear behind the app window. Returns whether a window was found."""
+    if sys.platform != "win32" or not title_part:
+        return False
+    import ctypes
+    from ctypes import wintypes
+
+    user32 = ctypes.windll.user32
+    want = title_part.lower()
+    found: list[int] = []
+    proc = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+
+    def check(hwnd, _):
+        if not user32.IsWindowVisible(hwnd):
+            return True
+        n = user32.GetWindowTextLengthW(hwnd)
+        if n:
+            buf = ctypes.create_unicode_buffer(n + 1)
+            user32.GetWindowTextW(hwnd, buf, n + 1)
+            if want in buf.value.lower():
+                found.append(hwnd)
+                return False
+        return True
+
+    cb = proc(check)
+    end = time.monotonic() + timeout
+    while time.monotonic() < end:
+        found.clear()
+        user32.EnumWindows(cb, 0)
+        if found:
+            hwnd = found[0]
+            time.sleep(0.5)  # let the program finish opening (it may take focus itself)
+            kernel32 = ctypes.windll.kernel32
+            for _ in range(4):
+                # A key event lifts the foreground lock that stops a background process
+                # from raising a window (VK_MENU down and up); attaching to the current
+                # foreground thread's input does the same on stricter systems.
+                fg = user32.GetForegroundWindow()
+                if fg == hwnd:
+                    return True
+                me = kernel32.GetCurrentThreadId()
+                other = user32.GetWindowThreadProcessId(fg, None)
+                attached = bool(other) and other != me and user32.AttachThreadInput(me, other, True)
+                user32.keybd_event(0x12, 0, 0, 0)
+                user32.keybd_event(0x12, 0, 2, 0)
+                if user32.IsIconic(hwnd):
+                    user32.ShowWindow(hwnd, 9)  # SW_RESTORE
+                user32.BringWindowToTop(hwnd)
+                user32.SetForegroundWindow(hwnd)
+                if attached:
+                    user32.AttachThreadInput(me, other, False)
+                time.sleep(0.4)
+            return user32.GetForegroundWindow() == hwnd
+        time.sleep(0.25)
+    return False

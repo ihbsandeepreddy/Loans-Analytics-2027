@@ -1134,9 +1134,17 @@ class Service:
                 if reveal:
                     import subprocess
 
-                    subprocess.Popen(["explorer", "/select,", str(p)])  # noqa: S603,S607
+                    # One quoted argument: Explorer misreads a path holding "=" or ","
+                    # (run_id=...) when it is passed separately, and opens Desktop.
+                    subprocess.Popen(f'explorer /select,"{p}"')  # noqa: S602,S603,S607
                 else:
                     os.startfile(str(p))  # type: ignore[attr-defined]  # noqa: S606
+                from lekha.window import bring_to_front
+
+                # Explorer titles a folder window with the folder's name; Excel and PDF
+                # readers put the file name in theirs.
+                title = p.parent.name if reveal else (p.name if p.is_dir() else p.stem)
+                threading.Thread(target=bring_to_front, args=(title,), daemon=True).start()
             else:
                 import subprocess
 
