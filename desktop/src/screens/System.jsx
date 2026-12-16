@@ -57,8 +57,8 @@ export default function System() {
         <>
           <div className="grid3">
             <Card><Gauge value={s.cpu_pct} label="Processor (whole computer)" sub={`${s.cpus} logical processors`} /><Spark values={hist.cpu} /></Card>
-            <Card><Gauge value={s.memory_used_pct} label="Memory in use" sub={`${bytes(s.memory_total - s.memory_available)} of ${bytes(s.memory_total)}`} /><Spark values={hist.mem} color="#e0661f" /></Card>
-            <Card><Gauge value={s.memory_total ? (s.app_memory / s.memory_total) * 100 : 0} tone="#a6d62a" label="Lekhāparīkṣā engine" sub={`${bytes(s.app_memory)} · CPU ${s.app_cpu_pct ?? 0}%`} /><Spark values={hist.app} color="#7ea51c" /></Card>
+            <Card><Gauge value={s.memory_used_pct} label="Memory in use" sub={`${bytes(s.memory_total - s.memory_available)} of ${bytes(s.memory_total)}`} /><Spark values={hist.mem} color="#ff6fa8" /></Card>
+            <Card><Gauge value={s.memory_total ? (s.app_memory / s.memory_total) * 100 : 0} tone="#22b07d" label="Lekhāparīkṣā engine" sub={`${bytes(s.app_memory)} · CPU ${s.app_cpu_pct ?? 0}%`} /><Spark values={hist.app} color="#22b07d" /></Card>
           </div>
           <div className="grid3">
             <Stat tone="violet" label="Memory free" value={bytes(s.memory_available)} sub={advice} />

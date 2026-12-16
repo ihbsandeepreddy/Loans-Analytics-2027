@@ -88,7 +88,7 @@ export default function Find({ go, engagement }) {
               </div>
               <div className="table-wrap"><table>
                 <thead><tr>{b.columns.map((c) => <th key={c}>{c === "_source_file" ? "File" : c === "_row_no" ? "Row" : c === "_tape_date" ? "Tape" : c}</th>)}</tr></thead>
-                <tbody>{b.rows.map((r, i) => <tr key={i}>{r.map((v, j) => <td key={j} className={b.columns[j] === column ? "mono" : ""} style={b.columns[j] === column ? { background: "#f1edff", fontWeight: 700 } : undefined}>{v === null ? <span className="muted">·</span> : String(v)}</td>)}</tr>)}</tbody>
+                <tbody>{b.rows.map((r, i) => <tr key={i}>{r.map((v, j) => <td key={j} className={b.columns[j] === column ? "mono" : ""} style={b.columns[j] === column ? { background: "#fff1c9", fontWeight: 700 } : undefined}>{v === null ? <span className="muted">·</span> : String(v)}</td>)}</tr>)}</tbody>
               </table></div>
             </div>
           ))}

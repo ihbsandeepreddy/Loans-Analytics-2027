@@ -1,8 +1,14 @@
 import React from "react";
 
+// The headline's last word gets the highlighter stroke.
+const hl = (title) => {
+  if (typeof title !== "string") return title;
+  const i = title.lastIndexOf(" ");
+  return i < 0 ? <span className="hl">{title}</span> : <>{title.slice(0, i + 1)}<span className="hl">{title.slice(i + 1)}</span></>;
+};
 export const Header = ({ eyebrow, title, children }) => (
   <header className="head">
-    <div><div className="eyebrow">{eyebrow}</div><h1>{title}</h1></div>
+    <div>{eyebrow && <div className="eyebrow">{eyebrow}</div>}<h1>{hl(title)}</h1></div>
     <div className="head-actions">{children}</div>
   </header>
 );
@@ -19,10 +25,10 @@ export const Ring = ({ pct }) => {
   const c = 2 * Math.PI * 44;
   return (
     <svg width="104" height="104" viewBox="0 0 104 104" role="img" aria-label={pct + " percent complete"}>
-      <circle cx="52" cy="52" r="44" fill="none" stroke="#ffffff33" strokeWidth="10" />
-      {pct > 0 && <circle cx="52" cy="52" r="44" fill="none" stroke="#c6f24e" strokeWidth="10" strokeLinecap="round"
+      <circle cx="52" cy="52" r="44" fill="#fff" stroke="#1b1530" strokeWidth="15" /><circle cx="52" cy="52" r="44" fill="none" stroke="#ffffff" strokeWidth="10" />
+      {pct > 0 && <circle cx="52" cy="52" r="44" fill="none" stroke="#22b07d" strokeWidth="10" strokeLinecap="round"
         strokeDasharray={`${(c * pct) / 100} ${c}`} transform="rotate(-90 52 52)" />}
-      <text x="52" y="59" textAnchor="middle" fontFamily="Sora, sans-serif" fontWeight="700" fontSize="22" fill="#fff">{pct}%</text>
+      <text x="52" y="59" textAnchor="middle" fontFamily="Cascadia Mono, Consolas, monospace" fontWeight="700" fontSize="20" fill="#1b1530">{pct}%</text>
     </svg>
   );
 };

@@ -2,7 +2,7 @@
 // and a radial gauge. Every chart has a title for screen readers and hover tooltips.
 import React from "react";
 
-export const PALETTE = ["#6b4eff", "#a6d62a", "#ff8a3d", "#2bb3c0", "#e24c8b", "#8f6bff", "#5c6b7a", "#f2c12e"];
+export const PALETTE = ["#3d5afe", "#22b07d", "#ff7a3d", "#ffc93c", "#ff6fa8", "#8b6cf0", "#5d5873", "#2ec4d6"];
 const W = 640;
 
 const niceMax = (v) => {
@@ -52,7 +52,7 @@ export function Columns({ labels, series, stacked = false, height = 260, fmt = s
               acc += v;
               return v > 0 ? <rect key={j} className="bar-rect" x={x} y={y} width={bw - (stacked ? 0 : 2)} height={bh} rx={stacked ? 2 : 4} fill={se.color || PALETTE[j % PALETTE.length]} style={{ animationDelay: i * 25 + "ms" }}><title>{`${lab} · ${se.name}: ${fmt(v)}`}</title></rect> : null;
             })}
-            {i % every === 0 && <text className="axis" x={padL + step * i + step / 2} y={h - 12} textAnchor="middle" fontSize="11" fill="#5a6074">{lab}</text>}
+            {i % every === 0 && <text className="axis" x={padL + step * i + step / 2} y={h - 12} textAnchor="middle" fontSize="11" fill="#5d5873">{lab}</text>}
           </g>
         );
       })}
@@ -73,7 +73,7 @@ export function Lines({ labels, series, height = 240, fmt = short, title, yfmt =
       <g className="grid axis">{[0, 0.25, 0.5, 0.75, 1].map((f) => (
         <g key={f}><line x1={padL} x2={W - 8} y1={padT + plotH * (1 - f)} y2={padT + plotH * (1 - f)} /><text x={padL - 8} y={padT + plotH * (1 - f) + 4} textAnchor="end">{yfmt(lo + (hi - lo) * f)}</text></g>
       ))}</g>
-      {labels.map((lab, i) => i % every === 0 && <text key={i} x={x(i)} y={h - 12} textAnchor="middle" fontSize="11" fill="#5a6074">{lab}</text>)}
+      {labels.map((lab, i) => i % every === 0 && <text key={i} x={x(i)} y={h - 12} textAnchor="middle" fontSize="11" fill="#5d5873">{lab}</text>)}
       {series.map((se, j) => {
         const pts = se.values.map((v, i) => (v === null || v === undefined ? null : [x(i), y(Number(v))]));
         const d = pts.reduce((acc, p, i) => (p ? acc + (acc && pts[i - 1] ? " L" : " M") + p[0].toFixed(1) + " " + p[1].toFixed(1) : acc), "");
@@ -120,8 +120,8 @@ export function Heat({ rows, cols, cell, rowLabel = "From", colLabel = "To" }) {
             <tr key={r}><th style={{ position: "static" }}>{r}</th>{vals.map((v, i) => {
               const s = v / tot;
               const same = cols[i] === r;
-              const bg = !v ? "#fafafc" : same ? `rgba(107,78,255,${0.12 + s * 0.6})` : `rgba(224,102,31,${0.1 + s * 0.7})`;
-              return <td key={i} style={{ background: bg, color: s > 0.55 ? "#fff" : "#14171f" }} title={`${(s * 100).toFixed(1)}% of ${r}`}>{v ? v.toLocaleString("en-IN") : "·"}</td>;
+              const bg = !v ? "#faf8f3" : same ? `rgba(107,78,255,${0.12 + s * 0.6})` : `rgba(224,102,31,${0.1 + s * 0.7})`;
+              return <td key={i} style={{ background: bg, color: s > 0.55 ? "#fff" : "#1b1530" }} title={`${(s * 100).toFixed(1)}% of ${r}`}>{v ? v.toLocaleString("en-IN") : "·"}</td>;
             })}<td className="r">{(tot === 1 && !vals.some(Boolean) ? 0 : tot).toLocaleString("en-IN")}</td></tr>
           );
         })}</tbody>
@@ -133,13 +133,13 @@ export function Heat({ rows, cols, cell, rowLabel = "From", colLabel = "To" }) {
 export function Gauge({ value, label, sub, size = 150, tone }) {
   const v = Math.max(0, Math.min(100, Number(value) || 0));
   const r = 56, c = Math.PI * r;
-  const color = tone || (v > 85 ? "#e0661f" : v > 65 ? "#f2c12e" : "#6b4eff");
+  const color = tone || (v > 85 ? "#ff6fa8" : v > 65 ? "#ffc93c" : "#3d5afe");
   return (
     <div className="gauge">
       <svg width={size} height={size * 0.62} viewBox="0 0 140 86" role="img" aria-label={`${label} ${v.toFixed(0)} percent`}>
-        <path d="M14 76 A56 56 0 0 1 126 76" fill="none" stroke="#eceaf3" strokeWidth="12" strokeLinecap="round" />
+        <path d="M14 76 A56 56 0 0 1 126 76" fill="none" stroke="#ece7da" strokeWidth="12" strokeLinecap="round" />
         <path d="M14 76 A56 56 0 0 1 126 76" fill="none" stroke={color} strokeWidth="12" strokeLinecap="round" strokeDasharray={`${(c * v) / 100} ${c}`} style={{ transition: "stroke-dasharray .8s cubic-bezier(.2,.8,.2,1), stroke .4s" }} />
-        <text x="70" y="70" textAnchor="middle" fontSize="22" fontWeight="700" fill="#0f1117">{value === null || value === undefined ? "–" : v.toFixed(0) + "%"}</text>
+        <text x="70" y="70" textAnchor="middle" fontSize="22" fontWeight="700" fill="#1b1530">{value === null || value === undefined ? "–" : v.toFixed(0) + "%"}</text>
       </svg>
       <b className="small">{label}</b>
       {sub && <span className="muted small">{sub}</span>}
@@ -147,7 +147,7 @@ export function Gauge({ value, label, sub, size = 150, tone }) {
   );
 }
 
-export function Spark({ values, color = "#6b4eff", max = 100 }) {
+export function Spark({ values, color = "#3d5afe", max = 100 }) {
   const w = 300, h = 60;
   if (!values.length) return <svg className="spark" viewBox={`0 0 ${w} ${h}`} />;
   const pts = values.map((v, i) => [(i / Math.max(values.length - 1, 1)) * w, h - 4 - ((Number(v) || 0) / max) * (h - 8)]);
