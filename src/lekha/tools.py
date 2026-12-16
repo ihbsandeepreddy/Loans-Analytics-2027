@@ -40,7 +40,9 @@ OPS = ("equals", "contains", "starts with", "ends with", "greater than", "less t
 def _connect(e: Engagement, refresh: bool = False) -> duckdb.DuckDBPyConnection:
     if refresh or not e.catalog_path.exists():
         refresh_catalog(e)
-    con = limits.apply(duckdb.connect(str(e.catalog_path), read_only=True))
+    from lekha.storage.catalog import connect_file
+
+    con = limits.apply(connect_file(e.catalog_path, read_only=True))
     sqlkit.install(con)
     return con
 

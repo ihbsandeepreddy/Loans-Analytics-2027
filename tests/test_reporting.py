@@ -103,6 +103,7 @@ def test_working_papers_workbook(ran, monkeypatch, tmp_path):
     assert wb.sheetnames == [
         "How to use",
         "Summary",
+        "Charts - MIS and risk",
         "Materiality",
         "Draft observations",
         "Analytics lead sheet",
@@ -219,3 +220,14 @@ def test_summary_pdf_treats_markup_in_messages_as_text(ran, monkeypatch):
     run_checks(e, sheets=("a20",), catalog_root=root)
     monkeypatch.setenv("LEKHA_CHECKS_DIR", str(root))
     assert write_summary_pdf(e).read_bytes()[:5] == b"%PDF-"
+
+
+def test_workbook_charts_sheet(ran, monkeypatch):
+    """The charts sheet is written even for a small book; each chart sits beside its data."""
+    e, _, root = ran
+    monkeypatch.setenv("LEKHA_CHECKS_DIR", str(root))
+    wb = openpyxl.load_workbook(write_working_papers(e))
+    ws = wb["Charts - MIS and risk"]
+    assert ws["A1"].value
+    for ch in ws._charts:
+        assert ch.anchor._from.col == 7  # column H, right of the A-F table

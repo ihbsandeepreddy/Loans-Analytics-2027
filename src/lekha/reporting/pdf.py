@@ -69,13 +69,13 @@ def crore(v: Any) -> str:
 def _portfolio(e: Engagement) -> list[tuple]:
     """(product, loans, principal outstanding, gross NPA %) at the latest tape, or []."""
     try:
-        import duckdb
-
         from lekha.checks import sql as sqlkit
         from lekha.storage import refresh_catalog
 
         refresh_catalog(e)
-        con = duckdb.connect(str(e.catalog_path), read_only=True)
+        from lekha.storage.catalog import connect_file
+
+        con = connect_file(e.catalog_path, read_only=True)
         try:
             sqlkit.install(con)
             return con.sql(

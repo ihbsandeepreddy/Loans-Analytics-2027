@@ -67,7 +67,7 @@ export default function Outputs({ go, engagement, runId, overview, refresh }) {
           {runId ? <p className="muted">For the run of {run?.created_at?.replace("T", " ")}. Files go to the engagement’s exports folder and are never overwritten.</p>
             : <p className="muted">No check run yet: run the checks first.</p>}
           <ul className="small muted" style={{ margin: 0, paddingLeft: 18, lineHeight: 1.7 }}>
-            <li><b>Workbook:</b> how to use, summary, materiality, draft observations, analytics lead sheet (with sign-offs), exception register, LAN-wise exceptions, customer risk profile, TOC/TOD sample, trend analysis, RBI and Ind AS schedules, control totals, data profile, and review and sign-off.</li>
+            <li><b>Workbook:</b> how to use, summary, <b>19 MIS and audit-risk charts</b>, materiality, draft observations, analytics lead sheet (with sign-offs), exception register, LAN-wise exceptions, customer risk profile, TOC/TOD sample, trend analysis, RBI and Ind AS schedules, control totals, data profile, and review and sign-off.</li>
             <li><b>CSV folder:</b> every exception in full, one file per client report (Excel stops at about 10 lakh rows).</li>
           </ul>
           <div className="stack">

@@ -31,6 +31,7 @@ from __future__ import annotations
 
 import csv
 import json
+import re
 import uuid
 from collections.abc import Iterable, Iterator
 from copy import copy
@@ -46,6 +47,8 @@ from openpyxl import Workbook
 from openpyxl.cell import WriteOnlyCell
 from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE
 from openpyxl.chart import BarChart, LineChart, Reference
+from openpyxl.chart.axis import ChartLines
+from openpyxl.chart.shapes import GraphicalProperties
 from openpyxl.formatting.rule import FormulaRule
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
@@ -432,6 +435,7 @@ def _build(out: Path, e: Engagement, run: RunData, st: dict, ctx: Ctx, con) -> N
         for k, v in (
             ("howto", "How to use"),
             ("summary", "Summary"),
+            ("charts", "Charts - MIS and risk"),
             ("materiality", "Materiality"),
             ("observations", "Draft observations"),
             ("lead", "Analytics lead sheet"),
@@ -469,6 +473,7 @@ def _build(out: Path, e: Engagement, run: RunData, st: dict, ctx: Ctx, con) -> N
     from lekha import signoff
     from lekha.reporting.observations import draft, materiality
 
+    _charts(wb, titles["charts"], ctx, con, run)
     mat = materiality(e, st, ctx.as_on)
     so = signoff.state(e, run.run_id)
     _materiality(wb, titles["materiality"], ctx, mat)
@@ -523,6 +528,13 @@ def _howto(wb, titles, rep_title, report_name, ctx: Ctx, st: dict, reports) -> N
             "summary",
             "See the headline numbers: files, analytics run, exceptions by group, "
             "severity, product and branch, with charts.",
+        ),
+        (
+            "charts",
+            "See the portfolio at a glance in charts: management MIS (book, product mix, "
+            "disbursements, collection efficiency, yield, ticket, ROI and tenure mix, "
+            "branches) and audit risk (DPD, stages, NPA trend, vintages, dealers, "
+            "exceptions by group, branch and product). Each chart has its data beside it.",
         ),
         (
             "materiality",
@@ -1928,3 +1940,323 @@ def _schedules(wb, title, ctx: Ctx, con, st: dict) -> None:
     head("Restructured loans", "Loans", "Gross", "of which NPA (loans)", "NPA gross", "ECL")
     line("Restructured (flag on the tape)", rs["loans"], rs["gross"], rs["npa_loans"],
          rs["npa_gross"], rs["ecl"])  # fmt: skip
+
+
+# --- Charts: management MIS and audit risk -------------------------------------------------
+
+_PALETTE = ["1F3864", "7C5CFF", "8DBA1F", "F28C38", "2BB3C0", "E04F5F", "8C96A8", "C9A227"]
+_ACCENTS = ["F28C38", "E04F5F", "2BB3C0"]
+_SEV_COLORS = ["E04F5F", "F28C38", "B4BCC8"]  # High, Medium, Low
+
+
+def _style_series(ser, color: str, kind: str) -> None:
+    from openpyxl.chart.marker import Marker
+
+    gp = ser.graphicalProperties
+    if kind == "line":
+        gp.line.solidFill = color
+        gp.line.width = 28575  # 2.25 pt
+        ser.smooth = False
+        ser.marker = Marker(symbol="circle", size=6)
+        ser.marker.graphicalProperties = GraphicalProperties(solidFill=color)
+        ser.marker.graphicalProperties.line.solidFill = "FFFFFF"
+    else:
+        gp.solidFill = color
+        gp.line.solidFill = color
+
+
+def _style_axes(ch, title: str | None, fmt: str | None) -> None:
+    grid = GraphicalProperties()
+    grid.line.solidFill = "E3E6EC"
+    ch.y_axis.majorGridlines = ChartLines(spPr=grid)
+    for ax in (ch.x_axis, ch.y_axis):
+        ax.delete = False
+        ax.graphicalProperties = GraphicalProperties()
+        ax.graphicalProperties.line.solidFill = "BFC5D0"
+    del title  # units are in the chart title; axis titles overlap the tick labels
+    if fmt:
+        ch.y_axis.number_format = fmt
+        ch.y_axis.numFmt.sourceLinked = False if ch.y_axis.numFmt is not None else None
+    ch.y_axis.scaling.min = 0 if fmt == "0%" else ch.y_axis.scaling.min
+
+
+_CHART_ROWS = 20  # rows reserved per chart block (a 9.5 cm chart is about 19 rows)
+
+
+def _charts(wb, title, ctx: Ctx, con, run) -> None:
+    from openpyxl.chart import DoughnutChart
+    from openpyxl.chart.label import DataLabelList
+    from openpyxl.chart.series import DataPoint
+
+    from lekha.reporting import portfolio as pf
+    from lekha.reporting.dashboard import dashboard
+
+    s = Sheet(
+        wb,
+        title,
+        "AW-01C",
+        "Management MIS and audit-risk charts from the tapes and the run. Every chart reads "
+        "the table to its left, so it can be copied into a report or re-pointed.",
+        [],
+        ctx,
+        widths=[26, 16, 16, 16, 16, 16, 3] + [10] * 14,
+    )
+    ws = s.ws
+    try:
+        d = dashboard(con, run)
+        aum = pf.aum_trend(con)
+        dpd = pf.dpd_mix(con)
+    except Exception:  # noqa: BLE001 - no EAD loaded
+        s.note("No EAD tape loaded: the charts need the EAD (POS) report.")
+        return
+    if aum.empty:
+        s.note("No EAD tape loaded: the charts need the EAD (POS) report.")
+        return
+
+    def num(v):
+        try:
+            return None if v is None else float(v)
+        except (TypeError, ValueError):
+            return None
+
+    def block(heading, note, headers, rows, kind="col", stacked=False, pct=False,
+              fmts=None, line_cols=(), axis=None, only=None, colors=None,
+              axis_fmt=None):  # fmt: skip
+        """Write a section, a small table and a styled chart of it to the right.
+
+        ``only`` limits the charted columns (1-based sheet columns); ``line_cols`` go on a
+        secondary axis as lines; ``colors`` overrides the palette per series."""
+        if not rows:
+            return
+        s.section(heading, 6)
+        if note:
+            s.note(note)
+        top = s.row + 1
+        s.append([_cell(ws, h, _F_HEAD, _FILL_HEAD, align=_WRAP, border=_BORDER) for h in headers])
+        first = s.row + 1
+        for r in rows:
+            cells = [_cell(ws, r[0], border=_BORDER)]
+            for j, v in enumerate(r[1:], 1):
+                f = (fmts or {}).get(j) or ("0.00" if pct else _FMT["amount"])
+                cells.append(_cell(ws, v, fmt=f, border=_BORDER))
+            s.append(cells)
+        last = s.row
+        n = len(headers)
+        pal = list(colors or _PALETTE)
+        cats = Reference(ws, min_col=1, min_row=first, max_row=last)
+        if kind == "doughnut":
+            ch = DoughnutChart()
+            ch.add_data(Reference(ws, min_col=2, min_row=first - 1, max_row=last),
+                        titles_from_data=True)  # fmt: skip
+            ch.set_categories(cats)
+            ser = ch.series[0]
+            for k in range(len(rows)):
+                pt = DataPoint(idx=k)
+                pt.graphicalProperties.solidFill = pal[k % len(pal)]
+                pt.graphicalProperties.line.solidFill = "FFFFFF"
+                ser.dPt.append(pt)
+            ch.dataLabels = DataLabelList()
+            ch.dataLabels.showPercent = True
+            for flag in ("showVal", "showCatName", "showSerName", "showLeaderLines",
+                         "showLegendKey"):  # fmt: skip
+                setattr(ch.dataLabels, flag, False)
+            ch.holeSize = 60
+            ch.legend.position = "r"
+        else:
+            ch = LineChart() if kind == "line" else BarChart()
+            if kind in ("col", "bar"):
+                ch.type = "bar" if kind == "bar" else "col"
+                ch.gapWidth = 50
+                if stacked:
+                    ch.grouping, ch.overlap = ("percentStacked" if pct else "stacked"), 100
+            cols = [c for c in (only or range(2, n + 1)) if c not in line_cols]
+            for c in cols:
+                ch.add_data(Reference(ws, min_col=c, min_row=first - 1, max_row=last),
+                            titles_from_data=True)  # fmt: skip
+            ch.set_categories(cats)
+            for k, ser in enumerate(ch.series):
+                _style_series(ser, pal[k % len(pal)], kind)
+            ch.varyColors = False
+            _style_axes(ch, axis, axis_fmt or ("0%" if stacked and pct else None))
+            if line_cols:
+                ln = LineChart()
+                for c in line_cols:
+                    ln.add_data(Reference(ws, min_col=c, min_row=first - 1, max_row=last),
+                                titles_from_data=True)  # fmt: skip
+                for k, ser in enumerate(ln.series):
+                    _style_series(ser, _ACCENTS[k % len(_ACCENTS)], "line")
+                ln.varyColors = False
+                ln.y_axis.axId = 200
+                ln.y_axis.crosses = "max"
+                ln.y_axis.majorGridlines = None
+                ln.y_axis.delete = False
+                ch += ln
+            if kind == "bar":
+                ch.x_axis.scaling.orientation = "maxMin"  # first row at the top
+                ch.x_axis.tickLblSkip = 1
+            if len(ch.series) + len(line_cols) <= 1:
+                ch.legend = None
+            else:
+                ch.legend.position = "b"
+                ch.legend.overlay = False
+        ch.title = heading.split(". ", 1)[-1]
+        ch.title.overlay = False
+        ch.style = 2
+        ch.height, ch.width = 9.5, 17
+        ws.add_chart(ch, f"H{top}")
+        while s.row < top + _CHART_ROWS - 2:
+            s.append([])
+        s.append([])
+
+    cr = 1e7  # amounts in crore keep the axes readable
+    tapes = sorted({t for t in aum.tape})
+    prods = list(aum.groupby("product").pos.sum().sort_values(ascending=False).index)
+    lab = [t.strftime("%b %y") for t in tapes]
+    pv = {(t, p): v for t, p, v in zip(aum.tape, aum["product"], aum.pos, strict=True)}
+
+    s.section("MANAGEMENT MIS", 6)
+    s.append([])
+    block(
+        "1. Principal outstanding by product (₹ crore)",
+        "Each EAD tape; stacked by product.",
+        ["Tape", *prods],
+        [[lab[i], *[round((pv.get((t, p)) or 0) / cr, 2) for p in prods]]
+         for i, t in enumerate(tapes)],
+        stacked=True, fmts={j: "#,##0.00" for j in range(1, len(prods) + 1)}, axis="₹ crore",
+    )  # fmt: skip
+    last = aum[aum.tape == tapes[-1]].sort_values("pos", ascending=False)
+    block(
+        "2. Product mix (share of principal outstanding)",
+        f"Latest tape {lab[-1]}.",
+        ["Product", "POS (₹ crore)"],
+        [[r["product"], round(r["pos"] / cr, 2)] for r in last.to_dict(orient="records")],
+        kind="doughnut", fmts={1: "#,##0.00"},
+    )  # fmt: skip
+    flows = [f for f in d.get("flows") or []][-18:]
+    block(
+        "3. Disbursements and collections (₹ crore) with collection efficiency",
+        "Last 18 months. Efficiency = collections as % of EMI demand in the month (line, "
+        "right axis).",
+        ["Month", "Disbursed", "Collected", "Collection efficiency %"],
+        [[f["month"], round((num(f.get("disb")) or 0) / cr, 2),
+          round((num(f.get("coll")) or 0) / cr, 2),
+          None if f.get("efficiency_pct") is None else round(f["efficiency_pct"], 1)]
+         for f in flows],
+        fmts={1: "#,##0.00", 2: "#,##0.00", 3: "0.0"}, line_cols=(4,), axis="₹ crore",
+    )  # fmt: skip
+    block(
+        "4. New loans disbursed per month",
+        None,
+        ["Month", "Loans"],
+        [[f["month"], f.get("disb_n") or 0] for f in flows],
+        fmts={1: "#,##0"}, colors=["7C5CFF"],
+    )  # fmt: skip
+    yl = d.get("yield") or []
+    block(
+        "5. Yield and weighted ROI (%)",
+        "Yield = interest income on average POS, annualised; ROI weighted by POS.",
+        ["Tape", "Weighted ROI %", "Yield %"],
+        [[str(y["tape"]), num(y.get("wroi")), num(y.get("yield_pct"))] for y in yl],
+        kind="line", pct=True,
+    )  # fmt: skip
+    for key, label in (("ticket", "Ticket size"), ("roi", "ROI"), ("tenure", "Tenure")):
+        rows = (d.get("distributions") or {}).get(key) or []
+        block(
+            f"{5 + ('ticket', 'roi', 'tenure').index(key) + 1}. {label} distribution "
+            "(loans disbursed)",
+            None,
+            ["Bucket", "Loans", "Amount (₹ crore)"],
+            [[b["bucket"], b["loans"], round((num(b.get("amount")) or 0) / cr, 2)] for b in rows],
+            fmts={1: "#,##0", 2: "#,##0.00"}, line_cols=(3,),
+        )  # fmt: skip
+    block(
+        "9. Branch concentration (top branches by POS)",
+        "Share of POS and NPA % by branch.",
+        ["Branch", "POS (₹ crore)", "Share %", "NPA %"],
+        [[b["k"], round((num(b["pos"]) or 0) / cr, 2), num(b.get("share_pct")),
+          num(b.get("npa_pct"))] for b in (d.get("branches") or [])],
+        kind="bar", fmts={1: "#,##0.00", 2: "0.00", 3: "0.00"}, only=(2,),
+    )  # fmt: skip
+
+    s.section("AUDIT RISK", 6)
+    s.append([])
+    lt = dpd[dpd.tape == dpd.tape.max()].sort_values("order")
+    block(
+        "10. Principal outstanding by days past due (₹ crore)",
+        f"Latest tape {lab[-1]}.",
+        ["DPD bucket", "POS (₹ crore)", "Loans"],
+        [[r["bucket"], round(r["pos"] / cr, 2), r["loans"]] for r in lt.to_dict(orient="records")],
+        fmts={1: "#,##0.00", 2: "#,##0"}, line_cols=(3,),
+    )  # fmt: skip
+    sm = d.get("stage_mix") or []
+    stages = sorted({x["stage"] for x in sm})
+    smv = {(str(x["tape"]), x["stage"]): num(x["pos"]) or 0 for x in sm}
+    st_tapes = sorted({str(x["tape"]) for x in sm})
+    tot = {t: sum(smv.get((t, g), 0) for g in stages) or 1 for t in st_tapes}
+    risky = [g for g in stages if not g.upper().endswith("1")]
+    block(
+        "11. Stage 2 and Stage 3 by tape (% of POS)",
+        "Stage 1 is the rest of the book.",
+        ["Tape", *[f"{g.title().replace('Stage', 'Stage ')} %" for g in risky]],
+        [[t, *[smv.get((t, g), 0) * 100 / tot[t] for g in risky]] for t in st_tapes],
+        pct=True, colors=["F28C38", "E04F5F", "8C96A8"],
+    )  # fmt: skip
+    npa = dpd.assign(npa=dpd["order"] >= 4).groupby("tape")
+    gn = [
+        [t.strftime("%b %y"), float(g[g["order"] >= 4].pos.sum() * 100 / (g.pos.sum() or 1))]
+        for t, g in npa
+    ]
+    block("12. Gross NPA % by tape (90+ DPD)", None, ["Tape", "Gross NPA %"], gn, kind="line",
+          pct=True, colors=["E04F5F"])  # fmt: skip
+    block(
+        "13. Vintage delinquency (% of the quarter's POS today)",
+        "By disbursement quarter: share now 30+ and 90+ DPD.",
+        ["Vintage", "30+ DPD %", "90+ DPD %"],
+        [[v["vintage"], num(v.get("dpd30_pct")), num(v.get("dpd90_pct"))]
+         for v in d.get("vintage") or []],
+        pct=True, colors=["F28C38", "E04F5F"],
+    )  # fmt: skip
+    block(
+        "14. Dealer / channel concentration",
+        "Top sources by POS, with the share 30+ DPD.",
+        ["Dealer", "POS (₹ crore)", "Share %", "30+ DPD %"],
+        [[x["k"], round((num(x["pos"]) or 0) / cr, 2), num(x.get("share_pct")),
+          num(x.get("dpd30_pct"))] for x in (d.get("dealers") or [])],
+        kind="bar", fmts={1: "#,##0.00", 2: "0.00", 3: "0.00"}, only=(2,), colors=["2BB3C0"],
+    )  # fmt: skip
+    ex = d.get("exceptions") or {}
+    groups = [
+        dict(g, group=re.sub(r"^\d+\.\s*", "", str(g["group"]))) for g in ex.get("by_group") or []
+    ]
+    block(
+        "15. Exceptions by analytic group and severity",
+        "Latest run, in audit-process order.",
+        ["Group", "High", "Medium", "Low"],
+        [[g["group"], g["high"], g["medium"], g["low"]] for g in groups],
+        kind="bar", stacked=True, fmts={1: "#,##0", 2: "#,##0", 3: "#,##0"},
+        colors=_SEV_COLORS,
+    )  # fmt: skip
+    block(
+        "16. Amount at risk by analytic group (₹ crore)",
+        None,
+        ["Group", "Amount at risk (₹ crore)"],
+        [[g["group"], round((num(g.get("amount")) or 0) / cr, 2)] for g in groups],
+        kind="bar", fmts={1: "#,##0.00"}, colors=["E04F5F"],
+    )  # fmt: skip
+    block(
+        "17. Analytics with the most exceptions",
+        None,
+        ["Analytic", "High", "Medium", "Low"],
+        [[f"{a['ref']} {a.get('title') or ''}".strip(), a["high"], a["medium"], a["low"]]
+         for a in ex.get("top_analytics") or []],
+        kind="bar", stacked=True, fmts={1: "#,##0", 2: "#,##0", 3: "#,##0"}, colors=_SEV_COLORS,
+    )  # fmt: skip
+    for i, (key, label) in enumerate((("by_branch", "branch"), ("by_product", "product")), 18):
+        block(
+            f"{i}. Exceptions by {label}",
+            "Loan-level exceptions.",
+            [label.title(), "Exceptions", "of which High", "LANs flagged"],
+            [[x["k"], x["n"], x["high"], x["lans"]] for x in ex.get(key) or []],
+            kind="bar", fmts={1: "#,##0", 2: "#,##0", 3: "#,##0"}, only=(2, 3),
+            colors=["1F3864", "E04F5F"],
+        )  # fmt: skip

@@ -25,9 +25,9 @@ export default function Analytics({ go, engagement, overview }) {
     const flows = (x.flows || []).slice(-18);
     return { tapes, products, posBy, stageBy, flows };
   }, [d]);
-  if (!engagement) return <><Header eyebrow="Step 9" title="Portfolio analytics" /><NeedEngagement go={go} /></>;
-  if (!d) return <><Header eyebrow="Step 9" title="Portfolio analytics" />{err ? <Msg tone="err">{err}</Msg> : <div className="grid3">{[0, 1, 2].map((i) => <div key={i} className="skeleton" style={{ height: 120 }} />)}</div>}</>;
-  if (!d.aum.length) return <><Header eyebrow="Step 9" title="Portfolio analytics" /><Card><b>No EAD tapes loaded yet.</b><span className="muted">Portfolio analytics read the EAD (POS) report.</span><div><Btn onClick={() => go("load")}>Go to Load data</Btn></div></Card></>;
+  if (!engagement) return <><Header eyebrow="Step 9" title="Charts and MIS" /><NeedEngagement go={go} /></>;
+  if (!d) return <><Header eyebrow="Step 9" title="Charts and MIS" />{err ? <Msg tone="err">{err}</Msg> : <div className="grid3">{[0, 1, 2].map((i) => <div key={i} className="skeleton" style={{ height: 120 }} />)}</div>}</>;
+  if (!d.aum.length) return <><Header eyebrow="Step 9" title="Charts and MIS" /><Card><b>No EAD tapes loaded yet.</b><span className="muted">Portfolio analytics read the EAD (POS) report.</span><div><Btn onClick={() => go("load")}>Go to Load data</Btn></div></Card></>;
 
   const k = x.kpis || {};
   const pos = n(k.pos) || 0;
@@ -39,10 +39,11 @@ export default function Analytics({ go, engagement, overview }) {
 
   return (
     <>
-      <Header eyebrow="Step 9" title="Portfolio analytics">
+      <Header eyebrow="Step 9" title="Charts and MIS">
         <span className="muted">Latest tape {d.latest_tape} · {d.tapes.length} tapes</span>
         <Btn onClick={() => go("outputs")}>Continue to outputs</Btn>
       </Header>
+      <p className="muted" style={{ margin: "-6px 0 14px" }}>Three tabs of charts for management MIS, portfolio quality and audit risk. The Excel workbook from Outputs carries the same charts, with their data, on the sheet <b>Charts - MIS and risk</b>.</p>
       <div className="grid3" style={{ gridTemplateColumns: "repeat(auto-fit,minmax(200px,1fr))" }}>
         <Stat tone="violet" label="Principal outstanding" value={crore(pos)} sub={`${count(k.loans)} live loans · avg ${short(k.avg_pos)}`} />
         <Stat tone="lime" label="Gross NPA" value={pct(pos ? (n(k.gnpa) / pos) * 100 : 0, 2)} sub={`${crore(k.gnpa)} of principal`} />

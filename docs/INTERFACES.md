@@ -206,7 +206,10 @@ workbook** `exports/run_id=<run>/Analytics_Workbook_<stamp>.xlsx` and, beside it
 `Analytics_Workbook_<stamp>_csv/` (`exception_register.csv`, `lan_wise_exceptions.csv` and
 one CSV per client report with exceptions; every row, since a sheet stops at about 10 lakh).
 Sheets, in the auditor's house style (Aptos Narrow, navy headers, working-paper header block,
-text columns 45 wide and others 15, wrap on headers only): How to use, Summary, Analytics
+text columns 45 wide and others 15, wrap on headers only): How to use, Summary, Charts - MIS and risk
+(up to 19 native Excel charts from `dashboard.dashboard`, `portfolio.aum_trend` and
+`portfolio.dpd_mix`, each beside its data in columns A-F; a chart whose data is empty is
+left out), Analytics
 lead sheet (catalog in process order: `source_row` of the spec), Exception register
 (finding in words, record key by its standard column name, the loan's terms from
 `insights.PROFILE_COLUMNS`, disposition), LAN-wise exceptions, Customer risk profile

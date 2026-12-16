@@ -65,7 +65,9 @@ The left menu lists the steps in order; **Overview** shows which are done.
 9. **Exceptions.** Filter by analytic, severity or status, open a loan's history, and record
    a disposition with your initials and a comment. Dispositions are kept in an append-only
    log.
-10. **Portfolio analytics.** Management MIS, portfolio quality and audit-risk charts.
+10. **Charts and MIS.** Management MIS, portfolio quality and audit-risk charts. The Excel
+    workbook from Outputs has the same charts, with their data, on the sheet "Charts - MIS and
+    risk".
 11. **Review and sign-off.** Sign each analytic off as preparer, then as reviewer (a
     different person). Reviewers raise **review notes**; the preparer responds and the
     reviewer clears them, and an analytic with an open note cannot be signed as reviewed.

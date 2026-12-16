@@ -27,8 +27,9 @@ def connect(e: Engagement | str | Path, refresh: bool = True) -> duckdb.DuckDBPy
     if refresh or not e.catalog_path.exists():
         refresh_catalog(e)
     from lekha import limits
+    from lekha.storage.catalog import connect_file
 
-    con = limits.apply(duckdb.connect(str(e.catalog_path), read_only=True))
+    con = limits.apply(connect_file(e.catalog_path, read_only=True))
     sqlkit.install(con)
     return con
 

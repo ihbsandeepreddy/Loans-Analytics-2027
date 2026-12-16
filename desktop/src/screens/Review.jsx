@@ -90,7 +90,7 @@ export default function Review({ go, engagement, runId }) {
             <tbody>{rows.map((c) => (
               <tr key={c.ref}>
                 <td><input type="checkbox" aria-label={"Select " + c.ref} checked={!!sel[c.ref]} onChange={(e) => setSel({ ...sel, [c.ref]: e.target.checked })} /></td>
-                <td><b>{c.ref}</b></td><td>{c.title}</td><td className="small">{c.status}</td>
+                <td className="nw"><b>{c.ref}</b></td><td>{c.title}</td><td className="small">{c.status}</td>
                 <td className="r">{c.high || ""}</td><td className="r">{c.open || ""}</td>
                 <td className="small">{c.preparer ? <Badge tone={c.preparer.stale ? "orange" : "lime"}>{who(c.preparer)}</Badge> : ""}</td>
                 <td className="small">{c.reviewer ? <Badge tone={c.reviewer.stale ? "orange" : "lime"}>{who(c.reviewer)}</Badge> : ""}</td>

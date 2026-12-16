@@ -18,6 +18,7 @@ keeps it valid after the engagement folder is moved.
 from __future__ import annotations
 
 import json
+from pathlib import Path
 
 import duckdb
 
@@ -53,6 +54,28 @@ def _empty_silver(report) -> str:
     return f"SELECT {', '.join(cols)} WHERE FALSE"
 
 
+def connect_file(path: str | Path, read_only: bool = False, wait: float = 30.0):
+    """Open a DuckDB file, waiting while this process holds it open in the other mode.
+
+    DuckDB refuses a read-only connection while a read-write one to the same file is open
+    in the process (and the reverse) with "different configuration". The app opens the
+    catalog read-write only briefly (refreshing views), so screens that ask at the same
+    moment wait for it instead of failing.
+    """
+    import time
+
+    end = time.monotonic() + wait
+    delay = 0.05
+    while True:
+        try:
+            return duckdb.connect(str(path), read_only=read_only)
+        except duckdb.ConnectionException as exc:
+            if "different configuration" not in str(exc) or time.monotonic() > end:
+                raise
+            time.sleep(delay)
+            delay = min(delay * 2, 0.5)
+
+
 def refresh_catalog(
     e: Engagement,
     dictionary: Dictionary | None = None,
@@ -61,7 +84,7 @@ def refresh_catalog(
     """(Re)create every view in the engagement's catalog from the manifest."""
     d = dictionary or load_dictionary()
     own = con is None
-    con = con or duckdb.connect(str(e.catalog_path))
+    con = con or connect_file(e.catalog_path)
     # One transaction: a file database commits (and syncs to disk) per statement otherwise,
     # which made a refresh of ~150 views take over a second.
     con.execute("BEGIN TRANSACTION")
@@ -160,4 +183,4 @@ def open_catalog(
     from lekha import limits
 
     refresh_catalog(e, dictionary)
-    return limits.apply(duckdb.connect(str(e.catalog_path), read_only=read_only))
+    return limits.apply(connect_file(e.catalog_path, read_only=read_only))
