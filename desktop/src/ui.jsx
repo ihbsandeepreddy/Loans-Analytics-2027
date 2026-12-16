@@ -19,10 +19,10 @@ export const Ring = ({ pct }) => {
   const c = 2 * Math.PI * 44;
   return (
     <svg width="104" height="104" viewBox="0 0 104 104" role="img" aria-label={pct + " percent complete"}>
-      <circle cx="52" cy="52" r="44" fill="none" stroke="#ffffff26" strokeWidth="8" />
-      {pct > 0 && <circle cx="52" cy="52" r="44" fill="none" stroke="#34d399" strokeWidth="8" strokeLinecap="round"
+      <circle cx="52" cy="52" r="44" fill="none" stroke="#ffffff33" strokeWidth="10" />
+      {pct > 0 && <circle cx="52" cy="52" r="44" fill="none" stroke="#c6f24e" strokeWidth="10" strokeLinecap="round"
         strokeDasharray={`${(c * pct) / 100} ${c}`} transform="rotate(-90 52 52)" />}
-      <text x="52" y="59" textAnchor="middle" fontFamily="Segoe UI Variable Display, Segoe UI, sans-serif" fontWeight="650" fontSize="21" fill="#fff">{pct}%</text>
+      <text x="52" y="59" textAnchor="middle" fontFamily="Sora, sans-serif" fontWeight="700" fontSize="22" fill="#fff">{pct}%</text>
     </svg>
   );
 };
