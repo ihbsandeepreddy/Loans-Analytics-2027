@@ -156,7 +156,7 @@ export default function Load({ go, engagement, overview, refresh, piiKey, change
           {tab === "upload"
             ? <Btn disabled={!good.length || !!busy} onClick={loadUploads}>{busy || `Load ${good.length || ""} file${good.length === 1 ? "" : "s"}`}</Btn>
             : <Btn disabled={!picked.length || !!busy} onClick={loadFolder}>{busy || `Load ${picked.length} selected file${picked.length === 1 ? "" : "s"}`}</Btn>}
-          <p className="muted small">One tape date at a time. The report and header row are detected and headers are mapped to A25 names.</p>
+          <p className="muted small">Load one tape date at a time. The report type, header row and column names are detected for you.</p>
         </Card>
       </div>
       <Outcomes outs={outs} />

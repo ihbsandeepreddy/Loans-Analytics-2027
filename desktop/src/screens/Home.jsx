@@ -48,7 +48,7 @@ export default function Home({ go, done, overview, state, engagement, runId }) {
           {runId && <>
             <hr className="sep" />
             <h3>Outputs of the latest run</h3>
-            <p className="muted small" style={{ margin: 0 }}>One Excel workbook (lead sheet in process order, exception register, LAN-wise view, customer risk profile, TOC/TOD sample, trends, control totals, data profile) and a folder of CSVs with every exception.</p>
+            <p className="muted small" style={{ margin: 0 }}>An Excel working-paper file with charts, lead sheet, exception register, risk profile, sample and schedules, plus CSVs of every exception.</p>
             <div><Btn kind="ghost" onClick={() => go("outputs")}>Go to Outputs</Btn></div>
           </>}
         </Card>

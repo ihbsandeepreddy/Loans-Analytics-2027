@@ -107,7 +107,7 @@ export default function Settings({ go, engagement, refresh }) {
         <div className="between">
           <div>
             <h2>Configuration file</h2>
-            <p className="sub" style={{ marginTop: 4 }}>Reuse this engagement's settings for the next quarter, another client or a colleague. The file holds the settings on this screen and the confirmed column mappings. It never holds client data, file names or the PII key.</p>
+            <p className="sub" style={{ marginTop: 4 }}>Carry these settings and column mappings to the next quarter, another client or a colleague. The file never contains client data, file names or the PII key.</p>
           </div>
           <div className="inline" style={{ flexShrink: 0 }}>
             <Btn kind="ghost" onClick={exportCfg}>Export configuration</Btn>
@@ -133,7 +133,7 @@ export default function Settings({ go, engagement, refresh }) {
       <div className="grid2">
         <Card>
           <h2>Review period and cut-off</h2>
-          <p className="sub">The run covers this period. The cut-off date is the period end: cut-off and roll-forward analytics test around it. Blank uses the tapes loaded.</p>
+          <p className="sub">The period the run covers. Cut-off and roll-forward analytics test around the period end. Leave blank to use the tapes loaded.</p>
           <div className="grid4">
             <Field id="ps" label="Period start"><input id="ps" type="date" value={s.review.period_start || ""} onChange={(e) => set(["review", "period_start"], e.target.value || null)} /></Field>
             <Field id="pe" label="Cut-off date (period end)"><input id="pe" type="date" value={s.review.period_end || ""} onChange={(e) => set(["review", "period_end"], e.target.value || null)} /></Field>
@@ -142,7 +142,7 @@ export default function Settings({ go, engagement, refresh }) {
         </Card>
         <Card>
           <h2>Outputs</h2>
-          <p className="sub">Sizes of the workbook's customer risk profile and TOC/TOD sample.</p>
+          <p className="sub">How many customers and LANs the workbook's risk profile and TOC/TOD sample include.</p>
           <div className="grid4">
             <Field id="rc" label="High-risk customers to profile"><input id="rc" type="number" min="1" value={s.outputs.risk_customers} onChange={(e) => set(["outputs", "risk_customers"], e.target.value)} /></Field>
             <Field id="ss" label="TOC/TOD sample size (LANs)"><input id="ss" type="number" min="1" value={s.outputs.sample_size} onChange={(e) => set(["outputs", "sample_size"], e.target.value)} /></Field>
@@ -155,7 +155,7 @@ export default function Settings({ go, engagement, refresh }) {
       <div className="grid2">
         <Card>
           <h2>Materiality (SA 320)</h2>
-          <p className="sub">Overall materiality is a % of the benchmark; performance materiality and the clearly-trivial threshold are % of overall. The draft observations are ranked against these. Gross loans with no amount uses the EAD principal at the cut-off.</p>
+          <p className="sub">Overall materiality is a % of the benchmark; performance materiality and the clearly trivial threshold are a % of overall. Draft observations are ranked against these. Leave the amount blank to use the EAD principal at the cut-off.</p>
           <div className="grid4">
             <Field id="mb" label="Benchmark">
               <select id="mb" value={s.materiality?.benchmark || "gross_loans"} onChange={(e) => set(["materiality", "benchmark"], e.target.value)}>
@@ -181,7 +181,7 @@ export default function Settings({ go, engagement, refresh }) {
         </Card>
         <Card>
           <h2>RBI IRACP provisioning rates (%)</h2>
-          <p className="sub">Used by the IRACP vs Ind AS 109 schedule to work out any Impairment Reserve. Doubtful rates apply to the secured portion; the unsecured portion takes the doubtful unsecured rate.</p>
+          <p className="sub">Used to work out any Impairment Reserve in the IRACP vs Ind AS 109 schedule. Doubtful rates apply to the secured portion; the unsecured portion uses the doubtful unsecured rate.</p>
           <div className="grid4">
             {[["standard_pct", "Standard"], ["substandard_pct", "Sub-standard"], ["d1_secured_pct", "Doubtful 1 (secured)"], ["d2_secured_pct", "Doubtful 2 (secured)"], ["d3_secured_pct", "Doubtful 3 (secured)"], ["doubtful_unsecured_pct", "Doubtful (unsecured)"], ["loss_pct", "Loss"]].map(([k, label]) => (
               <Field key={k} id={"ir-" + k} label={label}><input id={"ir-" + k} type="number" step="0.05" min="0" max="100" value={s.iracp?.[k] ?? ""} onChange={(e) => set(["iracp", k], e.target.value)} /></Field>
@@ -191,7 +191,7 @@ export default function Settings({ go, engagement, refresh }) {
       </div>
 
       <Card>
-        <div className="between"><div><h2>Review periods</h2><p className="sub" style={{ marginTop: 4 }}>How tapes are grouped. Period-on-period analytics (trend, roll-forward, staging movement) compare each period's closing tape with the previous period's, and the workbook's Trend analysis has one column per period.</p></div></div>
+        <div className="between"><div><h2>Review periods</h2><p className="sub" style={{ marginTop: 4 }}>How tapes are grouped. Trend, roll-forward and staging analytics compare each period's closing tape with the one before, and the workbook's Trend analysis shows one column per period.</p></div></div>
         <div className="chips">{MODES.map(([id, label]) => <button key={id} className={"chip" + (s.periods.mode === id ? " on" : "")} onClick={() => set(["periods", "mode"], id)}>{label}</button>)}</div>
         {s.periods.mode === "custom" && (
           <div className="stack">
@@ -256,7 +256,7 @@ export default function Settings({ go, engagement, refresh }) {
 
       <Card>
         <h2>Risk scoring</h2>
-        <p className="sub">Points used to rank LANs and customers for the risk profile and the sample. Every point shows in the workbook, so each score traces to the exceptions behind it.</p>
+        <p className="sub">Points used to rank LANs and customers for the risk profile and sample. The workbook shows every point, so each score traces back to its exceptions.</p>
         <div className="grid4">
           {["High", "Medium", "Low"].map((sev) => <Field key={sev} id={"sp" + sev} label={`Points per ${sev} exception`}><input id={"sp" + sev} type="number" min="0" value={s.scoring.severity_points[sev]} onChange={(e) => set(["scoring", "severity_points", sev], Number(e.target.value))} /></Field>)}
           <Field id="ap" label="Points per analytic flagged"><input id="ap" type="number" min="0" value={s.scoring.analytic_points} onChange={(e) => set(["scoring", "analytic_points"], Number(e.target.value))} /></Field>

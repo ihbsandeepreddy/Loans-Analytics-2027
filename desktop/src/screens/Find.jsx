@@ -46,7 +46,7 @@ export default function Find({ go, engagement }) {
         <Btn kind="ghost" onClick={() => go("settings")}>Next: Analytics settings</Btn>
       </Header>
       <Card>
-        <p className="sub" style={{ margin: 0 }}>Look up any record in the files loaded: pick a column, type a value and see every matching row, with its file and row number. Search all reports at once (for example a LAN or customer ID) or one report.</p>
+        <p className="sub" style={{ margin: 0 }}>Search any value, such as a LAN or customer ID, across all loaded reports or one. Each match shows its file and row number.</p>
         {!src && !err && <div className="skeleton" style={{ height: 48 }} />}
         {src && (
           <form className="grid4" onSubmit={search}>

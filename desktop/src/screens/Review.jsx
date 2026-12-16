@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Header, Card, Btn, Badge, Field, Msg, Stat, NeedEngagement, NeedRun, plural } from "../ui.jsx";
-import { api, count, crore, money } from "../api.js";
-import { short } from "../charts.jsx";
+import { api, count, money } from "../api.js";
 
 const TABS = [["signoff", "Sign-off"], ["notes", "Review notes"], ["obs", "Draft observations"], ["sched", "RBI and Ind AS schedules"], ["trail", "Audit trail"]];
 const PRI = { High: "red", Medium: "orange", Low: "gray" };
@@ -58,7 +57,7 @@ export default function Review({ go, engagement, runId }) {
           <Stat tone="lime" label="Prepared" value={count(s.prepared)} sub={`${Math.round((s.prepared * 100) / Math.max(s.analytics, 1))}% signed by the preparer`} />
           <Stat tone="dark" label="Reviewed" value={count(s.reviewed)} sub={`${Math.round((s.reviewed * 100) / Math.max(s.analytics, 1))}% signed by the reviewer`} />
           <Stat tone={s.open_notes ? "orange" : "white"} label="Open review notes" value={count(s.open_notes)} />
-          {m && <Stat label="Performance materiality" value={crore(m.performance)} sub={`${money(m.performance)} · overall ${crore(m.overall)} · trivial ${short(m.trivial)}`} />}
+          {m && <Stat label="Performance materiality" value={money(m.performance)} sub={`Overall ${money(m.overall)} · trivial ${money(m.trivial)}`} />}
         </div>
       )}
       <div className="chips" role="tablist">
@@ -85,13 +84,13 @@ export default function Review({ go, engagement, runId }) {
               <Btn kind="ghost" disabled={!refs.length || !name.trim()} onClick={() => sign("preparer", true)}>Withdraw preparation</Btn>
             </span>
           </div>
-          <p className="muted small">The reviewer must be a different person from the preparer, and an analytic with an open review note cannot be signed off as reviewed. A sign-off given on an earlier run shows as "earlier run" and needs signing again.</p>
+          <p className="muted small">Reviewer and preparer must be different people. An analytic with an open review note can't be marked reviewed, and sign-offs from an earlier run need signing again.</p>
           <table className="mini wide">
             <thead><tr><th /><th>Ref</th><th>Analytic</th><th>Status</th><th className="r">High</th><th className="r">Open</th><th>Prepared</th><th>Reviewed</th><th className="r">Notes</th></tr></thead>
             <tbody>{rows.map((c) => (
               <tr key={c.ref}>
                 <td><input type="checkbox" aria-label={"Select " + c.ref} checked={!!sel[c.ref]} onChange={(e) => setSel({ ...sel, [c.ref]: e.target.checked })} /></td>
-                <td className="nw"><b>{c.ref}</b></td><td>{c.title}</td><td><Badge tone={/no exceptions/i.test(c.status) ? "lime" : /exceptions/i.test(c.status) ? "orange" : "gray"}>{c.status}</Badge></td>
+                <td className="nw"><b>{c.ref}</b></td><td>{c.title}</td><td className="small">{c.status}</td>
                 <td className="r">{c.high || ""}</td><td className="r">{c.open || ""}</td>
                 <td className="small">{c.preparer ? <Badge tone={c.preparer.stale ? "orange" : "lime"}>{who(c.preparer)}</Badge> : ""}</td>
                 <td className="small">{c.reviewer ? <Badge tone={c.reviewer.stale ? "orange" : "lime"}>{who(c.reviewer)}</Badge> : ""}</td>
@@ -168,7 +167,7 @@ export default function Review({ go, engagement, runId }) {
       {tab === "sched" && (!sched ? <div className="skeleton" style={{ height: 240 }} /> : <Schedules d={sched} />)}
       {tab === "trail" && (
         <Card>
-          <p className="muted small">Every run, export, settings change, configuration import, disposition, sign-off and review note is recorded here and cannot be edited from the app. Showing the latest {count((data?.trail || []).length)} of {count(data?.trail_total || 0)}.</p>
+          <p className="muted small">A permanent record of runs, exports, settings, dispositions, sign-offs and review notes. Showing the latest {count((data?.trail || []).length)} of {count(data?.trail_total || 0)}.</p>
           <table className="mini wide">
             <thead><tr><th>When (UTC)</th><th>Event</th><th>By</th><th>Details</th><th>Windows user</th></tr></thead>
             <tbody>{(data?.trail || []).map((ev) => {
@@ -211,7 +210,7 @@ function Schedules({ d }) {
       </div>
       <Card>
         <h2>IRACP provisions vs Ind AS 109 allowance at {r.tape}</h2>
-        <p className="sub">The RBI format for NBFCs on Ind AS (circular of 13 March 2020). The RBI class is recomputed from DPD at borrower level.</p>
+        <p className="sub">RBI format for NBFCs on Ind AS (circular of 13 March 2020), with the asset class recomputed from DPD for each borrower.</p>
         <Table head={["RBI class", "Ind AS stage", "Loans", "Gross carrying amount", "Ind AS 109 allowance", "Net carrying amount", "IRACP provision", "Difference"]}
           rows={r.rows.map((y) => [y.rbi_class, y.stage, count(y.loans), money(y.gross), money(y.ecl), money(y.net), money(y.iracp), money(y.difference)])}
           total={["Total", "", count(t.loans), money(t.gross), money(t.ecl), money(t.net), money(t.iracp), money(t.difference)]} />

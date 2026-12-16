@@ -68,7 +68,7 @@ export default function System() {
           <div className="grid2">
             <Card>
               <h2>Engine limits</h2>
-              <p className="sub">How much memory and how many processor threads the data engine may use for loads, checks, queries and exports. Lower them to keep the computer responsive; raise memory for very large books. Saved for the next start.</p>
+              <p className="sub">The memory and processor threads the engine may use. Lower them to keep the computer responsive; raise memory for very large books. Kept for the next start.</p>
               <div className="grid4">
                 <Field id="mem" label={`Memory (GB, up to ${(totalGb * 0.9).toFixed(1)})`}><input id="mem" type="number" min="0.5" step="0.5" value={mem} onChange={(e) => setMem(e.target.value)} /></Field>
                 <Field id="thr" label={`Threads (1 to ${s.cpus})`}><input id="thr" type="number" min="1" max={s.cpus} value={threads} onChange={(e) => setThreads(e.target.value)} /></Field>
@@ -82,9 +82,9 @@ export default function System() {
             </Card>
             <Card>
               <h2>Temporary files</h2>
-              <p className="sub">When data does not fit in memory the engine writes overflow files in each engagement's .tmp folder and removes them when done. Files left behind by an interrupted task can be cleared here.</p>
+              <p className="sub">Overflow files the engine writes when data doesn't fit in memory. They're removed automatically; clear any left by an interrupted task here.</p>
               <div className="between"><span className="big-d">{bytes(s.spill_bytes)}</span><Btn kind="ghost" disabled={!!s.busy || !s.spill_bytes} onClick={clear}>Clear temporary files</Btn></div>
-              <p className="muted small" style={{ margin: 0 }}>Data layers are stored as compressed Parquet files and queried in place by DuckDB, so even crores of rows need only the memory set above.</p>
+              <p className="muted small" style={{ margin: 0 }}>Data is stored compressed and read in place, so even crores of rows need only the memory set above.</p>
             </Card>
           </div>
         </>
