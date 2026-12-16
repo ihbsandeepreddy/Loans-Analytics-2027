@@ -256,3 +256,31 @@ details>summary{list-style:none}details>summary::before{content:"▸ ";transitio
 .nav{min-height:37px}
 .num.done,.tl-dot.done{font-size:0;background:var(--green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 12.5 4 4 8-9' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/68% no-repeat}
 .logo{line-height:1;padding-top:1px}
+
+/* ---- sidebar: logo and Overview stay put; the steps scroll beneath them ---- */
+.rail{overflow:hidden;padding:0}
+.rail-head{flex:none;padding:18px 12px 8px;background:rgba(255,255,255,.82);backdrop-filter:blur(14px) saturate(1.3);border-bottom:2px dashed var(--line2);position:relative;z-index:2}
+.rail-head .brand{border-bottom:0;margin-bottom:8px;padding-bottom:8px}
+.rail-scroll{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:2px;padding:4px 12px 16px;scrollbar-width:none;scroll-behavior:smooth;overscroll-behavior:contain;mask-image:linear-gradient(to bottom,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%)}
+.rail-scroll::-webkit-scrollbar{display:none}
+
+/* ---- ColorOS-style motion: springy presses, touch-point ripples, soft glow, fluid screens ---- */
+:root{--spring:cubic-bezier(.34,1.56,.64,1);--glide:cubic-bezier(.22,1,.36,1)}
+html{scroll-behavior:smooth}
+.btn,.nav,.chip,.row,.tl-row,.check,.schema button{position:relative;overflow:hidden;isolation:isolate}
+.ripple{position:absolute;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(255,255,255,.55) 0,rgba(255,255,255,.18) 45%,transparent 70%);transform:scale(0);animation:ripple .6s var(--glide) forwards;z-index:-1}
+.btn.ghost .ripple,.nav .ripple,.chip .ripple,.row .ripple,.tl-row .ripple,.check .ripple,.schema button .ripple{background:radial-gradient(circle,rgba(27,21,48,.14) 0,rgba(27,21,48,.06) 45%,transparent 70%)}
+@keyframes ripple{to{transform:scale(1);opacity:0}}
+.btn{transition:transform .35s var(--spring),box-shadow .35s var(--spring),background .2s}
+.btn:active{transform:translate(2px,2px) scale(.97);transition-duration:.08s}
+.nav,.chip,.row,.tl-row,.check{transition:transform .35s var(--spring),box-shadow .3s var(--glide),background .2s,border-color .2s}
+.nav:active,.chip:active,.row:active,.tl-row:active,.check:active{transform:scale(.97);transition-duration:.08s}
+.card,.stat{transition:transform .45s var(--spring),box-shadow .45s var(--spring)}
+.stat:hover{transform:translate(-3px,-3px)}
+.screen>*{animation:surface .55s var(--glide) both}
+@keyframes surface{from{opacity:0;transform:translateY(14px) scale(.985);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
+input:focus,select:focus,textarea:focus{box-shadow:var(--hard-sm),0 0 0 5px rgba(255,201,60,.35);transition:box-shadow .3s var(--glide)}
+.msg{animation:surface .45s var(--spring) both}
+th{background:rgba(255,255,255,.86);backdrop-filter:blur(10px) saturate(1.3)}
+.nav.on{transition:transform .4s var(--spring),box-shadow .4s var(--spring),background .25s}
+.rail-head .nav{width:100%}

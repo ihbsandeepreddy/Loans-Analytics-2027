@@ -81,8 +81,11 @@ export default function App() {
   return (
     <div className="shell">
       <nav className="rail" aria-label="Review steps">
+        <div className="rail-head">
         <div className="brand"><div className="logo" aria-hidden="true">ल</div><div><div className="brand-name">Lekhāparīkṣā</div><div className="brand-sub">Loan book analytics</div></div></div>
         <button className={"nav" + (screen === "home" ? " on" : "")} onClick={() => go("home")}><span className="ico">◆</span>Overview</button>
+        </div>
+        <div className="rail-scroll">
         <div className="rail-label">Review steps</div>
         {STEPS.map((s, i) => (
           <button key={s.id} className={"nav" + (screen === s.id ? " on" : "")} onClick={() => go(s.id)}>
@@ -100,6 +103,7 @@ export default function App() {
           {engagement ? <><b>{engagement}</b><br /></> : <><b>No engagement open.</b><br /></>}
           {overview && runId && <>Run {overview.runs.find((r) => r.run_id === runId)?.created_at?.replace("T", " ")}<br /></>}
           <span className="live" /><b>Runs locally.</b> Client data stays on this computer.
+        </div>
         </div>
       </nav>
       <main className="main">
