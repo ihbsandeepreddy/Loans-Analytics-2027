@@ -55,6 +55,11 @@ def profile_dir() -> Path:
     return root / "Lekha" / "window"
 
 
+def already_open() -> bool:
+    """Whether a browser is running on the app-window profile (an app window is open)."""
+    return (profile_dir() / "lockfile").exists()
+
+
 def open_app_window(url: str, on_close=None) -> bool:
     """Open ``url`` in an app window. ``on_close()`` runs when the window process ends
     (only if it stayed open more than a few seconds: a browser that hands the window to an
@@ -62,6 +67,12 @@ def open_app_window(url: str, on_close=None) -> bool:
     exe = find_browser()
     if exe is None:
         return False
+    # An app window still open from an earlier launch keeps the profile's browser running
+    # (Chromium holds ``lockfile`` in it). The process started now then only hands the new
+    # window to that browser and ends, sometimes after more than a few seconds; its end
+    # says nothing about the new window, so it must not stop the engine.
+    if already_open():
+        on_close = None
     args = [
         str(exe),
         f"--app={url}",

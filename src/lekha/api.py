@@ -1453,8 +1453,15 @@ def serve(
 
         def watch() -> None:
             ev = stop or threading.Event()
+            tick = time.monotonic()
             while not ev.wait(5):
-                idle = time.monotonic() - svc.last_seen
+                now = time.monotonic()
+                if now - tick > 60:
+                    # The computer slept (Windows' clock counts sleep). The open window
+                    # has not had a chance to call yet: give it a fresh allowance.
+                    svc.last_seen = now
+                tick = now
+                idle = now - svc.last_seen
                 if idle_exit and idle > idle_exit and svc.busy is None:
                     break
             httpd.shutdown()

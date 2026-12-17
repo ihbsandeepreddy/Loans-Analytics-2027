@@ -31,7 +31,7 @@ async function call(method, path, { body, raw, query } = {}) {
   try {
     res = await fetch("/api" + path + qs, { method, headers, body: payload });
   } catch {
-    throw new Error("Cannot reach the Lekhāparīkṣā engine. Is python -m lekha desktop running?");
+    throw new Error("Cannot reach the Lekhāparīkṣā engine. Close this window and open Lekha again from its desktop icon.");
   }
   if (path.startsWith("/e/") && path.includes("/exports/file")) {
     if (!res.ok) throw new Error((await res.json()).error || res.statusText);
