@@ -39,9 +39,9 @@ params:
     source: workbook
 severity: {}
 impl:
-  kind: python
-  file: checks/a21/ec_06_cure_probation.py
-  status: planned
+  kind: sql
+  file: checks/a21/ec_06_cure_probation.sql
+  status: implemented
 entity: lan
 amount_at_risk: null
 judgment:

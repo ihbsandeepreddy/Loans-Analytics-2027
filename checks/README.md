@@ -21,7 +21,7 @@ checks/
   REVIEW.md            checks needing judgment, open parameters, dictionary gaps
 ```
 
-Implementation files (`impl.file`) sit next to their spec, for example `checks/a20/ac_05_emi_recompute.sql`. All 142 A20 checks are implemented (`impl.status: implemented`); the A21 checks are still `planned`. Every spec is still `spec_status: draft`. The engine that runs them is `lekha.checks` (`lekha check run <engagement>`); the file format, parameters and output columns are in [docs/INTERFACES.md](../docs/INTERFACES.md) section 5a. Regenerating from the workbook keeps `impl` pointing at an existing implementation file.
+Implementation files (`impl.file`) sit next to their spec, for example `checks/a20/ac_05_emi_recompute.sql`. All 208 checks are implemented (`impl.status: implemented`): the 142 A20 checks and the 66 A21 advanced analytics (regulatory, ECL, EIR, substantive proofs, fraud, process, portfolio behaviour, recovery, transfers and disclosures). Each A21 implementation's header states its method, the Indian regulation or Ind AS paragraph it tests, and its parameters; the golden test checks every planted A21 case is found. Every spec is still `spec_status: draft`. The engine that runs them is `lekha.checks` (`lekha check run <engagement>`); the file format, parameters and output columns are in [docs/INTERFACES.md](../docs/INTERFACES.md) section 5a. Regenerating from the workbook keeps `impl` pointing at an existing implementation file.
 
 ### A20 results on the synthetic books
 

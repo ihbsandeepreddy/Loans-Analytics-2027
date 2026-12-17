@@ -208,9 +208,12 @@ def test_ui_workflow_end_to_end(tmp_path, monkeypatch):
     monkeypatch.setenv("LEKHA_UI_PAGE", "outputs")
     at = AppTest.from_file(str(APP), default_timeout=120)
     at.run()
-    next(b for b in at.button if b.label.startswith("Export working papers")).click().run()
+    next(b for b in at.button if b.label.startswith("Export analytics workbook")).click().run()
     assert not at.exception, [x.value for x in at.exception]
-    assert [p.suffix for p in workflow.list_exports(e)] == [".xlsx"]
+    assert sorted(p.suffix or "csv folder" for p in workflow.list_exports(e)) == [
+        ".xlsx",
+        "csv folder",
+    ]
 
 
 def test_mapping_page_shows_columns_when_all_matched(book, monkeypatch):

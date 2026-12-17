@@ -35,9 +35,9 @@ params:
     note: Set from performance materiality.
 severity: {}
 impl:
-  kind: python
-  file: checks/a21/ei_04_revised_cash_flows.py
-  status: planned
+  kind: sql
+  file: checks/a21/ei_04_revised_cash_flows.sql
+  status: implemented
 entity: lan
 amount_at_risk: part_payment_amount
 judgment:

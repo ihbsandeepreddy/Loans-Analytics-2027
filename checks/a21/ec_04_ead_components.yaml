@@ -35,9 +35,9 @@ params:
     note: Credit conversion factor from the ECL model.
 severity: {}
 impl:
-  kind: python
-  file: checks/a21/ec_04_ead_components.py
-  status: planned
+  kind: sql
+  file: checks/a21/ec_04_ead_components.sql
+  status: implemented
 entity: lan
 amount_at_risk: outstanding_principal
 judgment:

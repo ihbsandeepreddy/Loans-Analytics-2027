@@ -14,6 +14,8 @@
     lekha demo <engagement> [--loans 1000] [--seed 2027]   (synthetic book, no client data)
     lekha summary <engagement> [--run-id ID] [--out <pdf>]   (needs: pip install -e ".[pdf]")
     lekha ui [<engagement>] [--workspace <dir>] [--port 8501]   (needs: pip install -e ".[ui]")
+    lekha desktop [--workspace <dir>] [--port 8502] [--no-browser]   (React desktop app;
+                  build it once with npm in desktop/, see desktop/README.md)
 
 Every command also runs as ``python -m lekha ...`` (where lekha.exe is blocked).
 The PII key for tokenisation is read from the ``LEKHA_PII_KEY`` environment variable.
@@ -154,7 +156,7 @@ def _cmd_export(a: argparse.Namespace) -> int:
     out = write_working_papers(
         a.engagement, a.run_id, Path(a.out) if a.out else None, max_rows=a.max_rows
     )
-    print(f"working papers: {out}")
+    print(f"analytics workbook: {out}")
     return 0
 
 
@@ -167,7 +169,7 @@ def _cmd_summary(a: argparse.Namespace) -> int:
 
 
 def _cmd_demo(a: argparse.Namespace) -> int:
-    """Generate a synthetic loan book, load it, run the A20 checks and export the papers."""
+    """Generate a synthetic loan book, load it, run the analytics and export the workbook."""
     from lekha.reporting import write_working_papers
     from lekha.workflow import run_demo
 
@@ -178,7 +180,7 @@ def _cmd_demo(a: argparse.Namespace) -> int:
         print(f"the demo needs the repository's synthetic/ folder and its requirements: {exc}")
         return 2
     print(f"run {s.run_id}: {s.by_status()}")
-    print(f"working papers: {write_working_papers(e, s.run_id)}")
+    print(f"analytics workbook: {write_working_papers(e, s.run_id)}")
     try:
         from lekha.reporting import write_summary_pdf
 
@@ -206,6 +208,50 @@ def _cmd_ui(a: argparse.Namespace) -> int:
     if a.workspace:
         cmd += ["--workspace", str(Path(a.workspace).expanduser().resolve())]
     return subprocess.call(cmd)
+
+
+def _cmd_desktop(a: argparse.Namespace) -> int:
+    import threading
+    import webbrowser
+
+    from lekha import window
+    from lekha.api import app_url, running_app, serve
+    from lekha.workflow import default_workspace
+
+    stop = threading.Event() if a.window else None
+
+    def ready(url: str) -> None:
+        # ASCII only: Windows consoles may not print the app's name. Under pythonw
+        # (the one-click shortcut) there is no console and print does nothing.
+        print(f"Lekha desktop running at {url}  (Ctrl+C to stop)", flush=True)
+        if a.window:
+            if not window.open_app_window(url, on_close=stop.set if stop else None):
+                webbrowser.open(url)  # no Edge or Chrome: an ordinary browser tab
+        elif not a.no_browser:
+            webbrowser.open(url)
+
+    try:
+        # The app window has no Stop button: the engine ends when the window is closed,
+        # or when no page has called it for 10 minutes and nothing is running (an open
+        # window calls every 30 s; a minimised one may be slowed to once a minute).
+        serve(
+            a.workspace, a.port, token=a.token, ready=ready,
+            idle_exit=600 if a.window else None, stop=stop,
+        )  # fmt: skip
+    except OSError as exc:
+        # Started twice (a second double-click): show the app that is already running.
+        wanted = Path(a.workspace or default_workspace()).expanduser().resolve()
+        running = running_app(a.port)
+        if running is not None and Path(running[0]).resolve() == wanted:
+            ready(app_url(a.port, running[1]))
+            return 0
+        msg = (
+            f"Could not start on 127.0.0.1:{a.port}: {exc}\n"
+            f"Another program uses that port. Try: --port {a.port + 1}"
+        )
+        window.message(msg) if a.window else print(msg)
+        return 2
+    return 0
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -246,7 +292,7 @@ def build_parser() -> argparse.ArgumentParser:
     st.add_argument("engagement")
     st.set_defaults(fn=_cmd_status)
 
-    chk = sub.add_parser("check", help="audit checks (A20 / A21)").add_subparsers(
+    chk = sub.add_parser("check", help="run the analytics").add_subparsers(
         dest="sub", required=True
     )
     cl = chk.add_parser("list", help="list the check catalog")
@@ -260,7 +306,9 @@ def build_parser() -> argparse.ArgumentParser:
     cr.add_argument("--period-end")
     cr.set_defaults(fn=_cmd_check_run)
 
-    ex = sub.add_parser("export", help="write the Excel working papers for a run")
+    ex = sub.add_parser(
+        "export", help="write the analytics workbook (and exception CSVs) for a run"
+    )
     ex.add_argument("engagement")
     ex.add_argument("--run-id", help="default: the newest run")
     ex.add_argument("--out", help="output .xlsx (default: exports/run_id=<id>/)")
@@ -273,7 +321,7 @@ def build_parser() -> argparse.ArgumentParser:
     dm.add_argument("--seed", type=int, default=2027)
     dm.set_defaults(fn=_cmd_demo)
 
-    sm = sub.add_parser("summary", help="write the PDF run summary with the A27 checklist")
+    sm = sub.add_parser("summary", help="write the PDF run summary")
     sm.add_argument("engagement")
     sm.add_argument("--run-id", help="default: the newest run")
     sm.add_argument("--out", help="output .pdf (default: exports/run_id=<id>/)")
@@ -284,6 +332,18 @@ def build_parser() -> argparse.ArgumentParser:
     u.add_argument("--workspace", help="folder of engagements (default: ~/Lekha/engagements)")
     u.add_argument("--port", type=int, default=8501)
     u.set_defaults(fn=_cmd_ui)
+
+    dk = sub.add_parser("desktop", help="open the React desktop app (local engine + browser)")
+    dk.add_argument("--workspace", help="folder of engagements (default: ~/Lekha/engagements)")
+    dk.add_argument("--port", type=int, default=8502, help="0 picks a free port")
+    dk.add_argument("--no-browser", action="store_true", help="do not open a browser window")
+    dk.add_argument(
+        "--window",
+        action="store_true",
+        help="open in an app window (Edge or Chrome) and stop when it is closed",
+    )
+    dk.add_argument("--token", help=argparse.SUPPRESS)  # fixed token for `npm run dev`
+    dk.set_defaults(fn=_cmd_desktop)
     return p
 
 

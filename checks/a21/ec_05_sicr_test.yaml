@@ -37,9 +37,9 @@ params:
     note: SICR threshold.
 severity: {}
 impl:
-  kind: python
-  file: checks/a21/ec_05_sicr_test.py
-  status: planned
+  kind: sql
+  file: checks/a21/ec_05_sicr_test.sql
+  status: implemented
 entity: lan
 amount_at_risk: null
 judgment:

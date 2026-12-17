@@ -50,9 +50,9 @@ params:
     source: workbook
 severity: {}
 impl:
-  kind: python
-  file: checks/a21/pb_02_roll_rate_matrix.py
-  status: planned
+  kind: sql
+  file: checks/a21/pb_02_roll_rate_matrix.sql
+  status: implemented
 entity: segment
 amount_at_risk: outstanding_principal
 judgment:

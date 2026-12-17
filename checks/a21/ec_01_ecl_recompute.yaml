@@ -38,9 +38,9 @@ params:
     note: Set from performance materiality.
 severity: {}
 impl:
-  kind: python
-  file: checks/a21/ec_01_ecl_recompute.py
-  status: planned
+  kind: sql
+  file: checks/a21/ec_01_ecl_recompute.sql
+  status: implemented
 entity: lan
 amount_at_risk: ead_amount
 judgment:

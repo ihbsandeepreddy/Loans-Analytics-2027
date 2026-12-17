@@ -50,13 +50,18 @@ class Area:
 # Particulars as written in sheet A27 (workbook spelling kept so rows match the template).
 A27_AREAS: tuple[Area, ...] = (
     Area("Opening Balance", ("CR", "RR"), basis="Loan book completeness and GL tie-outs"),
-    Area("Variance Analysis", ("CT", "BR"), basis="Cut-off, trends and business-risk analytics"),
+    Area(
+        "Variance Analysis",
+        ("CT", "BR", "PB", "SA", "FN", "IP"),
+        basis="Cut-off, trends, portfolio behaviour, substantive models, fraud and insider risk",
+    ),
     Area(
         "Limited review Working paper",
-        ("DCI", "DL", "AC", "NP"),
-        basis="Data integrity, disbursals, accuracy, NPA and ECL checks",
+        ("DCI", "DL", "AC", "NP", "EC", "DT", "RE", "RG"),
+        basis="Data integrity, disbursals, accuracy, NPA, ECL model, transfers, recoveries "
+        "and RBI regulatory checks",
     ),
-    Area("Revenue", ("II",), basis="Interest income recompute and yield checks"),
+    Area("Revenue", ("II", "EI"), basis="Interest income recompute, yield and EIR checks"),
     Area("Other Income", ("CL",), basis="Charges and collections checks"),
     Area("Employee Benefit Expenses"),
     Area("Employee Incentives"),
@@ -66,7 +71,7 @@ A27_AREAS: tuple[Area, ...] = (
     Area("Direct Tax"),
     Area("Cash & Cash Equalent "),
     Area("FRT Schedule"),
-    Area("Financial Results"),
+    Area("Financial Results", ("DS",), basis="Disclosure and risk-based sampling analytics"),
     Area("Limited Review Report"),
     Area(
         "Issue Tracker with responses - All Areas",
@@ -87,7 +92,8 @@ def _code(ref: str) -> str:
 
 
 def has_working_papers(root: Path, run_id: str) -> bool:
-    return any((root / "exports" / f"run_id={run_id}").glob("working_papers_*.xlsx"))
+    d = root / "exports" / f"run_id={run_id}"
+    return any(d.glob("Analytics_Workbook_*.xlsx")) or any(d.glob("working_papers_*.xlsx"))
 
 
 def closure_checklist(run: RunData, working_papers: bool) -> list[dict[str, Any]]:

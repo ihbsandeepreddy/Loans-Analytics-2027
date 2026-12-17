@@ -32,9 +32,9 @@ builds_on:
 params: {}
 severity: {}
 impl:
-  kind: python
-  file: checks/a21/dt_05_stressed_loan_sales.py
-  status: planned
+  kind: sql
+  file: checks/a21/dt_05_stressed_loan_sales.sql
+  status: implemented
 entity: lan
 amount_at_risk: outstanding_principal
 judgment:

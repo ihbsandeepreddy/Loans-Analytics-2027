@@ -42,7 +42,7 @@ severity: {}
 impl:
   kind: python
   file: checks/a21/fn_01_link_analysis.py
-  status: planned
+  status: implemented
 entity: cluster
 amount_at_risk: outstanding_principal
 judgment:

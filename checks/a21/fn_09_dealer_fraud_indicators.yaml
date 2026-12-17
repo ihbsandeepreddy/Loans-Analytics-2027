@@ -31,9 +31,9 @@ builds_on:
 params: {}
 severity: {}
 impl:
-  kind: python
-  file: checks/a21/fn_09_dealer_fraud_indicators.py
-  status: planned
+  kind: sql
+  file: checks/a21/fn_09_dealer_fraud_indicators.sql
+  status: implemented
 entity: dealer
 amount_at_risk: asset_cost
 judgment:

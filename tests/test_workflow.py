@@ -63,3 +63,12 @@ def test_folder_files(tmp_path):
         (tmp_path / n).write_text("x")
     assert [p.name for p in workflow.folder_files(tmp_path)] == ["a.csv", "b.XLSX"]
     assert workflow.folder_files(tmp_path / "missing") == []
+
+
+def test_folder_files_in_subfolders(tmp_path):
+    for n in ("a.csv", "Dec/a.csv", "Dec/Week 1/b.txt", ".git/x.csv", "~tmp/y.csv"):
+        (tmp_path / n).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / n).write_text("x")
+    assert [p.name for p in workflow.folder_files(tmp_path)] == ["a.csv"]
+    got = [p.relative_to(tmp_path).as_posix() for p in workflow.folder_files(tmp_path, True)]
+    assert got == ["a.csv", "Dec/a.csv", "Dec/Week 1/b.txt"]

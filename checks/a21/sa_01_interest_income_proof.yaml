@@ -36,9 +36,9 @@ builds_on:
 params: {}
 severity: {}
 impl:
-  kind: python
-  file: checks/a21/sa_01_interest_income_proof.py
-  status: planned
+  kind: sql
+  file: checks/a21/sa_01_interest_income_proof.sql
+  status: implemented
 entity: segment
 amount_at_risk: outstanding_principal
 judgment:

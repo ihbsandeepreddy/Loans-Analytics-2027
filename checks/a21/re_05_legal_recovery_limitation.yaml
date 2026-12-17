@@ -39,7 +39,7 @@ severity: {}
 impl:
   kind: sql
   file: checks/a21/re_05_legal_recovery_limitation.sql
-  status: planned
+  status: implemented
 entity: lan
 amount_at_risk: recovery_amount
 judgment:

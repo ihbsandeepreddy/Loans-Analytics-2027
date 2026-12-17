@@ -41,7 +41,7 @@ severity: {}
 impl:
   kind: sql
   file: checks/a21/ds_01_credit_risk_tables.sql
-  status: planned
+  status: implemented
 entity: portfolio
 amount_at_risk: outstanding_principal
 judgment:

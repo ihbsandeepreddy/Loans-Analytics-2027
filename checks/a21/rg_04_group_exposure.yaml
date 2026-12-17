@@ -33,9 +33,9 @@ params:
     note: Against Tier 1 capital, Middle and Upper Layer NBFCs.
 severity: {}
 impl:
-  kind: python
-  file: checks/a21/rg_04_group_exposure.py
-  status: planned
+  kind: sql
+  file: checks/a21/rg_04_group_exposure.sql
+  status: implemented
 entity: customer_group
 amount_at_risk: outstanding_principal
 judgment:

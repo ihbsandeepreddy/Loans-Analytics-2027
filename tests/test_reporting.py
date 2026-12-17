@@ -9,7 +9,7 @@ from datetime import date
 import openpyxl
 import pytest
 
-from lekha import review
+from lekha import review, workflow
 from lekha.checks import run_checks
 from lekha.cli import main
 from lekha.intake import ingest_file
@@ -82,47 +82,82 @@ def test_dispositions_latest_wins_and_review_status(ran, monkeypatch):
     assert rows["T-02"]["status"] == "Not run, data not received"
 
 
+def _rows(ws):
+    return [r for r in ws.iter_rows(values_only=True)]
+
+
+def _table(ws):
+    """The sheet's main table: header row (row 9) and the rows under it."""
+    rows = _rows(ws)
+    return rows[8], rows[9:]
+
+
 def test_working_papers_workbook(ran, monkeypatch, tmp_path):
     e, s, root = ran
     monkeypatch.setenv("LEKHA_CHECKS_DIR", str(root))
     review.record(e, [("T-01", "L2")], Disposition.MISSTATEMENT, "CD", "over limit")
     out = write_working_papers(e)
     assert out.parent == e.root / "exports" / f"run_id={s.run_id}"
+    assert out.name.startswith("Analytics_Workbook_")
     wb = openpyxl.load_workbook(out, read_only=True)
-    assert wb.sheetnames == ["Run", "A27 Closure", "A20", "Exception Log", "T-01"]
-    a27 = list(wb["A27 Closure"].iter_rows(values_only=True))
-    head27 = a27[3]
-    assert head27[:3] == ("Sl No.", "Particulars", "Working Paper")
-    tracker = next(
-        r for r in a27 if len(r) > 1 and r[1] == "Issue Tracker with responses - All Areas"
-    )
-    assert tracker[2] == "P" and tracker[4] == "O"
-    assert str(tracker[head27.index("Status")]).startswith("=IF(AND(C")
-    a20 = list(wb["A20"].iter_rows(values_only=True))
-    head = a20[0]
-    t01 = next(r for r in a20 if r[0] == "T-01")
+    assert wb.sheetnames == [
+        "How to use",
+        "Summary",
+        "Charts - MIS and risk",
+        "Materiality",
+        "Draft observations",
+        "Analytics lead sheet",
+        "Exception register",
+        "LAN-wise exceptions",
+        "Customer risk profile",
+        "TOC-TOD sample",
+        "Trend analysis",
+        "RBI and Ind AS schedules",
+        "Control totals",
+        "Data profile",
+        "Review and sign-off",
+    ]
+    assert not any("A27" in n or "A20" in n for n in wb.sheetnames)
+    head, body = _table(wb["Analytics lead sheet"])
+    t01 = next(r for r in body if r[1] == "T-01")
     assert t01[head.index("Status")] == "Run, exceptions to review"
     assert t01[head.index("Exceptions")] == 2 and t01[head.index("Open")] == 1
-    log = list(wb["Exception Log"].iter_rows(values_only=True))
-    assert log[1][2] == "L2" and log[1][log[0].index("Disposition")] == "Misstatement"
-    tab = list(wb["T-01"].iter_rows(values_only=True))
-    assert "note" in tab[1] and "reason" in tab[1]
-    run_sheet = list(wb["Run"].iter_rows(values_only=True))
-    assert any(r and r[0] == "loan_master" for r in run_sheet)
+    head, body = _table(wb["Exception register"])
+    assert "Entity" not in head and "Entity Type" not in head
+    assert head[:5] == ("S.No", "Analytic ref", "Analytic", "What was found", "Severity")
+    l2 = next(r for r in body if r[head.index("Record key value")] == "L2")
+    assert l2[head.index("Record key (standard column)")] == "lan"
+    assert l2[head.index("LAN")] == "L2"
+    assert l2[head.index("Disposition")] == "Misstatement"
+    assert l2[head.index("What was found")].startswith("Above limit.")
+    assert l2[head.index("Other details")] == "note: xL2"
+    head, body = _table(wb["LAN-wise exceptions"])
+    assert {r[0] for r in body} == {"L1", "L2"}
+    # CSV lists beside the workbook hold every exception
+    csv_dir = out.with_name(out.stem + "_csv")
+    reg = (csv_dir / "exception_register.csv").read_text(encoding="utf-8-sig").splitlines()
+    assert len(reg) == 3 and (csv_dir / "loan_master.csv").exists()
+    # house style: widths 45 for text columns, 15 for others; header wraps
+    ws = openpyxl.load_workbook(out)["Exception register"]
+    assert ws.column_dimensions["D"].width == 45 and ws.column_dimensions["B"].width == 15
+    assert ws["D9"].alignment.wrap_text and not ws["D10"].alignment.wrap_text
+    assert ws.sheet_view.showGridLines is False
+    totals = _rows(wb["Control totals"])
+    assert any(r and r[0] == "Loan Master" for r in totals)
     with pytest.raises(LayerWriteError):
         write_working_papers(e, out=out)
     capped = write_working_papers(e, out=tmp_path / "capped.xlsx", max_rows=1)
-    log = list(
-        openpyxl.load_workbook(capped, read_only=True)["Exception Log"].iter_rows(values_only=True)
-    )
-    assert "First 1 of 2 rows" in log[1][0]
+    rows = _rows(openpyxl.load_workbook(capped, read_only=True)["Exception register"])
+    assert "first 1 of 2 rows" in rows[9][0]
+    assert workflow.list_exports(e)[-1] == out or out in workflow.list_exports(e)
+    assert csv_dir in workflow.list_exports(e)
 
 
 def test_cli_export(ran, monkeypatch, capsys):
     e, _, root = ran
     monkeypatch.setenv("LEKHA_CHECKS_DIR", str(root))
     assert main(["export", str(e.root)]) == 0
-    assert "working_papers_" in capsys.readouterr().out
+    assert "Analytics_Workbook_" in capsys.readouterr().out
 
 
 def test_closure_checklist(ran, monkeypatch):
@@ -158,3 +193,41 @@ def test_summary_pdf(ran, monkeypatch, capsys):
         write_summary_pdf(e, out=out)
     assert main(["summary", str(e.root)]) == 0
     assert "summary_" in capsys.readouterr().out
+
+
+def test_client_text_is_never_a_formula_in_the_working_papers(ran, tmp_path, monkeypatch):
+    e, _, root = ran
+    monkeypatch.setenv("LEKHA_CHECKS_DIR", str(root))
+    run = load_run(e)
+    first, second = run.exceptions.to_pylist()[:2]
+    for row, comment in ((first, "=HYPERLINK(1)"), (second, "bell" + chr(7) + "here")):
+        item = (row["check_ref"], row["entity_id"])
+        review.record(e, [item], Disposition.FOLLOW_UP, "SR", comment, None)
+    wb = openpyxl.load_workbook(write_working_papers(e, out=tmp_path / "wp.xlsx"))
+    cells = [c for ws in wb for row in ws.iter_rows() for c in row]
+    hostile = [c for c in cells if c.value == "=HYPERLINK(1)"]
+    assert hostile and all(c.data_type == "s" for c in hostile)
+    assert any(c.value == "bellhere" for c in cells)
+    # The only formulas are the workbook's own (links, totals, trends).
+    own = ('=HYPERLINK("#', '=HYPERLINK("wp_csv/', "=SUM(", "=SUBTOTAL(", "=IFERROR(")
+    assert all(str(c.value).startswith(own) for c in cells if c.data_type == "f")
+
+
+def test_summary_pdf_treats_markup_in_messages_as_text(ran, monkeypatch):
+    pytest.importorskip("reportlab")
+    e, _, root = ran
+    _spec(root, "T-03").write_text("SELECT lan AS entity_id FROM '<b> & <unclosed'")
+    run_checks(e, sheets=("a20",), catalog_root=root)
+    monkeypatch.setenv("LEKHA_CHECKS_DIR", str(root))
+    assert write_summary_pdf(e).read_bytes()[:5] == b"%PDF-"
+
+
+def test_workbook_charts_sheet(ran, monkeypatch):
+    """The charts sheet is written even for a small book; each chart sits beside its data."""
+    e, _, root = ran
+    monkeypatch.setenv("LEKHA_CHECKS_DIR", str(root))
+    wb = openpyxl.load_workbook(write_working_papers(e))
+    ws = wb["Charts - MIS and risk"]
+    assert ws["A1"].value
+    for ch in ws._charts:
+        assert ch.anchor._from.col == 7  # column H, right of the A-F table

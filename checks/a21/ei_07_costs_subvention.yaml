@@ -34,9 +34,9 @@ params:
     note: Set from performance materiality.
 severity: {}
 impl:
-  kind: python
-  file: checks/a21/ei_07_costs_subvention.py
-  status: planned
+  kind: sql
+  file: checks/a21/ei_07_costs_subvention.sql
+  status: implemented
 entity: gl_account
 amount_at_risk: dsa_commission_amount
 judgment:

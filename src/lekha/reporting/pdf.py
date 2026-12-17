@@ -1,4 +1,4 @@
-"""One-file PDF summary of a check run, for the partner file and the closure meeting.
+"""One-file PDF summary of a check run, for the partner file.
 
 Written once to ``exports/run_id=<run>/summary_<stamp>-<id>.pdf`` with ReportLab (pure
 Python, ``pip install -e ".[pdf]"``). Sections:
@@ -9,7 +9,6 @@ Python, ``pip install -e ".[pdf]"``). Sections:
 3. Results by procedure group.
 4. The checks with the most amount at risk.
 5. Checks not run or failed, with the reason.
-6. The A27 closure deliverables checklist (see :mod:`lekha.reporting.closure`).
 7. Portfolio at the latest tape by product (loans, principal outstanding, gross NPA %).
 8. The client files the run read, with their SHA-256 (first 12 characters).
 
@@ -23,8 +22,8 @@ from datetime import UTC, datetime
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
+from xml.sax.saxutils import escape
 
-from lekha.reporting.closure import closure_checklist, has_working_papers
 from lekha.reporting.results import RunData, _eng, check_table, load_run
 from lekha.schemas import CheckStatus
 from lekha.storage import Engagement
@@ -34,9 +33,6 @@ _INK = "#1F2933"
 _MUTED = "#616E7C"
 _HEAD = "#1F3A5F"
 _RULE = "#D9DEE5"
-_P = "#E2EFDA"
-_O = "#FCE4D6"
-_NA = "#EDEDED"
 
 
 def inr(v: Any, decimals: int = 0) -> str:
@@ -73,13 +69,13 @@ def crore(v: Any) -> str:
 def _portfolio(e: Engagement) -> list[tuple]:
     """(product, loans, principal outstanding, gross NPA %) at the latest tape, or []."""
     try:
-        import duckdb
-
         from lekha.checks import sql as sqlkit
         from lekha.storage import refresh_catalog
 
         refresh_catalog(e)
-        con = duckdb.connect(str(e.catalog_path), read_only=True)
+        from lekha.storage.catalog import connect_file
+
+        con = connect_file(e.catalog_path, read_only=True)
         try:
             sqlkit.install(con)
             return con.sql(
@@ -112,7 +108,6 @@ def write_summary_pdf(
         from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
         from reportlab.lib.units import mm
         from reportlab.platypus import (
-            KeepTogether,
             Paragraph,
             SimpleDocTemplate,
             Spacer,
@@ -171,7 +166,8 @@ def write_summary_pdf(
         return t
 
     def P(text, style=small):
-        return Paragraph(str(text) if text is not None else "", style)
+        # Paragraph reads markup; file names and error messages are plain text.
+        return Paragraph(escape(str(text)) if text is not None else "", style)
 
     story: list = []
     story.append(P("Limited review analytics: run summary", h1))
@@ -274,50 +270,6 @@ def write_summary_pdf(
             data.append([c["ref"], P(c["title"]), P(c["run_status"]), P(c["message"])])
         story.append(P("Checks not run or failed", h2))
         story.append(grid(data, [16 * mm, 70 * mm, 40 * mm, 129 * mm]))
-
-    # A27 closure
-    rows = closure_checklist(run, working_papers=has_working_papers(e.root, run.run_id))
-    keys = ("working_paper", "data_status", "analytics", "ind_as", "toc_tod", "sample_docs",
-            "status")  # fmt: skip
-    data = [["No.", "Particulars", "Working Paper", "Data Status", "Analytics", "Ind AS",
-             "TOC & TOD", "Sample Docs", "Status", "Analytics basis"]]  # fmt: skip
-    extra = []
-    fills = {"P": _P, "O": _O, "N/A": _NA}
-    for i, r in enumerate(rows, start=1):
-        data.append([r["sl"], P(r["particulars"])] + [r[k] for k in keys] + [P(r["basis"], muted)])
-        for j, k in enumerate(keys, start=2):
-            extra.append(("BACKGROUND", (j, i), (j, i), colors.HexColor(fills[r[k]])))
-    extra.append(("ALIGN", (2, 0), (8, -1), "CENTER"))
-    story.append(
-        KeepTogether(
-            [
-                P("Closure deliverables checklist (A27)", h2),
-                P(
-                    "P = done, O = open. Working Paper, Data Status and Analytics come from this "
-                    "run; Ind AS, TOC &amp; TOD and Sample Docs are signed off by the auditor.",
-                    muted,
-                ),
-                Spacer(1, 2 * mm),
-                grid(
-                    data,
-                    [
-                        9 * mm,
-                        58 * mm,
-                        19 * mm,
-                        17 * mm,
-                        16 * mm,
-                        13 * mm,
-                        17 * mm,
-                        18 * mm,
-                        13 * mm,
-                        85 * mm,
-                    ],
-                    zebra=False,
-                    extra=extra,
-                ),  # fmt: skip
-            ]
-        )
-    )
 
     # portfolio
     port = _portfolio(e)
